@@ -1,0 +1,47 @@
+# Generic cache/temp/lock files
+*.log
+*.lock
+*.tmp
+*.bak
+*~
+.cache/
+logs/
+tmp/
+state/
+
+# App-specific generated data (safe to ignore)
+discord/
+Code/User/workspaceStorage/
+Code/Cache/
+Code/CachedData/
+Code/Service Worker/
+chromium/
+google-chrome/
+vivaldi/
+brave/
+zoom/
+spotify/
+slack/
+teams/
+
+# Compiled schemas / bytecode
+*.pyc
+__pycache__/
+
+# Avoid credential files
+**/credentials.json
+**/secrets.json
+**/token.json
+
+# GTK & dconf caches (regenerated)
+gtk-3.0/gtk.css
+gtk-4.0/gtk.css
+dconf/user
+
+# Electron/VSCode extensions cache
+Code/User/globalStorage/
+
+# KDE/GNOME runtime
+kdeconnect/
+plasma-workspace/
+gnome-session/

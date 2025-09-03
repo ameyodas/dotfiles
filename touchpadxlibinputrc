@@ -1,0 +1,5 @@
+[DELL0B6C:00 04F3:31E2 Touchpad]
+middleEmulation=true
+naturalScroll=true
+pointerAcceleration=0.3
+tapToClick=true

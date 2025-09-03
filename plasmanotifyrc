@@ -1,0 +1,8 @@
+[Applications][org.kde.falkon]
+Seen=true
+
+[Applications][solaar]
+Seen=true
+
+[DoNotDisturb]
+Until=2025,2,21,15,31,0.593

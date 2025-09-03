@@ -1,0 +1,16 @@
+[Appearance]
+HideSkinBorders=true
+Translucency=true
+
+[Behavior]
+OpenAfterStart=true
+
+[Dialogs]
+FirstRun=false
+
+[Window]
+Height=100
+KeepOpen=false
+ShowTabBar=false
+ShowTitleBar=false
+Width=100

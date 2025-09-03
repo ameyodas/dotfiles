@@ -1,0 +1,12 @@
+[GuiConfig]
+captureMode=0
+includePointer=true
+
+[ImageSave]
+lastImageSaveAsLocation=file:///home/ameyo/Desktop/Screenshot_20241105_233438.png
+lastImageSaveLocation=file:///home/ameyo/Pictures/Screenshots/Screenshot_20250616_135941.png
+translatedScreenshotsFolder=Screenshots
+
+[VideoSave]
+preferredVideoFormat=0
+translatedScreencastsFolder=Screencasts

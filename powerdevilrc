@@ -1,0 +1,7 @@
+[Activities][16aeda5c-f2ed-44ab-8222-13c07806d9db]
+InhibitScreenManagement=false
+InhibitSuspend=false
+
+[BatteryManagement]
+BatteryCriticalLevel=10
+BatteryLowLevel=20
