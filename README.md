@@ -1,44 +1,48 @@
-# Arch Linux Dotfiles
+# Dotfiles
 
-This repository contains my personal **Arch Linux dotfiles**, primarily from `~/.config`.  
-They are curated to include only **important, hand-tuned configuration files** while discarding caches, runtime state, and application junk.
+Personal dotfiles for my **Arch Linux** setup.
 
-## 📂 Structure
+These configs are managed using **GNU Stow** so they can be easily symlinked into the home directory.
 
-The repo mirrors the structure of `~/.config`:
+## Included Configs
 
-- **nvim/** – Neovim configuration (plugins, LSP, UI tweaks)  
-- **fish/** – Fish shell settings and custom prompt  
-- **btop/** – Resource monitor theme & layout  
-- **neofetch/** – System info display settings  
+- `btop/` – system resource monitor
+- `fastfetch/` – system information display
+- `fish/` – fish shell configuration
+- `nvim/` – Neovim configuration
+- `starship.toml` – starship prompt configuration
+- `tmux/` – tmux terminal multiplexer config
+- `wezterm/` – WezTerm terminal config
 
-### KDE / Plasma configs
-- `plasma-org.kde.plasma.desktop-appletsrc` – Plasma panel and widget layout  
-- `plasmashellrc`, `plasmanotifyrc`, `plasma-nm` – Shell, notification, and network tweaks  
-- `powerdevilrc`, `powermanagementprofilesrc` – Power management  
-- `kdeglobals` – Theme and font settings  
-- `kglobalshortcutsrc`, `khotkeysrc`, `krunnerrc` – Custom shortcuts and hotkeys  
-- `kwinrc`, `kwinrulesrc`, `kwinoutputconfig.json` – Window manager settings  
-- `dolphinrc` – File manager preferences  
-- `spectaclerc` – Screenshot tool preferences  
+## Requirements
 
-### Misc configs
-- `user-dirs.dirs` / `user-dirs.locale` – XDG user directory mappings  
-- `touchpadxlibinputrc` – Touchpad configuration  
-- `konsolerc`, `yakuakerc` – Terminal settings  
+- Arch Linux (or similar Linux distro)
+- `stow`
+- Applications corresponding to the configs above
 
-Everything else (Akonadi, cache files, browser data, auto-generated configs) has been **excluded on purpose**.
+Install stow if needed:
 
-## 🔧 Installation
-
-Clone the repo:
 ```bash
-git clone https://github.com/ameyodas/dotfiles.git ~/dotfiles
+sudo pacman -S stow
 ```
 
-Run the installer (fish shell):
+## Usage
+
+Clone the repository:
+
 ```bash
-cd ~/dotfiles
-chmod +x install.fish
-./install.fish
+git clone https://github.com/ameyodas/dotfiles.git
+cd dotfiles
 ```
+
+Use **stow** to create symlinks:
+
+```bash
+stow .
+```
+
+## Notes
+
+- Each directory mirrors the structure inside `~/.config/`.
+- Stow creates symlinks instead of copying files, so changes here immediately apply to your system.
+
