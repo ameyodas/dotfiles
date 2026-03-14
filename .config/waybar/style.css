@@ -1,23 +1,21 @@
 * {
-    border: none;
-    border-radius: 0;
-    font-family: "Lato"; /* "JetBrainsMono Nerd Font"; */
+    border-radius: 10;
+    font-family: "SF Pro Text"; /* "JetBrainsMono Nerd Font"; */
     font-weight: 500;
     font-size: 13px;
     min-height: 0;
 }
 
 window#waybar {
-    background: rgba(30, 30, 32, 0.6);
+    background: transparent;
     color: #cdd6f4;
-    margin: 0;
 }
 
 /* remove spacing blocks */
 .modules-left,
 .modules-center,
 .modules-right {
-    margin: 0;
+    margin: 0 10px;
 }
 
 /* tooltip */
@@ -34,17 +32,18 @@ tooltip {
 
 #workspaces button {
     padding: 0 6px;
-    color: #6c7086;
+    color: rgba(255, 255, 255, 0.4);
     margin: 0;
 }
 
 #workspaces button.active {
-    color: #cdd6f4;
+    color: rgba(255, 255, 255, 0.8);
+    background: rgba(255, 255, 255, 0.1);
 }
 
 #workspaces button.focused {
-    color: #cdd6f4;
-    background: #2a2a2d;
+    color: rgba(255, 255, 255, 8);
+    background: rgba(255, 255, 255, 0.075);
 }
 
 #workspaces button.urgent {
@@ -53,16 +52,33 @@ tooltip {
 }
 
 #workspaces button:hover {
-    background: #2a2a2d;
-    color: #cdd6f4;
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.8);
+    border: none;
 }
 
 /* module base */
 
+#custom-power {
+    color: #f34b58;
+    font-size: 16px;
+    padding: 0 10px;
+}
+
+#window {
+    font-family: "SF Pro Text";
+    font-weight: 900;
+    background: #405060;
+    padding: 4px 10px;
+}
+
+#clock {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 4px 10px;
+}
+
 #custom-power_profile,
 #custom-weather,
-#window,
-#clock,
 #battery,
 #pulseaudio,
 #network,
@@ -70,9 +86,9 @@ tooltip {
 #temperature,
 #tray,
 #backlight {
-    background: rgba(0, 0, 0, 0);
-    padding: 0 10px;
-    margin: 0;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 4px 10px;
+    margin: 0 4px;
 }
 
 /* modules */
@@ -81,35 +97,3 @@ tooltip {
     color: #eba0ac;
 }
 
-#custom-power_profile {
-    color: #a6e3a1;
-}
-
-#clock {
-    margin-left: 10;
-    color: #d5d5d5;
-}
-
-#network {
-    color: #f9e2af;
-}
-
-#bluetooth {
-    color: #89b4fa;
-}
-
-#pulseaudio {
-    color: #89b4fa;
-}
-
-#pulseaudio.microphone {
-    color: #cba6f7;
-}
-
-#battery {
-    color: #a6e3a1;
-}
-
-#custom-weather {
-    color: #94e2d5;
-}
