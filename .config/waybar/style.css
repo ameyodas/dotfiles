@@ -79,6 +79,7 @@ tooltip {
 
 #custom-power_profile,
 #custom-weather,
+#custom-locks,
 #battery,
 #pulseaudio,
 #network,
@@ -89,6 +90,11 @@ tooltip {
     background: rgba(255, 255, 255, 0.1);
     padding: 4px 10px;
     margin: 0 4px;
+}
+
+#custom-locks {
+    font-size: 18;
+    padding-right: 14px;
 }
 
 /* modules */
