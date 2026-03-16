@@ -72,6 +72,10 @@ tooltip {
     padding: 4px 10px;
 }
 
+#window.empty {
+    opacity: 0;
+}
+
 #clock {
     background: rgba(255, 255, 255, 0.1);
     padding: 4px 10px;
@@ -95,6 +99,8 @@ tooltip {
 #custom-locks {
     font-size: 18;
     padding-right: 14px;
+    padding-top: 0;
+    padding-bottom: 0;
 }
 
 /* modules */
