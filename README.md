@@ -9,10 +9,15 @@ These configs are managed using **GNU Stow** so they can be easily symlinked int
 - `btop/` – system resource monitor
 - `fastfetch/` – system information display
 - `fish/` – fish shell configuration
+- `hypr/` – hyprland compositor config
+- `kitty/` – kitty terminal config
 - `nvim/` – Neovim configuration
+- `swaylock/` – swaylock lock screen config
 - `starship.toml` – starship prompt configuration
 - `tmux/` – tmux terminal multiplexer config
+- `waybar/` – waybar statusbar config
 - `wezterm/` – WezTerm terminal config
+- `wofi/` – wofi launcher config
 
 ## Requirements
 
