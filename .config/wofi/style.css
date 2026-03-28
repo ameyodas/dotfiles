@@ -1,3 +1,7 @@
+* {
+    font-family: "SF Pro Text";
+}
+
 window {
     margin: 0px;
     border: 1px solid rgba(255, 255, 255, 0.2);
@@ -10,10 +14,9 @@ window {
     margin: 4px;
     padding-left: 20px;
     border: none;
-    color: #cdd6f4;
+    color: white;
     font-weight: bold;
-    background-color: #1e1e2e;
-    background: ;
+    background-color: rgba(0, 0, 0, 0.1);
    	outline: none;
     border-radius: 15px;
     margin: 10px;
@@ -48,7 +51,7 @@ window {
 }
 
 #text:selected {
-    color: #cdd6f4;
+    color: white;
     margin: 0px 0px;
     border: none;
     border-radius: 15px;
