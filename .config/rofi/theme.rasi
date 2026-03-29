@@ -1,0 +1,87 @@
+* {
+    font: "SF Pro Text 11";
+    text-color: #ffffff;
+    background-color: transparent;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+window {
+    width: 500px;
+    border: 1px;
+    border-color: rgba(255, 255, 255, 0.2);
+    border-radius: 18px;
+    background-color: transparent;
+    transparency: "real";
+}
+
+mainbox {
+    children: [ inputbar, listview ];
+    background-color: transparent;
+    spacing: 6px;
+    padding: 8px;
+}
+
+inputbar {
+    children: [ entry ]; 
+    padding: 10px;
+    margin: 6px;
+    background-color: transparent;
+}
+
+prompt {
+    enabled: false;
+}
+
+entry {
+    placeholder: "Search...";
+    placeholder-color: rgba(255, 255, 255, 0.5);
+    text-color: #ffffff;
+    font: "SF Pro Text Bold 11";
+}
+
+listview {
+    fixed-height: false;
+    lines: 8;
+    border: 0px;
+    spacing: 6px;
+    margin: 6px;
+    scrollbar: false;
+}
+
+element {
+    padding: 6px 10px;
+    border-radius: 12px;
+    background-color: transparent;
+    text-color: #ffffff;
+}
+
+element normal.normal,
+element normal.urgent,
+element normal.active,
+element alternate.normal,
+element alternate.urgent,
+element alternate.active {
+    background-color: transparent;
+    text-color: #ffffff;
+}
+
+element selected.normal,
+element selected.urgent,
+element selected.active {
+    background-color: rgba(255, 255, 255, 0.1);
+    text-color: #ffffff;
+}
+
+element-icon {
+    size: 24px;
+    margin: 0px 12px 0px 0px;
+    background-color: transparent;
+}
+
+element-text {
+    vertical-align: 0.5;
+    background-color: transparent;
+    text-color: inherit;
+}

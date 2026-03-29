@@ -1,0 +1,16 @@
+configuration {
+    modi: "drun";
+    show-icons: true;
+    icon-theme: "Papirus";
+    font: "SF Pro Text 13";
+
+    width: 500;
+    lines: 8;
+
+    location: 0; /* center */
+    anchor: center;
+
+    prompt: "Search...";
+
+    drun-display-format: "{name}";
+}

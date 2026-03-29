@@ -16,6 +16,7 @@ These configs are managed using **GNU Stow** so they can be easily symlinked int
 - `tmux/` – tmux terminal multiplexer config
 - `waybar/` – waybar statusbar config
 - `wezterm/` – WezTerm terminal config
+- `rofi/` – rofi launcher config
 - `wofi/` – wofi launcher config
 
 ## Requirements
