@@ -21,6 +21,8 @@
     "swap",
     "disk",
     "localip",
+    "break",
+    "colors",
     "break"
   ]
 }
