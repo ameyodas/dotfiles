@@ -32,7 +32,7 @@ tooltip {
 #workspaces {
     margin: 0px 6px;
     padding: 0px;
-    background: alpha(@color0, 0.15);
+    background: alpha(@background, 0.15);
 }
 
 #workspaces button {
@@ -43,12 +43,12 @@ tooltip {
 
 #workspaces button.active {
     color: alpha(@foreground, 0.85);
-    background: alpha(@color0, 0.3);
+    background: alpha(@background, 0.3);
 }
 
 #workspaces button.focused {
     color: @foreground;
-    background: alpha(@color0, 0.3);
+    background: alpha(@background, 0.3);
 }
 
 #workspaces button.urgent {
@@ -57,7 +57,7 @@ tooltip {
 }
 
 #workspaces button:hover {
-    background: alpha(@color0, 0.2);
+    background: alpha(@background, 0.2);
     color: alpha(@foreground, 0.85);
     border: none;
 }
@@ -65,16 +65,15 @@ tooltip {
 /* modules */
 
 #custom-power {
-    color: rgba(0, 0, 0, 0.85);
+    color: @background;
     font-size: 16px;
     padding: 0 10px;
 }
 
 #window {
     font-family: "SF Pro Text";
-    font-weight: 900;
     color: white;
-    background: alpha(@color0, 0.35);
+    background: alpha(@background, 0.35);
     padding: 4px 10px;
 }
 
@@ -84,7 +83,7 @@ tooltip {
 
 #clock {
     color: white;
-    background: alpha(@color0, 0.35);
+    background: alpha(@background, 0.35);
     padding: 4px 10px;
 }
 
@@ -99,7 +98,7 @@ tooltip {
 #tray,
 #backlight {
     color: white;
-    background: alpha(@color0, 0.35);
+    background: alpha(@background, 0.35);
     padding: 4px 10px;
     margin: 0 4px;
 }
