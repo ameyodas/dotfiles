@@ -18,6 +18,8 @@ These configs are managed using **GNU Stow** so they can be easily symlinked int
 - `wezterm/` – WezTerm terminal config
 - `rofi/` – rofi launcher config
 - `wofi/` – wofi launcher config
+- `yazi/` – yazi file manager config
+
 
 ## Requirements
 

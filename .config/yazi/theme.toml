@@ -1,0 +1,14 @@
+[status]
+separator_open = ""
+separator_close = ""
+
+[manager]
+cwd = { fg = "#a6adc8", bold = true }
+
+hovered = { bg = "#313244" }
+selected = { fg = "#a6e3a1" }
+
+preview_hovered = { underline = true }
+
+[border]
+fg = "#1e1e2e"

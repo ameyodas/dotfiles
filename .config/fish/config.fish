@@ -3,4 +3,8 @@ if status is-interactive
     zoxide init fish | source
     starship init fish | source
     fzf --fish | source
+
+    if set -q SSH_CONNECTION
+        set -gx EDITOR nvim
+    end
 end

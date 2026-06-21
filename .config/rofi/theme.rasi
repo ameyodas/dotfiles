@@ -16,7 +16,7 @@ window {
     border: 1px;
     border-color: rgba(255, 255, 255, 0.2);
     border-radius: 18px;
-    background-color: #00000001;
+    background-color: #00000024;
     transparency: "real";
 }
 
