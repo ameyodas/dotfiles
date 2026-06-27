@@ -53,9 +53,12 @@
     }
   },
   "widgets": [
-    "inhibitors",
     "title",
     "dnd",
+    "buttons-grid",
+    "volume",
+    "backlight",
+    "mpris",
     "notifications"
   ],
   "widget-config": {
@@ -85,15 +88,63 @@
       "show-album-art": "always",
       "loop-carousel": false
     },
+
     "buttons-grid": {
-      "buttons-per-row": 7,
+      "buttons-per-row": 4,
       "actions": [
+
         {
-          "label": "直",
+          "label": "󰖩",
           "type": "toggle",
           "active": true,
           "command": "sh -c '[[ $SWAYNC_TOGGLE_STATE == true ]] && nmcli radio wifi on || nmcli radio wifi off'",
           "update-command": "sh -c '[[ $(nmcli radio wifi) == \"enabled\" ]] && echo true || echo false'"
+        },
+
+        {
+          "label": "󰂯",
+          "type": "toggle",
+          "active": true,
+          "command": "sh -c '[[ $SWAYNC_TOGGLE_STATE == true ]] && bluetoothctl power on || bluetoothctl power off'",
+          "update-command": "sh -c 'bluetoothctl show | grep Powered | grep -q yes && echo true || echo false'"
+        },
+
+        {
+          "label": "󰌾",
+          "type": "toggle",
+          "active": true,
+          "command": "hyprctl dispatch toggleidle"
+        },
+
+        {
+          "label": "󰖔",
+          "type": "toggle",
+          "active": true,
+          "command": "~/.local/bin/toggle-nightlight"
+        },
+
+        {
+          "label": "󰃤",
+          "type": "button",
+          "command": "grimblast copy area"
+        },
+
+        {
+          "label": "󰄄",
+          "type": "button",
+          "command": "swaylock"
+        },
+
+        {
+          "label": "󰤨",
+          "type": "button",
+          "command": "nm-connection-editor"
+        },
+
+        {
+          "label": "󰍜",
+          "type": "button",
+          "command": "pavucontrol"
         }
       ]
     }

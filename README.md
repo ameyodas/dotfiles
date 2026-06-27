@@ -42,10 +42,17 @@ git clone https://github.com/ameyodas/dotfiles.git
 cd dotfiles
 ```
 
-Use **stow** to create symlinks:
+You can use the interactive setup script to install dependencies, clone plugin managers, and symlink configurations:
 
 ```bash
-stow .
+./setup.sh
+```
+
+Or manually use **stow** to create symlinks:
+
+```bash
+mkdir -p ~/.config
+stow -t ~/.config .config
 ```
 
 ## Notes

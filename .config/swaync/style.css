@@ -11,21 +11,25 @@
 
 /* The Main Panel */
 .control-center {
-  background: alpha(@background, 0.2);
+  background: alpha(@background, 0.4);
   /* This requires a compositor with blur (Hyprland handles this) */
   border: 1px solid @border-color;
-  border-radius: 16px;
-  margin: 10px;
+  border-radius: 13px;
+  margin: 20px;
   padding: 10px;
-  /* box-shadow: 0 8px 32px 0 @shadow; */
 }
 
 /* Notification Windows (The popups) */
+.floating-notifications {
+  border-radius: 13px;
+  margin: 12px 6px;
+  padding: 0;
+}
+
 .notification {
-  background: alpha(@background, 0.8);
-  border-radius: 16px;
-  margin: 6px 12px;
-  box-shadow: 0 4px 12px 0 @shadow;
+  background: alpha(@background, 0.4);
+  border-radius: 13px;
+  margin: 0;
   border: 1px solid @border-color;
   padding: 0;
 }
@@ -67,7 +71,7 @@
 
 /* Notification Grouping (Modern Stack) */
 .notification-group {
-  margin: 4px 8px;
+  background: transparent;
 }
 
 .notification-group-headers {
@@ -99,4 +103,83 @@
 
 .widget-dnd > switch:checked {
   background: @color4;
+}
+
+
+.widget-buttons-grid {
+  margin: 10px 0;
+}
+
+.widget-buttons-grid > flowbox {
+  margin: 0;
+}
+
+.widget-buttons-grid > flowbox > flowboxchild {
+  margin: 4px;
+}
+
+.widget-buttons-grid > flowbox > flowboxchild > button {
+  background: alpha(@foreground, 0.08);
+  border: 1px solid alpha(@foreground, 0.12);
+
+  border-radius: 14px;
+
+  min-width: 36px;
+  min-height: 36px;
+
+  font-size: 18px;
+  font-weight: normal;
+
+  transition: all 200ms ease;
+}
+
+.widget-buttons-grid > flowbox > flowboxchild > button:hover {
+  background: alpha(@foreground, 0.15);
+  border-color: alpha(@foreground, 0.20);
+}
+
+.widget-buttons-grid > flowbox > flowboxchild > button.toggle:checked {
+  background: @color4;
+  color: @background;
+  border-color: transparent;
+}
+
+.widget-buttons-grid > flowbox > flowboxchild > button.toggle:checked:hover {
+  background: @color5;
+}
+
+.widget-volume,
+.widget-backlight {
+  margin: 8px 13px;
+  padding: 10px 14px;
+
+  background: alpha(@foreground, 0.05);
+
+  border: 1px solid alpha(@foreground, 0.08);
+  border-radius: 14px;
+}
+
+.widget-volume trough,
+.widget-backlight trough {
+  min-height: 10px;
+
+  background: alpha(@foreground, 0.10);
+
+  border-radius: 999px;
+  border: none;
+}
+
+.widget-volume highlight,
+.widget-backlight highlight {
+  background: @color4;
+  border-radius: 999px;
+}
+
+.widget-volume slider,
+.widget-backlight slider {
+  min-width: 18px;
+  min-height: 18px;
+
+  background: @foreground;
+  border-radius: 999px;
 }
