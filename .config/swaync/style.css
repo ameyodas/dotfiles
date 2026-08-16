@@ -1,12 +1,12 @@
 @import "../../.cache/wal/colors-waybar.css";
 
 /* Global Variables for the Fluent Look */
-@define-color shadow rgba(0, 0, 0, 0.25);
 @define-color border-color rgba(255, 255, 255, 0.15);
 
 * {
-  font-family: "SF Pro Text", "Inter", "Roboto", sans-serif;
+  font-family: "SF Pro Text", "JetBrainsMono Nerd Font Propo";
   font-weight: 500;
+  color: @foreground;
 }
 
 /* The Main Panel */
@@ -32,11 +32,13 @@
   margin: 0;
   border: 1px solid @border-color;
   padding: 0;
+  box-shadow: none;
 }
 
 /* Content inside the notification */
 .notification-content {
   padding: 12px;
+  box-shadow: none;
 }
 
 .notification-default-action:hover {
@@ -44,14 +46,23 @@
 }
 
 .summary {
-  font-size: 14px;
-  font-weight: 700;
+  font: "SF Pro Display";
+  font-size: 15px;
+  font-weight: 600;
   color: @foreground;
 }
 
 .body {
   font-size: 13px;
+  font-weight: 400;
+  line-height: 1.35;
   color: alpha(@foreground, 0.8);
+}
+
+.time {
+  font-size: 12px;
+  font-weight: 500;
+  color: alpha(@foreground, 0.6);
 }
 
 /* The "Close" Button */
@@ -74,12 +85,21 @@
   background: transparent;
 }
 
-.notification-group-headers {
+.notification-group-header {
   font-weight: 800;
   font-size: 12px;
   color: alpha(@foreground, 0.6);
   text-transform: uppercase;
   letter-spacing: 1px;
+}
+
+.notification-group-header.title-1 {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.notification-group-icon {
+  border-image-width: 0px;
 }
 
 /* Do Not Disturb & Clear All Buttons */
@@ -123,9 +143,10 @@
   border: 1px solid alpha(@foreground, 0.12);
 
   border-radius: 14px;
+  color: #FFFFFF;
 
-  min-width: 36px;
-  min-height: 36px;
+  width: 36px;
+  height: 36px;
 
   font-size: 18px;
   font-weight: normal;
@@ -140,7 +161,6 @@
 
 .widget-buttons-grid > flowbox > flowboxchild > button.toggle:checked {
   background: @color4;
-  color: @background;
   border-color: transparent;
 }
 
@@ -148,38 +168,3 @@
   background: @color5;
 }
 
-.widget-volume,
-.widget-backlight {
-  margin: 8px 13px;
-  padding: 10px 14px;
-
-  background: alpha(@foreground, 0.05);
-
-  border: 1px solid alpha(@foreground, 0.08);
-  border-radius: 14px;
-}
-
-.widget-volume trough,
-.widget-backlight trough {
-  min-height: 10px;
-
-  background: alpha(@foreground, 0.10);
-
-  border-radius: 999px;
-  border: none;
-}
-
-.widget-volume highlight,
-.widget-backlight highlight {
-  background: @color4;
-  border-radius: 999px;
-}
-
-.widget-volume slider,
-.widget-backlight slider {
-  min-width: 18px;
-  min-height: 18px;
-
-  background: @foreground;
-  border-radius: 999px;
-}

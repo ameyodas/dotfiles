@@ -9,7 +9,7 @@
     "height": 28,
     "modules-left": ["clock", "hyprland/workspaces"],
     "modules-center": ["hyprland/window"],
-    "modules-right": ["custom/locks", "network", "bluetooth", "battery", "custom/power_profile", "backlight", "pulseaudio", "tray", "custom/notification", "custom/power"],
+    "modules-right": ["network", "bluetooth", "battery", "custom/power_profile", "backlight", "pulseaudio", "tray", "custom/notification", "custom/power"],
 
     "hyprland/window": {
         "format": "{}",
@@ -142,7 +142,7 @@
     
     "network": {
         // "interface": "wlp2*", // (Optional) To force the use of this interface
-        "format-wifi": "   {essid}",
+        "format-wifi": "  {essid}",
         "format-ethernet": "{ipaddr}/{cidr}",
         "tooltip-format": "{essid} - {ifname} via {gwaddr}",
         "format-linked": "{ifname} (No IP)",

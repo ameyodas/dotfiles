@@ -1,5 +1,5 @@
 * {
-    font: "SF Pro Text 11";
+    font: "SF Pro Display 11";
     text-color: #ffffff;
     background-color: transparent;
     margin: 0;
@@ -42,7 +42,7 @@ entry {
     placeholder: "Search...";
     placeholder-color: rgba(255, 255, 255, 0.5);
     text-color: #ffffff;
-    font: "SF Pro Text Bold 11";
+    font: "SF Pro Display Bold 11";
 }
 
 listview {

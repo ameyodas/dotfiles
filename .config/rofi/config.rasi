@@ -2,7 +2,7 @@ configuration {
     modi: "drun";
     show-icons: true;
     icon-theme: "Papirus";
-    font: "SF Pro Text 13";
+    font: "SF Display Pro 13";
 
     width: 500;
     lines: 8;
@@ -10,7 +10,7 @@ configuration {
     location: 0; /* center */
     anchor: center;
 
-    prompt: "Search...";
+    prompt: "Search {name}...";
 
     drun-display-format: "{name}";
 }
