@@ -15,6 +15,10 @@ uwsm                      @sddm       # Hyprland session launcher used by SDDM
 sddm                      @sddm       # login screen
 polkit-gnome              # password prompts (started from exec.lua)
 qt5-wayland
+hyprpm                    @overview   # plugin manager: builds the workspace overview (Hyprspace)
+cmake                     @overview   # build tools hyprpm needs
+meson                     @overview
+cpio                      @overview
 
 ## Bar, notifications, pop-ups, launcher
 waybar
@@ -81,6 +85,7 @@ wireplumber
 upower
 kdeconnect                @phone      # "send to phone" (clipboard manager, phone menu)
 openssh                   # SSH menu (Super+T)
+plymouth                  @splash     # boot splash (system/plymouth/glass)
 
 ## Files and apps
 dolphin

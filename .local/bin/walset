@@ -34,6 +34,9 @@ if [ "$1" ]; then
   # 4b. Window border tint from the new palette, then reload Hyprland to apply it
   "$HOME/.config/hypr/scripts/wal-border.py" >/dev/null && hyprctl reload >/dev/null
 
+  # 4c. Login screen (SDDM) gets the same wallpaper and accent, if setup.sh installed its theme
+  "$HOME/.config/hypr/scripts/wal-login.sh"
+
   # 5. Reload
   systemctl --user restart waybar.service
   systemctl --user restart swaync.service

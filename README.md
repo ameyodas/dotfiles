@@ -32,9 +32,9 @@ re-run: finished steps are skipped, and anything it replaces is moved to
 | 7 | Symlinks every config, script, dotfile and the wallpapers into your home |
 | 8 | Theme: GTK / Qt / cursor settings, gsettings, the bar's Wi-Fi signal icons, font cache |
 | 9 | Pick a wallpaper; generates the pywal palette, window-border tint and btop theme |
-| 10 | System services: NetworkManager, bluetooth, power-profiles-daemon, swayosd backend (+ SDDM) |
+| 10 | System services: NetworkManager, bluetooth, power-profiles-daemon, swayosd backend; SDDM + its Glass theme; the Plymouth boot splash |
 | 11 | Desktop services: waybar, swaync, swayosd, hypridle, battery alerts, Alt+Tab + your features' |
-| 12 | fish as login shell, your git name / email, tmux / Neovim plugins, Screenshots / Recordings / Notes folders |
+| 12 | fish as login shell, your git name / email, tmux / Neovim plugins, the workspace overview plugin, Screenshots / Recordings / Notes folders |
 
 ### Choosing features
 
@@ -53,7 +53,9 @@ checklist; type numbers to toggle them, Enter to continue:
 | Hex voice dictation | Super+D hold to talk |
 | Terminal dev tools | tmux, Neovim, yazi, atuin, WezTerm (+ their plugins) |
 | Zen / limusic / Windsurf | the apps behind Super+Z, Super+M and the projects launcher |
-| SDDM login screen | untick it if you already use another login manager |
+| Workspace overview | Super+Ctrl+↑: every workspace with live previews; drag windows between them (Hyprspace, built by `hyprpm`) |
+| SDDM login screen | Glass theme: same blurred wallpaper, clock and password pill as the lock screen. Untick if you use another login manager |
+| Boot splash | Plymouth: the Arch logo and a spinner while booting. Adds the `plymouth` hook and `quiet splash` (GRUB is edited for you) |
 | Google Drive mount | rclone at `~/drive` (off by default; needs `rclone config`) |
 
 Your ticks are saved (`~/.local/state/dotfiles-setup/features`) and reused on re-runs and
@@ -83,6 +85,7 @@ dotfiles/
 ├── .local/bin/         scripts on $PATH: walset, wallpaper-picker, wifi-rofi, …
 ├── seed/               theme files that are copied, not linked (see below)
 ├── packages/           pacman.txt, aur.txt, flatpak.txt: everything the desktop needs
+├── system/             installed outside your home by step 10: SDDM theme + config, Plymouth theme
 ├── wallpapers/         the wallpapers (linked to ~/wallpapers)
 └── setup.sh
 ```
@@ -110,6 +113,7 @@ notices when your home isn't `/home/ameyo` and offers to rewrite them.
 | Super+Space | Spotlight-style launcher: apps, calculator, files, emoji, web search |
 | Super+Enter / Super+` | terminal / drop-down terminal |
 | Super+arrows / Super+Ctrl+←→ | focus windows / previous or next workspace |
+| Super+Ctrl+↑ | workspace overview: all workspaces with previews. ←/→ pick one, Shift+←/→ take the window along, 1–0 jump, Enter / Esc close; drag a window onto another workspace to move it |
 | Super+F / Super+Shift+F | maximize (keeps the bar) / true fullscreen |
 | Super+Shift+Esc | system monitor (btop) drop-down |
 | Super+V | clipboard manager (history, preview, edit, paste, OCR, send to phone) |
@@ -149,5 +153,13 @@ terminal commands, mouse back/forward buttons in every app, battery and media on
   pill has its menu (`rofi/scripts/wifi.sh`). To get the tray icon back, delete
   `~/.config/autostart/nm-applet.desktop`. Networks that need more than a password (802.1X)
   are set up in network settings.
+- **Login screen** (`system/sddm/glass`): SDDM can't read your home, so `walset` runs
+  `hypr/scripts/wal-login.sh`, which copies the wallpaper and border accent to `/var/lib/dotfiles-login/`
+  (made yours by step 10); the theme reads it through `theme.conf.user`. Preview it without logging out:
+  `sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/glass`.
+- **Boot splash** (`system/plymouth/glass`): baked into the initramfs, so after editing it re-run
+  `sudo cp -r system/plymouth/glass /usr/share/plymouth/themes/ && sudo plymouth-set-default-theme -R glass`.
+- **Workspace overview** (`hypr/modules/overview.lua`): Hyprspace is compiled against your Hyprland; after a
+  Hyprland update run `hyprpm update`, or the overview key just shows a hint.
 - Not included on purpose: `~/.ssh`, rclone/gh credentials, browser profiles, app caches.
   `rclone.service` (Google Drive mount) is included but stays off until you run `rclone config`.

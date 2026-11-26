@@ -34,7 +34,9 @@ FEATURES=(
     "zen|on|Zen browser|Flatpak, Super+Z"
     "music|on|limusic|music player, Super+M (AUR)"
     "windsurf|on|Windsurf editor|the projects launcher opens it (AUR)"
-    "sddm|on|SDDM login screen|turn off if you already use another login manager"
+    "overview|on|Workspace overview|Super+Ctrl+Up: all workspaces with live previews (Hyprspace plugin via hyprpm)"
+    "sddm|on|SDDM login screen|Glass theme like the lock screen; untick if you use another login manager"
+    "splash|on|Boot splash|Plymouth: Arch logo while booting (edits GRUB + initramfs, asks first)"
     "gdrive|off|Google Drive mount|rclone at ~/drive (needs 'rclone config' first)"
 )
 # user services that come with a feature (the rest of the desktop's services are always on)
@@ -90,9 +92,20 @@ have() { command -v "$1" >/dev/null 2>&1; }
 on() { [[ " $SELECTED " == *" $1 "* ]]; }
 
 load_choices() {
-    if [ -f "$CHOICES" ]; then SELECTED=$(cat "$CHOICES"); PREVIOUS=$SELECTED; return; fi
+    local f key def known
+    if [ -f "$CHOICES" ]; then
+        SELECTED=$(head -1 "$CHOICES"); PREVIOUS=$SELECTED
+        # line 2 lists the features that existed back then; ones added since start at their default
+        known=$(sed -n 's/^# known: //p' "$CHOICES")
+        [ -n "$known" ] || return 0
+        for f in "${FEATURES[@]}"; do
+            IFS='|' read -r key def _ <<<"$f"
+            [[ " $known " == *" $key "* ]] || { [ "$def" = on ] && SELECTED+=" $key"; }
+        done
+        SELECTED=${SELECTED# }
+        return 0
+    fi
     SELECTED=""
-    local f key def
     for f in "${FEATURES[@]}"; do IFS='|' read -r key def _ <<<"$f"; [ "$def" = on ] && SELECTED+=" $key"; done
     SELECTED=${SELECTED# }
 }
@@ -100,7 +113,7 @@ load_choices() {
 save_choices() {
     qrun mkdir -p "$(dirname "$CHOICES")"
     if [ "$DRY" = 1 ]; then note "would save your choices to ${CHOICES/#$HOME/\~}"
-    else printf '%s\n' "$SELECTED" > "$CHOICES"; fi
+    else printf '%s\n# known: %s\n' "$SELECTED" "$(printf '%s\n' "${FEATURES[@]}" | cut -d'|' -f1 | xargs)" > "$CHOICES"; fi
 }
 
 # package list file -> names, keeping only untagged packages and those of ticked features
@@ -380,7 +393,45 @@ step_10() {
         else
             run sudo systemctl enable sddm.service && ok "sddm (starts on next boot)"
         fi
+        if ask "Install the Glass login theme (like the lock screen, follows your wallpaper)?" Y; then
+            local t=/usr/share/sddm/themes/glass walls=("$REPO"/wallpapers/*.jpg)
+            run sudo install -d "$t" /etc/sddm.conf.d
+            run sudo install -m 644 "$REPO"/system/sddm/glass/{Main.qml,metadata.desktop,theme.conf} "$t/"
+            run sudo install -m 644 "${walls[0]}" "$t/background.jpg"   # fallback until walset runs
+            # SDDM can't read your home, so walset copies the wallpaper + accent here (hypr/scripts/wal-login.sh)
+            run sudo install -d -o "$USER" -g "$(id -gn)" -m 755 /var/lib/dotfiles-login
+            run sudo ln -sfn /var/lib/dotfiles-login/theme.conf.user "$t/theme.conf.user"
+            run sudo install -m 644 "$REPO/system/sddm/zz-dotfiles.conf" /etc/sddm.conf.d/
+            run "$REPO/.config/hypr/scripts/wal-login.sh" && ok "login theme installed"
+        fi
     fi
+    on splash && setup_splash
+}
+
+# Plymouth boot splash: the theme, the initramfs hook, and "quiet splash" on the kernel command line
+setup_splash() {
+    say "Boot splash: adds the plymouth hook to /etc/mkinitcpio.conf and 'quiet splash' to the"
+    say "kernel command line, then rebuilds the initramfs."
+    have plymouth-set-default-theme || { warn "plymouth isn't installed (step 4); skipping the boot splash."; return 0; }
+    ask "Set up the boot splash?" Y || return 0
+    run sudo cp -r "$REPO/system/plymouth/glass" /usr/share/plymouth/themes/
+    if ! grep -qE '^HOOKS=.*\bplymouth\b' /etc/mkinitcpio.conf; then
+        # right after systemd (or udev), as the Arch wiki says
+        run sudo sed -i -E '/^HOOKS=/ s/\b(systemd|udev)\b/\1 plymouth/' /etc/mkinitcpio.conf
+    fi
+    if [ -f /etc/default/grub ]; then
+        local w
+        for w in quiet splash; do
+            grep -qE "^GRUB_CMDLINE_LINUX_DEFAULT=.*\b$w\b" /etc/default/grub ||
+                run sudo sed -i -E "s/^(GRUB_CMDLINE_LINUX_DEFAULT=\"[^\"]*)\"/\1 $w\"/" /etc/default/grub
+        done
+        run sudo grub-mkconfig -o /boot/grub/grub.cfg
+    elif [ -d /boot/loader/entries ]; then
+        warn "systemd-boot: add 'quiet splash' to the options line in /boot/loader/entries/*.conf yourself."
+    else
+        warn "Unknown boot loader: add 'quiet splash' to your kernel command line yourself."
+    fi
+    run sudo plymouth-set-default-theme -R glass && ok "boot splash set (shows from the next boot)"
 }
 
 step_11() {
@@ -435,6 +486,20 @@ step_12() {
         run nvim --headless "+Lazy! sync" +qa
     fi
 
+    if on overview; then
+        if hyprctl plugin list 2>/dev/null | grep -qi hyprspace; then ok "workspace overview plugin loaded"
+        elif ! have hyprpm; then warn "hyprpm isn't installed (step 4); skipping the overview plugin."
+        elif [ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+            note "Workspace overview: after your first Hyprland login, run"
+            note "  hyprpm update && hyprpm add https://github.com/KZDKM/Hyprspace && hyprpm enable Hyprspace"
+        elif ask "Build the workspace overview plugin (Hyprspace) now? hyprpm asks for sudo; takes a minute" Y; then
+            run hyprpm update
+            hyprpm list 2>/dev/null | grep -q Hyprspace || run hyprpm add https://github.com/KZDKM/Hyprspace
+            run hyprpm enable Hyprspace && run hyprpm reload -n && run hyprctl reload >/dev/null &&
+                ok "workspace overview ready (Super+Ctrl+Up). After Hyprland updates: hyprpm update"
+        fi
+    fi
+
     run xdg-user-dirs-update
     local pics vids
     pics=$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Pictures")
@@ -450,6 +515,7 @@ finish() {
     say "  • Super+/ shows every shortcut$(on wallpicker && echo ". Super+W changes the wallpaper").$(on widget && echo " Super+Shift+W shows/hides the desktop widget.")"
     on dictation && say "  • Hex dictation downloads its speech model the first time you open it."
     on phone && say "  • Pair your phone in KDE Connect for \"send to phone\"."
+    on overview && say "  • Super+Ctrl+Up opens the workspace overview. After a Hyprland update, run 'hyprpm update'."
     on gdrive && say "  • Run 'rclone config' (remote name: gdrive), then: systemctl --user start rclone"
     say "  • Change your extras any time: ./setup.sh --step 2, then steps 4-6 and 11."
     [ -d "$BACKUP" ] && say "  • Replaced files are in ${BACKUP/#$HOME/\~}"

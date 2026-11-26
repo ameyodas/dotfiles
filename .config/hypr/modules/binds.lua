@@ -74,6 +74,7 @@ hl.bind(key("down"),  hl.dsp.focus({ direction = "down" }))  -- focus the window
 -- mainMod + Ctrl + Left/Right: previous / next workspace ("r" = numbered order, empty ones included)
 hl.bind(key("CTRL + left"),  hl.dsp.focus({ workspace = "r-1" })) -- previous workspace
 hl.bind(key("CTRL + right"), hl.dsp.focus({ workspace = "r+1" })) -- next workspace
+hl.bind(key("CTRL + up"), require("modules.overview").toggle) -- workspace overview: every workspace with previews, drag windows between them
 
 -- Switch workspaces with mainMod + [0-9]
 -- Move active window to a workspace with mainMod + SHIFT + [0-9]
