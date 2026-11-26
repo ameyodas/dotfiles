@@ -1,0 +1,103 @@
+# Official Arch packages (pacman). One per line; "#" starts a comment.
+# "@feature" marks a package that belongs to an optional feature: setup.sh only installs it
+# when that feature is ticked in its "Choose what to install" step. Untagged = always installed.
+
+## Hyprland and its helpers
+hyprland
+hypridle                  # idle -> dim, lock, suspend (hypridle.conf)
+hyprlock                  # lock screen
+hyprsunset                # night light (notification-centre toggle)
+hyprpicker                @capture    # colour picker (Super+Shift+C)
+hyprshot                  @capture    # full-screen screenshot (Super+Shift+S)
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk    # file pickers for GTK apps
+uwsm                      @sddm       # Hyprland session launcher used by SDDM
+sddm                      @sddm       # login screen
+polkit-gnome              # password prompts (started from exec.lua)
+qt5-wayland
+
+## Bar, notifications, pop-ups, launcher
+waybar
+swaync                    # notification centre
+swayosd                   # volume / brightness / caps-lock pop-ups
+libnotify                 # notify-send
+rofi                      # launcher + every rofi menu
+rofi-calc                 # calculator in Spotlight (Super+Space)
+rofi-emoji                # emoji in Spotlight
+swaybg                    # wallpaper (walset)
+
+## Terminal and shell
+kitty
+fish
+starship
+zoxide
+fzf
+eza
+bat
+fd
+ripgrep
+tmux                      @dev
+neovim                    @dev
+yazi                      @dev
+btop
+fastfetch
+atuin                     @dev
+wezterm                   @dev        # second terminal (config kept in .config/wezterm)
+
+## Screenshots, recording, OCR, clipboard
+grim                      @capture
+slurp                     @capture
+swappy                    @capture    # screenshot annotation
+wf-recorder               @capture    # screen recording (Super+Shift+R)
+tesseract                 @capture
+tesseract-data-eng        @capture    # OCR language data (Super+Shift+T)
+imagemagick               @capture
+wl-clipboard
+cliphist                  # clipboard history
+wtype                     @clipboard  # clipboard manager pastes with it
+jq
+gawk
+
+## Python + GTK 4 apps (clipboard manager, wallpaper picker, desktop widget, projects launcher)
+python
+python-gobject
+python-cairo              @widget     # drawing in the desktop widget (sysmon-widget.py)
+gtk4
+gtk4-layer-shell          # puts the desktop widget on the desktop layer and the Super+O launcher on top
+python-fonttools          # builds the bar's Wi-Fi signal icons (waybar/scripts/build-wifi-font.py)
+
+## System: network, bluetooth, power, audio, devices
+networkmanager
+network-manager-applet    # nm-connection-editor ("Network settings" in the Wi-Fi menu); its tray icon is hidden
+bluez
+bluez-utils
+power-profiles-daemon
+brightnessctl
+pamixer
+playerctl
+pipewire
+pipewire-pulse
+wireplumber
+upower
+kdeconnect                @phone      # "send to phone" (clipboard manager, phone menu)
+openssh                   # SSH menu (Super+T)
+
+## Files and apps
+dolphin
+kio-extras                # sftp:// in Dolphin (SSH menu "Browse files")
+xdg-user-dirs
+xdg-utils
+flatpak
+git
+stow
+
+## Look: themes, fonts, cursor tooling
+breeze                    # Qt widget style + colours (kdeglobals)
+breeze-gtk                # GTK theme Breeze-Dark
+nwg-look                  # GTK settings tool (writes the seed/ files)
+xsettingsd
+ttf-jetbrains-mono-nerd   # icons in rofi menus, bar, terminal
+ttf-hack-nerd             # kitty font
+ttf-nerd-fonts-symbols
+noto-fonts
+noto-fonts-emoji

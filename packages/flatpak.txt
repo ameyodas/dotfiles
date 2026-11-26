@@ -1,0 +1,2 @@
+# Flatpak apps from Flathub. One app ID per line; "#" starts a comment; "@feature" as in pacman.txt.
+app.zen_browser.zen     @zen        # browser (Super+Z)

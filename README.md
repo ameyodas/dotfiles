@@ -1,62 +1,153 @@
 # Dotfiles
 
-Personal dotfiles for my **Arch Linux** setup.
+My Arch Linux + Hyprland desktop: every config, script, theme setting and wallpaper,
+plus an interactive script that takes a fresh Arch install to this exact setup.
 
-These configs are managed using **GNU Stow** so they can be easily symlinked into the home directory.
+**Stack:** Hyprland (Lua config) · waybar · swaync · swayosd · rofi · kitty · fish + starship ·
+hyprlock / hypridle · pywal colours from the wallpaper · Breeze-Dark + kora + GoogleDot cursor · SF Pro
 
-## Included Configs
+## Install
 
-- `btop/` – system resource monitor
-- `fastfetch/` – system information display
-- `fish/` – fish shell configuration
-- `hypr/` – hyprland, hyprlock config
-- `kitty/` – kitty terminal config
-- `nvim/` – Neovim configuration
-- `starship.toml` – starship prompt configuration
-- `tmux/` – tmux terminal multiplexer config
-- `waybar/` – waybar statusbar config
-- `wezterm/` – WezTerm terminal config
-- `rofi/` – rofi launcher config
-- `wofi/` – wofi launcher config
-- `yazi/` – yazi file manager config
-
-
-## Requirements
-
-- Arch Linux (or similar Linux distro)
-- `stow`
-- Applications corresponding to the configs above
-
-Install stow if needed:
+On a fresh Arch install (base system, a user with sudo, working network):
 
 ```bash
-sudo pacman -S stow
-```
-
-## Usage
-
-Clone the repository:
-
-```bash
-git clone https://github.com/ameyodas/dotfiles.git
-cd dotfiles
-```
-
-You can use the interactive setup script to install dependencies, clone plugin managers, and symlink configurations:
-
-```bash
+sudo pacman -S --needed git
+git clone https://github.com/ameyodas/dotfiles.git ~/dotfiles
+cd ~/dotfiles
 ./setup.sh
 ```
 
-Or manually use **stow** to create symlinks:
+The script walks through each step, says what it will do and asks first. It is safe to
+re-run: finished steps are skipped, and anything it replaces is moved to
+`~/.dotfiles-backup/<date>/` instead of being deleted.
+
+| Step | What it does |
+|---|---|
+| 1 | Checks it's Arch, you're not root, sudo and the network work |
+| 2 | **Choose what to install** (see below) and your keyboard layout |
+| 3 | `pacman -Syu`, base-devel, git |
+| 4 | Packages from [`packages/pacman.txt`](packages/pacman.txt) for the desktop + your features |
+| 5 | Builds `yay` if needed, AUR packages from [`packages/aur.txt`](packages/aur.txt) |
+| 6 | Flatpak apps from [`packages/flatpak.txt`](packages/flatpak.txt) |
+| 7 | Symlinks every config, script, dotfile and the wallpapers into your home |
+| 8 | Theme: GTK / Qt / cursor settings, gsettings, the bar's Wi-Fi signal icons, font cache |
+| 9 | Pick a wallpaper; generates the pywal palette, window-border tint and btop theme |
+| 10 | System services: NetworkManager, bluetooth, power-profiles-daemon, swayosd backend (+ SDDM) |
+| 11 | Desktop services: waybar, swaync, swayosd, hypridle, battery alerts, Alt+Tab + your features' |
+| 12 | fish as login shell, your git name / email, tmux / Neovim plugins, Screenshots / Recordings / Notes folders |
+
+### Choosing features
+
+The desktop itself (Hyprland, bar, notifications, launcher, kitty + fish, theme, wallpaper
+colours, network / bluetooth / audio) is always installed. Step 2 shows the extras as a
+checklist; type numbers to toggle them, Enter to continue:
+
+| Feature | What you get |
+|---|---|
+| Screenshots, recording, OCR | Super+S / Print, Super+Shift+R, Super+Shift+T, colour picker |
+| Clipboard manager | Super+V: history with preview, edit, paste, OCR, send to phone |
+| Wallpaper picker | Super+W: palette preview, favourites, shuffle, auto-rotate |
+| Desktop system widget | CPU / memory / GPU rings on the desktop (Super+Shift+W) |
+| Projects launcher | Super+O: your git projects in Windsurf, a terminal or Dolphin |
+| KDE Connect | send the clipboard or files to your phone |
+| Hex voice dictation | Super+D hold to talk |
+| Terminal dev tools | tmux, Neovim, yazi, atuin, WezTerm (+ their plugins) |
+| Zen / limusic / Windsurf | the apps behind Super+Z, Super+M and the projects launcher |
+| SDDM login screen | untick it if you already use another login manager |
+| Google Drive mount | rclone at `~/drive` (off by default; needs `rclone config`) |
+
+Your ticks are saved (`~/.local/state/dotfiles-setup/features`) and reused on re-runs and
+with `--yes`. To change them later: `./setup.sh --step 2`, then steps 4–6 and 11. Unticking a
+feature turns its service off in step 11; its packages stay installed.
+In the package lists, `@feature` after a package marks which feature it belongs to.
 
 ```bash
-mkdir -p ~/.config
-stow -t ~/.config .config
+./setup.sh --dry-run    # show everything it would do, change nothing
+./setup.sh --list       # list the steps
+./setup.sh --step 7     # run one step (e.g. re-link after adding a config)
+./setup.sh --yes        # accept every default / your saved choices without asking
 ```
+
+Then reboot, pick **Hyprland** at the login screen, and press **Super+/** for every shortcut.
+
+## Layout
+
+```
+dotfiles/
+├── .config/            linked into ~/.config, one symlink per entry
+│   ├── hypr/           Hyprland (hyprland.lua + modules/), hyprlock, hypridle, scripts/
+│   ├── waybar/  swaync/  swayosd/  rofi/        bar, notification centre, OSD, launcher + menus
+│   ├── kitty/  fish/  starship.toml  tmux/  nvim/  yazi/  btop/  fastfetch/  wezterm/  …
+│   ├── systemd/user/   user services (linked file by file)
+│   └── environment.d/  session environment (GTK_THEME)
+├── .local/bin/         scripts on $PATH: walset, wallpaper-picker, wifi-rofi, …
+├── seed/               theme files that are copied, not linked (see below)
+├── packages/           pacman.txt, aur.txt, flatpak.txt: everything the desktop needs
+├── wallpapers/         the wallpapers (linked to ~/wallpapers)
+└── setup.sh
+```
+
+**Linked vs copied.** Almost everything is a symlink, so editing `~/.config/...` edits this
+repo. The files in `seed/` (GTK `settings.ini`, `.gtkrc-2.0`, xsettingsd, `kdeglobals`, the
+default cursor `index.theme`, `mimeapps.list`, the autostart entry that hides nm-applet's tray
+icon) are *copied* instead: nwg-look, KDE and GTK rewrite those files by replacing them, and
+apps write their own entries into `~/.config/autostart`, which would silently turn a symlink back
+into a plain file. Change the theme with nwg-look, then copy the files back into `seed/` to keep them.
+
+**Generated, not stored.** Colours live in `~/.cache/wal/` and are regenerated from the
+wallpaper by `walset` (Super+W), which also writes the window-border tint
+(`hypr/scripts/wal-border.py`) and the lock-screen wallpaper. Step 8 of the setup creates them
+the first time. The bar's Wi-Fi signal icons are a small font (`~/.local/share/fonts/WifiLevels.ttf`)
+built from the Nerd Font's Wi-Fi icon by `waybar/scripts/build-wifi-font.py`; step 7 builds it.
+
+**Different username?** A few files need absolute paths (GTK CSS `@import`, swayosd). Step 6
+notices when your home isn't `/home/ameyo` and offers to rewrite them.
+
+## What's in the desktop
+
+| Keys | |
+|---|---|
+| Super+Space | Spotlight-style launcher: apps, calculator, files, emoji, web search |
+| Super+Enter / Super+` | terminal / drop-down terminal |
+| Super+arrows / Super+Ctrl+←→ | focus windows / previous or next workspace |
+| Super+F / Super+Shift+F | maximize (keeps the bar) / true fullscreen |
+| Super+Shift+Esc | system monitor (btop) drop-down |
+| Super+V | clipboard manager (history, preview, edit, paste, OCR, send to phone) |
+| Super+S or Print / Super+Shift+S or Shift+Print | screenshot of a region / the whole monitor (clipboard + Pictures, annotate) |
+| Super+Shift+R | screen recording; click the red REC pill to stop |
+| Super+Shift+T / Super+Shift+C | copy text from screen (OCR) / colour picker |
+| Super+Shift+N | quick note; Enter on an empty box browses all notes |
+| Super+T | SSH menu: hosts with online dots, connect, files, port forwards, keys |
+| Super+O | project launcher: your git repos in `~/dev`, newest first, with branch and uncommitted changes; type to filter, Enter opens in Windsurf, Ctrl+T terminal, Ctrl+B both, Ctrl+E files, Ctrl+C copy path |
+| Super+W | wallpaper picker: 16:9 cards, palette preview, favourites, shuffle, auto-rotate; Enter recolours the whole desktop |
+| Super+Shift+W | show / hide the desktop system widget (drag it when unlocked; minimize to a pill) |
+| Super+H / Super+Shift+H | hide a window / bring hidden windows back (count shows on the bar) |
+| Super+Tab / Alt+Tab | back to the last workspace / window switcher |
+| Super+Z / Super+M / Super+E | Zen / music / Dolphin |
+| Super+N | notification centre: Wi-Fi, Bluetooth, night light, phone, volume + brightness sliders |
+| Super+Esc / Super+L | power menu / lock |
+| Super+D, Super+Shift+D | Hex dictation (hold to talk, paste last) |
+| Super+/ | every shortcut |
+| Click the Wi-Fi pill | Wi-Fi menu: nearby networks (connect; new ones ask for the password), disconnect, forget, copy IP, hidden network, Wi-Fi on/off, VPNs, network settings. Right-click: network settings. Its icon shows signal strength |
+
+Also: click the window title on the bar for a window menu (float, pin, move, hide, close), an amber
+bar pill only when CPU / memory / temperature run hot, a calendar on the clock (scroll for other months, right-click for the whole year), low-battery alerts, volume/brightness/Caps Lock pop-ups, a "done" notification for long
+terminal commands, mouse back/forward buttons in every app, battery and media on the lock screen.
 
 ## Notes
 
-- Each directory mirrors the structure inside `~/.config/`.
-- Stow creates symlinks instead of copying files, so changes here immediately apply to your system.
-
+- `hypr/hyprland.conf` and `hypr/modules/*.conf` are the pre-0.57 hyprlang config, kept for
+  reference. Hyprland reads `hyprland.lua`.
+- tmux plugins aren't stored here; step 12 installs TPM, which fetches them.
+- btop's colours follow the wallpaper: `hypr/scripts/wal-btop.py` (run by `walset` through
+  `wal-border.py`) writes `btop/themes/wal.theme`, which is git-ignored because it's generated.
+- The wallpaper picker runs in the background too (`wallpaper-picker.service`); auto-rotate is
+  `wallpaper-rotate.timer`, whose interval the picker writes to a local drop-in.
+- The project launcher (`hypr/scripts/projects-widget.py`, `projects-widget.service`) stays
+  running in the background so Super+O opens instantly; it's hidden until then.
+- nm-applet's tray icon is hidden (`seed/.config/autostart/nm-applet.desktop`): the waybar Wi-Fi
+  pill has its menu (`rofi/scripts/wifi.sh`). To get the tray icon back, delete
+  `~/.config/autostart/nm-applet.desktop`. Networks that need more than a password (802.1X)
+  are set up in network settings.
+- Not included on purpose: `~/.ssh`, rclone/gh credentials, browser profiles, app caches.
+  `rclone.service` (Google Drive mount) is included but stays off until you run `rclone config`.

@@ -1,0 +1,21 @@
+[Unit]
+Description=Rclone Mount
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=ameyo
+Group=ameyo
+ExecStart=/usr/bin/rclone mount gdrive: /home/ameyo/drive \
+    --config=/home/ameyo/.config/rclone/rclone.conf \
+    --vfs-cache-mode=full \
+    --vfs-cache-max-size=10G \
+    --log-level=INFO \
+    --log-file=/home/ameyo/rclone.log
+ExecStop=/bin/fusermount -u /home/ameyo/drive
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target

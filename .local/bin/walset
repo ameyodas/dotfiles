@@ -1,0 +1,47 @@
+#!/bin/bash
+
+CACHE_DIR="$HOME/.cache/wallpaper"
+CACHE_FILE="$CACHE_DIR/current_path.txt"
+mkdir -p "$CACHE_DIR"
+
+# 1. Logic: If an argument is given, use it. If not, read from cache.
+if [ -n "$1" ]; then
+  WALLPAPER_PATH=$(realpath "$1")
+  echo "$WALLPAPER_PATH" >"$CACHE_FILE"
+else
+  if [ -f "$CACHE_FILE" ]; then
+    WALLPAPER_PATH=$(cat "$CACHE_FILE")
+  else
+    echo "Error: No wallpaper provided and no cache found."
+    exit 1
+  fi
+fi
+
+# 1b. Let hyprlock show the same wallpaper (hyprlock.conf sources this file)
+echo "\$wallpaper = $WALLPAPER_PATH" >"$CACHE_DIR/hyprlock.conf"
+
+# 2. Kill existing swaybg instances to prevent "stacking" processes
+pkill swaybg
+
+# 3. Set the wallpaper with swaybg
+swaybg -i "$WALLPAPER_PATH" -m fill &
+disown
+
+if [ "$1" ]; then
+  # 4. Generate colors with Pywal
+  wal -i "$WALLPAPER_PATH" -n
+
+  # 4b. Window border tint from the new palette, then reload Hyprland to apply it
+  "$HOME/.config/hypr/scripts/wal-border.py" >/dev/null && hyprctl reload >/dev/null
+
+  # 5. Reload
+  systemctl --user restart waybar.service
+  systemctl --user restart swaync.service
+
+  # 6. Notify
+  WALLPAPER_NAME="${WALLPAPER_PATH##*/}"
+  WALLPAPER_NAME="${WALLPAPER_NAME%.*}"
+  notify-send -i "$WALLPAPER_PATH" "Wallpaper" "Changed wallpaper to $WALLPAPER_NAME"
+  echo "Wallpaper ($WALLPAPER_PATH) and colors updated!"
+
+fi

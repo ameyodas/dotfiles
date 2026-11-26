@@ -45,3 +45,12 @@ Code/User/globalStorage/
 kdeconnect/
 plasma-workspace/
 gnome-session/
+
+# Plugins fetched by their own managers (TPM installs these from tmux.conf)
+.config/tmux/plugins/
+
+# Personal state that lives next to configs
+.config/snip/snippets/
+
+# generated from the wallpaper by hypr/scripts/wal-btop.py
+.config/btop/themes/wal.theme

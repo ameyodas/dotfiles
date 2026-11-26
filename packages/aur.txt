@@ -1,0 +1,17 @@
+# AUR packages (installed with yay; setup.sh builds yay first if needed).
+# One per line; "#" starts a comment. "@feature" = only with that optional feature (see pacman.txt).
+
+## Look
+python-pywal                        # colours from the wallpaper (walset)
+apple-fonts                         # SF Pro, the UI font everywhere
+ttf-material-symbols-variable-git   # icons in the notification centre + clipboard manager
+googledot-cursor-theme              # GoogleDot-Black cursor
+kora-icon-theme                     # icon theme (GTK + Qt)
+
+## Desktop tools
+snappy-switcher                     # Alt+Tab window switcher
+hex-bin                             @dictation  # Hex voice dictation (Super+D / Super+Shift+D)
+
+## Apps the keybinds open
+limusic-bin                         @music      # music (Super+M)
+windsurf                            @windsurf   # editor used by the projects menu (Super+O)

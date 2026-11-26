@@ -7,31 +7,84 @@
     "passthrough": false,
     "gtk-layer-shell": true,
     "height": 28,
-    "modules-left": ["clock", "hyprland/workspaces"],
+    "modules-left": ["clock", "hyprland/workspaces", "custom/stash"],
     "modules-center": ["hyprland/window"],
-    "modules-right": ["network", "bluetooth", "battery", "custom/power_profile", "backlight", "pulseaudio", "tray", "custom/notification", "custom/power"],
+    "modules-right": ["custom/sysload", "custom/recording", "network", "bluetooth", "battery", "custom/power_profile", "backlight", "pulseaudio", "tray", "custom/caffeine", "custom/notification", "custom/power"],
+
+    // Screen recording pill: only visible while recording (Super+Shift+R). Click to stop.
+    "custom/recording": {
+        "exec": "~/.config/hypr/scripts/screenrec.sh waybar",
+        "return-type": "json",
+        "interval": 1,
+        "signal": 9,
+        "on-click": "~/.config/hypr/scripts/screenrec.sh stop",
+        "tooltip": true
+    },
+
+    // Caffeine: Off / Awake (no sleep) / Always On (screen stays on). Click cycles, right-click turns it off.
+    // caffeine.sh signals waybar (RTMIN+8) whenever the mode changes.
+    "custom/caffeine": {
+        "exec": "~/.config/hypr/scripts/caffeine.sh waybar",
+        "return-type": "json",
+        "interval": 30,
+        "signal": 8,
+        "on-click": "~/.config/hypr/scripts/caffeine.sh next",
+        "on-click-right": "~/.config/hypr/scripts/caffeine.sh off",
+        "tooltip": true
+    },
+
+    // Busy-system pill: hidden until CPU, memory or CPU temperature reaches 85. Click for btop.
+    "custom/sysload": {
+        "exec": "~/.config/hypr/scripts/sysload.sh",
+        "return-type": "json",
+        "interval": 3,
+        "on-click": "~/.config/hypr/scripts/btop-dropdown.sh",
+        "tooltip": true
+    },
+
+    // Hidden windows (Super+H hides, Super+Shift+H or a click brings them back). Hidden when none.
+    "custom/stash": {
+        "exec": "~/.config/hypr/scripts/stash.sh waybar",
+        "return-type": "json",
+        "interval": 5,
+        "signal": 10,
+        "on-click": "~/.config/hypr/scripts/stash.sh menu",
+        "tooltip": true
+    },
 
     "hyprland/window": {
         "format": "{}",
+        "on-click": "~/.config/hypr/scripts/window-menu.sh",   // window menu: float, pin, move, hide, close
         "max-length": 60,
         "separate-outputs": true
     },
 
     "hyprland/workspaces": {
-        "disable-scroll": true,
+        "disable-scroll": false,   // scroll over the buttons to switch workspaces
         "all-outputs": true,
         "on-click": "activate",
-        "persistent_workspaces": {
-            "1": [],
-            "2": [],
-            "3": [],
-            "4": [],
-            "5": [],
-            "6": [],
-            "7": [],
-            "8": [],
-            "9": [],
-            "10": []
+        // always show 1-5 (others appear when they have windows). The old
+        // "persistent_workspaces" spelling is ignored by current waybar.
+        "persistent-workspaces": { "*": 5 },
+        // App icons after the number (Super+… opens them). Revert: ~/.config/rice-backup-2026-11-25/waybar-before-workspace-icons/
+        "format": "{id}<span font_size='3.5pt'> </span>{windows}",   // small extra gap between number and icons
+        "format-window-separator": "",
+        "window-rewrite-default": " 󰣆",
+        "window-rewrite": {
+            "class<kitty|kitty-scratch|kitty-btop|org.wezfurlong.wezterm|com.mitchellh.ghostty>": " 󰆍",
+            "class<.*zen.*|firefox|chromium|google-chrome.*>": " 󰈹",
+            "class<org.kde.dolphin|dolphin|thunar>": " 󰉋",
+            "class<Windsurf|windsurf|code-oss|Code|code|antigravity.*>": " 󰨞",
+            "class<com.anthropic.Claude|claude.*>": " 󰚩",
+            "class<Slack|slack>": " 󰒱",
+            "class<.*limusic.*|spotify|elisa>": " 󰎇",
+            "class<org.kde.okular|okular>": " 󰈦",
+            "class<org.kde.gwenview|imv|swappy>": " 󰋩",
+            "class<mpv|vlc>": " 󰕧",
+            "class<obsidian>": " 󰮵",
+            "class<Postman|postman|pgadmin.*>": " 󰛂",
+            "class<org.pulseaudio.pavucontrol|pavucontrol>": " 󰕾",
+            "class<dev.ameyo.ClipboardManager>": " 󰅇"
         }
     },
 
@@ -80,13 +133,35 @@
     },
 
     "tray": {
-        "icon-size": 12,
+        "icon-size": 13,   // same visual size as the other bar icons (was 12)
         "spacing": 8
     },
 
     "clock": {
         "format": "{:%I:%M %p}",
-        "tooltip-format": "<big>{:%B %d, %Y}</big>\n\n<tt><small>{calendar}</small></tt>"
+        // tooltip: weekday, date · week, then the month (SF Mono keeps the columns straight).
+        // Every date field is {0:...}: waybar passes one date, and a bare {:...} asks for the next value
+        // Scroll over the pill: previous / next month · right-click: the whole year · middle-click: back to today
+        "tooltip-format": "<span font_family='SF Pro Display' size='15pt' weight='bold'>{0:%A}</span>\n<span size='10.5pt' alpha='72%'>{0:%d %B %Y}</span><span size='10pt' alpha='40%'>   ·   week {0:%V}</span>\n\n<span font_family='SF Mono' size='10pt'>{calendar}</span>\n\n<span size='8.5pt' alpha='35%'>scroll  month   ·   right-click  year</span>",
+        "calendar": {
+            "mode": "month",
+            "mode-mon-col": 3,
+            "weeks-pos": "left",
+            "on-scroll": 1,
+            "format": {
+                "months":   "<span weight='bold' alpha='90%'>{}</span>",
+                "weekdays": "<span alpha='45%'>{}</span>",
+                "weeks":    "<span alpha='25%'>{}</span>",
+                "days":     "<span alpha='85%'>{}</span>",
+                "today":    "<span background='#ffffff' color='#0b0b0f' weight='bold'>{}</span>"
+            }
+        },
+        "actions": {
+            "on-click-right": "mode",
+            "on-click-middle": "shift_reset",
+            "on-scroll-up": "shift_down",
+            "on-scroll-down": "shift_up"
+        }
     },
 
     "backlight": {
@@ -142,12 +217,22 @@
     
     "network": {
         // "interface": "wlp2*", // (Optional) To force the use of this interface
-        "format-wifi": "  {essid}",
+        // signal-strength versions of the same Wi-Fi icon (WifiLevels font, scripts/build-wifi-font.py):
+        // the full icon faded, with the arcs you have drawn on top. 0-33%: dot, 34-66%: + inner arc, 67%+: all
+        "format-wifi": "{icon}  {essid}",
+        "format-icons": [
+            "<span font_family='WifiLevels' alpha='35%'>\ue000</span><span font_family='WifiLevels'>\ue001</span>",
+            "<span font_family='WifiLevels' alpha='35%'>\ue000</span><span font_family='WifiLevels'>\ue002</span>",
+            "<span font_family='WifiLevels'>\ue000</span>"
+        ],
         "format-ethernet": "{ipaddr}/{cidr}",
         "tooltip-format": "{essid} - {ifname} via {gwaddr}",
         "format-linked": "{ifname} (No IP)",
         "format-disconnected": "Disconnected ⚠",
-        "format-alt": "{ifname}:{essid} {ipaddr}/{cidr}"
+        // click: Wi-Fi menu (networks, connect, disconnect, Wi-Fi off, hidden network, settings),
+        // in place of nm-applet's tray icon. Right-click: network settings.
+        "on-click": "~/.config/rofi/scripts/wifi.sh",
+        "on-click-right": "nm-connection-editor"
     },
 
     "bluetooth": {

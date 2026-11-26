@@ -1,28 +1,43 @@
+// fastfetch: Arch logo + three grouped sections (System / Hardware / Look) on a soft rail.
+// Colours come from the terminal palette (pywal), so they follow the wallpaper.
+// Previous plain list: ~/.config/rice-backup-2026-11-25/fastfetch-config.jsonc
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/master/doc/json_schema.json",
+  "logo": {
+    "padding": { "top": 1, "left": 1, "right": 3 }
+  },
+  "display": {
+    "separator": "  ",
+    "color": { "keys": "blue", "title": "blue" },
+    "key": { "width": 16 },
+    "percent": { "type": 3 },
+    "bar": { "width": 12 }
+  },
   "modules": [
-    "title",
-    "separator",
-    "os",
-    "host",
-    "kernel",
-    "uptime",
-    "packages",
-    "shell",
-    "display",
-    "de",
-    "theme",
-    "icons",
-    "font",
-    "terminal",
-    "cpu",
-    "gpu",
-    "memory",
-    "swap",
-    "disk",
-    "localip",
     "break",
-    "colors",
-    "break"
+    { "type": "title", "format": "{#1}{user-name}{#}{#90}@{#}{#1}{host-name}" },
+    { "type": "custom", "format": "{#90}╭─ {#}{#1;34}System" },
+    { "type": "os",       "key": "{#90}│{#34}  󰣇  OS",       "format": "{pretty-name}" },
+    { "type": "kernel",   "key": "{#90}│{#34}  󰌽  Kernel",   "format": "{release}" },
+    { "type": "wm",       "key": "{#90}│{#34}  󰕮  WM",       "format": "{pretty-name} {version}" },
+    { "type": "shell",    "key": "{#90}│{#34}  󰞷  Shell",    "format": "{pretty-name} {version}" },
+    { "type": "terminal", "key": "{#90}│{#34}  󰆍  Terminal", "format": "{pretty-name}" },
+    { "type": "packages", "key": "{#90}│{#34}  󰏖  Packages" },
+    { "type": "uptime",   "key": "{#90}│{#34}  󰅐  Uptime" },
+    { "type": "custom", "format": "{#90}├─ {#}{#1;34}Hardware" },
+    { "type": "cpu",      "key": "{#90}│{#34}  󰍛  CPU",      "format": "{name}  {#90}{cores-logical} threads{#}" },
+    { "type": "gpu",      "key": "{#90}│{#34}  󰍹  GPU",      "format": "{name}" },
+    { "type": "memory",   "key": "{#90}│{#34}  󰘚  Memory",   "format": "{used} / {total}  {#90}{percentage}{#}" },
+    { "type": "disk",     "key": "{#90}│{#34}  󰋊  Disk",     "folders": "/", "format": "{size-used} / {size-total}  {#90}{size-percentage}{#}" },
+    { "type": "disk",     "key": "{#90}│{#34}  󰋊  Data",     "folders": "/mnt/data", "format": "{size-used} / {size-total}  {#90}{size-percentage}{#}" },
+    { "type": "battery",  "key": "{#90}│{#34}  󰁹  Battery",  "format": "{capacity}  {#90}{status}{#}" },
+    { "type": "custom", "format": "{#90}├─ {#}{#1;34}Look" },
+    { "type": "command",  "key": "{#90}│{#34}  󰉼  Theme",    "text": "gsettings get org.gnome.desktop.interface gtk-theme | tr -d \"'\"" },
+    { "type": "command",  "key": "{#90}│{#34}  󰀻  Icons",    "text": "gsettings get org.gnome.desktop.interface icon-theme | tr -d \"'\"" },
+    { "type": "font",     "key": "{#90}│{#34}  󰛖  Font",     "format": "{font2}" },
+    { "type": "cursor",   "key": "{#90}│{#34}  󰇀  Cursor",   "format": "{theme} {size}" },
+    { "type": "custom", "format": "{#90}╰─" },
+    "break",
+    { "type": "custom", "format": "  {#31}●  {#33}●  {#32}●  {#36}●  {#34}●  {#35}●  {#37}●" }
   ]
 }

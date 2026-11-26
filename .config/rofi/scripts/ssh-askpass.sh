@@ -1,0 +1,28 @@
+#!/bin/bash
+# SSH_ASKPASS helper for the SSH menu (ssh.sh). ssh runs it with its prompt as $1 and reads the answer.
+#  - The password typed in the menu is handed over once: it sits in a 0600 file in $XDG_RUNTIME_DIR
+#    (path in $SSH_MENU_PW) and is deleted as soon as it's read. Nothing is ever stored.
+#  - Any further prompt (wrong password, key passphrase, unknown host key) pops up a rofi box instead.
+source "$(dirname "$(readlink -f "$0")")/menu-lib.sh"
+prompt="$1"
+lower="${prompt,,}"
+
+if [[ $lower == *password* && -n $SSH_MENU_PW && -f $SSH_MENU_PW ]]; then
+    cat "$SSH_MENU_PW"; rm -f "$SSH_MENU_PW"
+    exit 0
+fi
+
+mesg=$(printf '%s' "$prompt" | esc)
+
+# first connection to a host: show the fingerprint, ask whether to trust it
+if [[ $lower == *"(yes/no"* ]]; then
+    host=$(printf '%s' "$prompt" | grep -oP "authenticity of host '\K[^']+" | head -1)
+    fp=$(printf '%s' "$prompt" | grep -oE '(ED25519|ECDSA|RSA|DSA) key fingerprint is:? SHA256:[A-Za-z0-9+/]+' | sed -E 's/ key fingerprint is:? / · /' | head -1)
+    i=$(printf '%s\n' "$(row $'\U000F0565' 'Trust and connect' "${fp:-new host key}" '#6ec882')" \
+                      "$(row $'\U000F0156' 'Cancel')" \
+        | menu "New host ${host:-key} · first time connecting, check the fingerprint" 600 2)
+    [ "$i" = 0 ] && echo yes || echo no
+    exit 0
+fi
+
+ask "$mesg" "Type and press Enter" -password || exit 1

@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+
+set -e
+
+CONFIG_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/snip/config"
+
+# --- load config ---
+if [ -f "$CONFIG_FILE" ]; then
+  # shellcheck disable=SC1090
+  source "$CONFIG_FILE"
+fi
+
+# defaults if not set
+EDITOR="${EDITOR:-nvim}"
+SNIP_DIR="${SNIP_DIR:-$HOME/.local/share/snip}"
+
+mkdir -p "$SNIP_DIR"
+
+# --- helpers ---
+die() {
+  echo "snip: $1" >&2
+  exit 1
+}
+
+usage() {
+  cat <<EOF
+Usage:
+  snip --new <name>   Create/edit a snippet
+  snip <name>         Run a snippet
+  snip --list         List snippets
+  snip --edit <name>  Edit existing snippet
+EOF
+}
+
+# --- commands ---
+case "$1" in
+--new)
+  name="$2"
+  [ -z "$name" ] && die "missing snippet name"
+
+  file="$SNIP_DIR/$name"
+
+  if [ -f "$file" ]; then
+    echo "Snippet already exists. Opening..."
+  else
+    echo "#!/usr/bin/env bash" >"$file"
+    chmod +x "$file"
+  fi
+
+  "$EDITOR" "$file"
+  ;;
+
+--edit)
+  name="$2"
+  [ -z "$name" ] && die "missing snippet name"
+
+  file="$SNIP_DIR/$name"
+  [ ! -f "$file" ] && die "snippet does not exist"
+
+  "$EDITOR" "$file"
+  ;;
+
+--list)
+  ls "$SNIP_DIR"
+  ;;
+
+"" | --help | -h)
+  usage
+  ;;
+
+*)
+  name="$1"
+  file="$SNIP_DIR/$name"
+
+  [ ! -f "$file" ] && die "snippet not found"
+
+  # execute snippet
+  "$file" "${@:2}"
+  ;;
+esac
