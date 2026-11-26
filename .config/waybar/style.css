@@ -20,11 +20,15 @@ window#waybar {
     margin: 0 10px;
 }
 
-/* tooltip */
+/* tooltip: a solid card (Hyprland can't blur the bar's popups cleanly; see decoration.lua) */
 tooltip {
-    background: @background;
+    background: alpha(@background, 0.92);
     color: @foreground;
-    border: 1px solid alpha(@foreground, 0.1);
+    border: 1px solid alpha(@foreground, 0.14);
+    border-radius: 14px;
+}
+tooltip label {
+    padding: 8px 12px;
 }
 
 /* workspaces */
@@ -41,9 +45,11 @@ tooltip {
     color: alpha(@foreground, 0.4);
 }
 
+/* current workspace: a soft light pill, clearly visible but not loud */
 #workspaces button.active {
-    color: alpha(@foreground, 0.85);
-    background: alpha(@background, 0.3);
+    color: @foreground;
+    background: alpha(@foreground, 0.08);
+    border: 1px solid alpha(#ffffff, 0.06);
 }
 
 #workspaces button.focused {
@@ -57,7 +63,7 @@ tooltip {
 }
 
 #workspaces button:hover {
-    background: alpha(@background, 0.2);
+    background: alpha(@foreground, 0.08);
     color: alpha(@foreground, 0.85);
     border: none;
 }
@@ -77,6 +83,8 @@ tooltip {
     padding: 4px 10px;
 }
 
+/* empty workspace: waybar puts .empty on the bar itself, not on #window */
+window#waybar.empty #window,
 #window.empty {
     padding: 0;
     margin: 0;
@@ -91,6 +99,8 @@ tooltip {
 }
 
 #custom-notification,
+#custom-stash,
+#custom-caffeine,
 #custom-power_profile,
 #custom-weather,
 #custom-locks,
@@ -107,6 +117,26 @@ tooltip {
     margin: 0 4px;
 }
 
+/* very subtle outline on every pill */
+#workspaces,
+#window,
+#clock,
+#custom-stash,
+#custom-notification,
+#custom-caffeine,
+#custom-power_profile,
+#custom-weather,
+#custom-locks,
+#battery,
+#pulseaudio,
+#network,
+#bluetooth,
+#temperature,
+#tray,
+#backlight {
+    border: 1px solid alpha(@foreground, 0.08);
+}
+
 #custom-locks {
     font-size: 18px;
     padding-right: 14px;
@@ -118,4 +148,40 @@ tooltip {
 
 #temperature.critical {
     color: @color1;
+}
+
+/* caffeine pill: dim when off, accent tint while keeping the laptop awake */
+#custom-caffeine.off {
+    color: @foreground;
+}
+
+#custom-caffeine.awake,
+#custom-caffeine.always-on {
+    background: alpha(@color4, 0.45);
+    border-color: alpha(@foreground, 0.16);
+}
+
+/* screen recording pill (only shown while recording) */
+#custom-recording {
+    color: #ffffff;
+    background: alpha(#ed5f6e, 0.80);
+    border: 1px solid alpha(#ffffff, 0.18);
+    padding: 4px 10px;
+    margin: 0 4px;
+    font-weight: 600;
+}
+
+/* busy-system pill (only shown at 85%+ CPU / memory / temperature): amber, a step below the REC pill */
+#custom-sysload {
+    color: #ffffff;
+    background: alpha(#f0aa50, 0.70);
+    border: 1px solid alpha(#ffffff, 0.16);
+    padding: 4px 10px;
+    margin: 0 4px;
+    font-weight: 600;
+}
+
+/* hidden-windows count next to the workspaces */
+#custom-stash {
+    color: alpha(@foreground, 0.85);
 }

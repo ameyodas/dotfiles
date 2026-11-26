@@ -1,0 +1,56 @@
+/* Volume / brightness pop-up. Colors from pywal, same faint outline as the bar pills
+   and the same tint as the notifications. */
+@import "/home/ameyo/.cache/wal/colors-waybar.css";
+
+window#osd {
+  border-radius: 999px;
+  border: 1px solid alpha(@foreground, 0.08);
+  background: alpha(@background, 0.55);
+}
+
+window#osd #container {
+  margin: 14px 20px;
+}
+
+window#osd image,
+window#osd label {
+  color: @foreground;
+  font-family: "SF Pro Text";
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* swayosd sets the icon size in code (CSS -gtk-icon-size is ignored), so scale the drawn icon */
+window#osd image {
+  -gtk-icon-transform: scale(0.65);
+}
+
+window#osd progressbar:disabled,
+window#osd image:disabled {
+  opacity: 0.45;
+}
+
+window#osd progressbar,
+window#osd segmentedprogress {
+  min-height: 5px;
+  min-width: 140px;
+  border-radius: 999px;
+  background: transparent;
+  border: none;
+}
+
+window#osd trough,
+window#osd segment {
+  min-height: inherit;
+  border-radius: inherit;
+  border: none;
+  background: alpha(@foreground, 0.15);
+}
+
+window#osd progress,
+window#osd segment.active {
+  min-height: inherit;
+  border-radius: inherit;
+  border: none;
+  background: @foreground;
+}

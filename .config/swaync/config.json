@@ -15,10 +15,10 @@
   "timeout": 10,
   "timeout-low": 5,
   "timeout-critical": 0,
-  "fit-to-screen": true,
+  "fit-to-screen": false,
   "relative-timestamps": true,
   "control-center-width": 400,
-  "control-center-height": 0,
+  "control-center-height": -1,
   "notification-window-width": 400,
   "keyboard-shortcuts": true,
   "notification-grouping": true,
@@ -32,12 +32,14 @@
     "title",
     "dnd",
     "buttons-grid",
+    "volume",
+    "backlight",
     "mpris",
     "notifications"
   ],
   "widget-config": {
     "notifications": {
-      "vexpand": true
+      "vexpand": false
     },
     "inhibitors": {
       "text": "Inhibitors",
@@ -47,7 +49,7 @@
     "title": {
       "text": "Notifications",
       "clear-all-button": true,
-      "button-text": "󰎟"
+      "button-text": "Clear"
     },
     "dnd": {
       "text": "Do Not Disturb"
@@ -62,39 +64,42 @@
       "show-album-art": "always",
       "loop-carousel": false
     },
-
     "buttons-grid": {
       "buttons-per-row": 4,
       "actions": [
         {
-          "label": "󰖩",
+          "label": "wifi",
           "type": "toggle",
           "active": true,
           "command": "sh -c '[[ $SWAYNC_TOGGLE_STATE == true ]] && nmcli radio wifi on || nmcli radio wifi off'",
           "update-command": "sh -c '[[ $(nmcli radio wifi) == enabled ]] && echo true || echo false'"
         },
-
         {
-          "label": "󰂯",
+          "label": "bluetooth",
           "type": "toggle",
           "command": "~/.local/bin/bluetooth-toggle",
           "update-command": "sh -c '[[ -f $HOME/.cache/swaync/bt.state ]] && echo true || echo false'"
         },
-
         {
-          "label": "󰖔",
+          "label": "nightlight",
           "type": "toggle",
-          "active": true,
-          "command": "~/.local/bin/toggle-nightlight"
+          "command": "sh -c '~/.config/hypr/scripts/nightlight.sh'",
+          "update-command": "sh -c '~/.config/hypr/scripts/nightlight.sh status'",
+          "active": true
         },
-      
         {
-          "label": "󰾅",
-          "command": "~/.local/bin/caffeine-toggle",
-          "type": "toggle"
+          "label": "smartphone",
+          "command": "sh -c '~/.config/rofi/scripts/phone.sh'"
         }
       ]
+    },
+    "volume": {
+      "label": "volume_up",
+      "show-per-app": false
+    },
+    "backlight": {
+      "label": "light_mode",
+      "device": "amdgpu_bl1"
     }
- 
   }
 }

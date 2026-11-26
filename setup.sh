@@ -1,182 +1,562 @@
 #!/usr/bin/env bash
+# ─────────────────────────────────────────────────────────────────────────────
+#  Ameyo's dotfiles: interactive setup
+#  Takes a fresh Arch Linux install (base system + a user with sudo + network)
+#  to the full Hyprland desktop in this repo. Step 2 lets you tick which optional
+#  features you want; every later step only does what those choices need.
+#  Every step explains itself and asks first, so it is safe to re-run.
+#
+#    ./setup.sh               walk through every step
+#    ./setup.sh --dry-run     show what would happen, change nothing
+#    ./setup.sh --yes         accept every default / your saved choices (no questions)
+#    ./setup.sh --step 7      run only step 7   (./setup.sh --list shows them)
+# ─────────────────────────────────────────────────────────────────────────────
+set -uo pipefail
 
-# Exit immediately if a command exits with a non-zero status
-set -e
+REPO="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+ORIG_HOME="${DOTFILES_ORIG_HOME:-/home/ameyo}"   # the home these configs were written in
+BACKUP="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
+CHOICES="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles-setup/features"   # your ticks, reused on re-runs
+DRY=0 YES=0 ONLY=""
 
-# Define colors for output
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-BLUE='\033[0;34m'
-NC='\033[0m' # No Color
+# ── optional features ────────────────────────────────────────────────────────
+# key | on/off by default | name | what you get
+# Packages belong to a feature through "@key" in packages/*.txt; services are listed below.
+FEATURES=(
+    "capture|on|Screenshots, recording, OCR|Super+S / Print, Super+Shift+R, Super+Shift+T, colour picker"
+    "clipboard|on|Clipboard manager|Super+V: history with preview, edit, paste, OCR, send to phone"
+    "wallpicker|on|Wallpaper picker|Super+W: palette preview, favourites, shuffle, auto-rotate"
+    "widget|on|Desktop system widget|CPU / memory / GPU rings on the desktop (Super+Shift+W)"
+    "projects|on|Projects launcher|Super+O: your git projects in Windsurf, a terminal or Dolphin"
+    "phone|on|KDE Connect|send the clipboard or files to your phone"
+    "dictation|on|Hex voice dictation|Super+D hold to talk (AUR; downloads a speech model)"
+    "dev|on|Terminal dev tools|tmux (+plugins), Neovim (+plugins), yazi, atuin, WezTerm"
+    "zen|on|Zen browser|Flatpak, Super+Z"
+    "music|on|limusic|music player, Super+M (AUR)"
+    "windsurf|on|Windsurf editor|the projects launcher opens it (AUR)"
+    "overview|on|Workspace overview|Super+Ctrl+Up: all workspaces with live previews (Hyprspace plugin via hyprpm)"
+    "sddm|on|SDDM login screen|Glass theme like the lock screen; untick if you use another login manager"
+    "splash|on|Boot splash|Plymouth: Arch logo while booting (edits GRUB + initramfs, asks first)"
+    "gdrive|off|Google Drive mount|rclone at ~/drive (needs 'rclone config' first)"
+)
+# user services that come with a feature (the rest of the desktop's services are always on)
+declare -A FEATURE_SERVICES=(
+    [clipboard]="clipboard-manager.service"
+    [wallpicker]="wallpaper-picker.service"
+    [widget]="sysmon-widget.service"
+    [projects]="projects-widget.service"
+    [gdrive]="rclone.service"
+)
+CORE_SERVICES="waybar.service swaync.service swayosd.service hypridle.service battery-notify.service snappy-switcher.service"
+SELECTED="" PREVIOUS=""   # PREVIOUS = the ticks saved by an earlier run (empty on a first run)
 
-echo -e "${BLUE}=================================================="
-echo -e "         Ameyo's Dotfiles Setup Script"
-echo -e "==================================================${NC}\n"
+# ── output helpers ───────────────────────────────────────────────────────────
+if [ -t 1 ]; then
+    B=$'\e[1m' D=$'\e[2m' R=$'\e[31m' G=$'\e[32m' Y=$'\e[33m' C=$'\e[36m' N=$'\e[0m'
+else B="" D="" R="" G="" Y="" C="" N=""; fi
+say()  { printf '%s\n' "  $*"; }
+ok()   { printf '%s\n' "  ${G}✓${N} $*"; }
+warn() { printf '%s\n' "  ${Y}!${N} $*"; }
+err()  { printf '%s\n' "  ${R}✗${N} $*" >&2; }
+note() { printf '%s\n' "  ${D}$*${N}"; }
 
-# Helper function to ask yes/no questions
-ask_confirm() {
-    local prompt="$1"
-    local default="$2"
-    local reply
+# run a command, or just print it with --dry-run
+run() {
+    if [ "$DRY" = 1 ]; then printf '%s\n' "  ${D}would run:${N} $*"; return 0; fi
+    "$@"
+}
+# same, but silent in --dry-run (for mkdir and other plumbing)
+qrun() { [ "$DRY" = 1 ] || "$@"; }
 
-    if [ "$default" = "Y" ]; then
-        prompt="$prompt [Y/n] "
-    elif [ "$default" = "N" ]; then
-        prompt="$prompt [y/N] "
+# ask "question" [Y|N]  -> 0 for yes
+ask() {
+    local q="$1" def="${2:-Y}" hint reply
+    [ "$def" = Y ] && hint="[Y/n]" || hint="[y/N]"
+    if [ "$YES" = 1 ]; then [ "$def" = Y ]; return; fi
+    while true; do
+        read -rp "  ${C}?${N} $q $hint " reply </dev/tty || reply=""
+        reply=${reply:-$def}
+        case "$reply" in [Yy]*) return 0 ;; [Nn]*) return 1 ;; esac
+    done
+}
+# prompt "question" default -> the answer (or the default) on stdout
+prompt() {
+    local reply=""
+    [ "$YES" = 1 ] || read -rp "  ${C}?${N} $1 [$2] " reply </dev/tty
+    printf '%s' "${reply:-$2}"
+}
+pause() { [ "$YES" = 1 ] || [ "$DRY" = 1 ] || read -rp "  ${D}press Enter to continue${N} " _ </dev/tty; }
+have() { command -v "$1" >/dev/null 2>&1; }
+
+# ── features ─────────────────────────────────────────────────────────────────
+on() { [[ " $SELECTED " == *" $1 "* ]]; }
+
+load_choices() {
+    local f key def known
+    if [ -f "$CHOICES" ]; then
+        SELECTED=$(head -1 "$CHOICES"); PREVIOUS=$SELECTED
+        # line 2 lists the features that existed back then; ones added since start at their default
+        known=$(sed -n 's/^# known: //p' "$CHOICES")
+        [ -n "$known" ] || return 0
+        for f in "${FEATURES[@]}"; do
+            IFS='|' read -r key def _ <<<"$f"
+            [[ " $known " == *" $key "* ]] || { [ "$def" = on ] && SELECTED+=" $key"; }
+        done
+        SELECTED=${SELECTED# }
+        return 0
+    fi
+    SELECTED=""
+    for f in "${FEATURES[@]}"; do IFS='|' read -r key def _ <<<"$f"; [ "$def" = on ] && SELECTED+=" $key"; done
+    SELECTED=${SELECTED# }
+}
+
+save_choices() {
+    qrun mkdir -p "$(dirname "$CHOICES")"
+    if [ "$DRY" = 1 ]; then note "would save your choices to ${CHOICES/#$HOME/\~}"
+    else printf '%s\n# known: %s\n' "$SELECTED" "$(printf '%s\n' "${FEATURES[@]}" | cut -d'|' -f1 | xargs)" > "$CHOICES"; fi
+}
+
+# package list file -> names, keeping only untagged packages and those of ticked features
+pkgs() {
+    local line name tag
+    while IFS= read -r line; do
+        line=${line%%#*}
+        read -r name tag _ <<<"$line"
+        [ -n "$name" ] || continue
+        if [[ $tag == @* ]] && ! on "${tag#@}"; then continue; fi
+        printf '%s\n' "$name"
+    done < "$1"
+}
+
+# ── linking helpers ──────────────────────────────────────────────────────────
+# link SRC DST: make DST a symlink to SRC. Anything already at DST (that isn't
+# this exact link) is moved to $BACKUP first, keeping its path.
+link() {
+    local src="$1" dst="$2"
+    if [ -L "$dst" ] && [ "$(readlink -f "$dst")" = "$(readlink -f "$src")" ]; then
+        note "already linked  ${dst/#$HOME/\~}"; return 0
+    fi
+    if [ -e "$dst" ] || [ -L "$dst" ]; then
+        local rel="${dst#$HOME/}"
+        qrun mkdir -p "$BACKUP/$(dirname "$rel")"
+        qrun mv "$dst" "$BACKUP/$rel"
+        warn "$([ "$DRY" = 1 ] && echo "would move" || echo moved) old ${dst/#$HOME/\~} to ${BACKUP/#$HOME/\~}/$rel"
+    fi
+    qrun mkdir -p "$(dirname "$dst")"
+    qrun ln -s "$src" "$dst"
+    ok "$([ "$DRY" = 1 ] && echo "would link" || echo linked)  ${dst/#$HOME/\~}"
+}
+
+# seed SRC DST: copy a file apps rewrite themselves (a symlink would be replaced).
+# An existing different file is backed up first.
+seed() {
+    local src="$1" dst="$2"
+    if [ -f "$dst" ] && cmp -s "$src" "$dst"; then note "same already  ${dst/#$HOME/\~}"; return 0; fi
+    if [ -e "$dst" ] || [ -L "$dst" ]; then
+        local rel="${dst#$HOME/}"
+        qrun mkdir -p "$BACKUP/$(dirname "$rel")"
+        qrun cp -a "$dst" "$BACKUP/$rel"
+    fi
+    qrun mkdir -p "$(dirname "$dst")"
+    qrun rm -f "$dst"
+    qrun cp "$src" "$dst"
+    ok "$([ "$DRY" = 1 ] && echo "would copy" || echo copied)  ${dst/#$HOME/\~}"
+}
+
+# ── steps ────────────────────────────────────────────────────────────────────
+STEPS=(
+    "Check the system"
+    "Choose what to install"
+    "Update the system and install build tools"
+    "Install desktop packages (pacman)"
+    "Install AUR packages (yay)"
+    "Install Flatpak apps"
+    "Link the configs into your home"
+    "Apply the theme (GTK, Qt, cursor, fonts)"
+    "Wallpaper and colours"
+    "Enable system services"
+    "Enable desktop services"
+    "Shell, git, terminal tools and folders"
+)
+
+header() {
+    local n="$1"
+    printf '\n%s\n' "${B}${C}── Step $n/${#STEPS[@]}: ${STEPS[$((n - 1))]} ${N}${D}$(printf '%.0s─' $(seq 1 $((50 - ${#STEPS[$((n - 1))]}))))${N}"
+}
+
+step_1() {
+    say "Makes sure this is Arch, you're not root, and the internet works."
+    if [ ! -f /etc/arch-release ]; then
+        warn "This doesn't look like Arch Linux. Package steps will fail elsewhere."
+        ask "Continue anyway?" N || exit 1
+    else ok "Arch Linux"; fi
+    if [ "$(id -u)" = 0 ]; then err "Run this as your normal user, not root (it uses sudo when needed)."; exit 1; fi
+    ok "running as $(id -un)"
+    have sudo || { err "sudo is missing. As root: pacman -S sudo, then add yourself to the wheel group."; exit 1; }
+    ok "sudo available"
+    if curl -fsI --max-time 8 https://archlinux.org >/dev/null 2>&1; then ok "internet works"
+    else warn "Couldn't reach archlinux.org. Connect first (nmtui or iwctl), then re-run."; ask "Continue anyway?" N || exit 1; fi
+    say ""
+    say "Repo:    ${REPO/#$HOME/\~}"
+    say "Backups: anything this replaces goes to ${BACKUP/#$HOME/\~}"
+    [ "$REPO" = "$HOME/dotfiles" ] || warn "The repo isn't at ~/dotfiles. That works; links will point at ${REPO/#$HOME/\~}."
+}
+
+step_2() {
+    say "The desktop itself (Hyprland, bar, notifications, launcher, kitty + fish, theme, wallpaper"
+    say "colours, network / bluetooth / audio) is always installed. Pick the extras:"
+    local i key def name desc mark input n
+    while true; do
+        echo
+        for i in "${!FEATURES[@]}"; do
+            IFS='|' read -r key def name desc <<<"${FEATURES[$i]}"
+            on "$key" && mark="${G}[x]${N}" || mark="${D}[ ]${N}"
+            printf '   %s %2d  %-28s %s\n' "$mark" $((i + 1)) "$name" "${D}$desc${N}"
+        done
+        echo
+        [ "$YES" = 1 ] && break
+        read -rp "  ${C}?${N} Numbers to toggle (e.g. 3 9), a = all, n = none, Enter = continue: " input </dev/tty || input=""
+        [ -n "$input" ] || break
+        case "$input" in
+            a|A) SELECTED=""; for i in "${!FEATURES[@]}"; do SELECTED+=" ${FEATURES[$i]%%|*}"; done ;;
+            n|N) SELECTED="" ;;
+            *) for n in ${input//,/ }; do
+                   [[ $n =~ ^[0-9]+$ ]] && (( n >= 1 && n <= ${#FEATURES[@]} )) || continue
+                   key=${FEATURES[$((n - 1))]%%|*}
+                   if on "$key"; then SELECTED=$(tr ' ' '\n' <<<"$SELECTED" | grep -vx "$key" | xargs); else SELECTED+=" $key"; fi
+               done ;;
+        esac
+        SELECTED=$(xargs <<<"$SELECTED")
+    done
+    save_choices
+    ok "features: ${SELECTED:-none}"
+
+    # keyboard layout lives in hyprland.lua (linked from the repo)
+    local lua="$REPO/.config/hypr/hyprland.lua" cur layout
+    cur=$(grep -oP 'kb_layout\s*=\s*"\K[^"]*' "$lua" | head -1)
+    layout=$(prompt "Keyboard layout (xkb name, e.g. us, gb, de, fr)" "${cur:-us}")
+    if [ -n "$layout" ] && [ "$layout" != "$cur" ]; then
+        run sed -i "s/kb_layout\s*=\s*\"[^\"]*\"/kb_layout  = \"$layout\"/" "$lua" && ok "keyboard layout: $layout"
+    else ok "keyboard layout: ${cur:-us}"; fi
+}
+
+step_3() {
+    say "Full system update, plus base-devel and git (needed to build AUR packages)."
+    ask "Run 'pacman -Syu' and install base-devel + git?" Y || return 0
+    run sudo pacman -Syu --needed --noconfirm base-devel git curl
+}
+
+step_4() {
+    local list; mapfile -t list < <(pkgs "$REPO/packages/pacman.txt")
+    say "${#list[@]} packages from packages/pacman.txt (grouped and commented there), for the"
+    say "desktop and the features you ticked."
+    ask "Show the list first?" N && { printf '%s\n' "${list[@]}" | column -c 100 | sed 's/^/    /'; }
+    ask "Install them now?" Y || return 0
+    run sudo pacman -S --needed --noconfirm "${list[@]}"
+}
+
+step_5() {
+    local list; mapfile -t list < <(pkgs "$REPO/packages/aur.txt")
+    say "${#list[@]} AUR packages: pywal, SF Pro + Material Symbols fonts, GoogleDot cursor, kora icons,"
+    say "the Alt+Tab switcher, and the AUR apps you ticked."
+    if ! have yay; then
+        say "yay (the AUR helper) isn't installed yet."
+        if ask "Build and install yay?" Y; then
+            local tmp; tmp=$(mktemp -d)
+            run git clone https://aur.archlinux.org/yay-bin.git "$tmp/yay-bin"
+            (cd "$tmp/yay-bin" && run makepkg -si --noconfirm)
+            run rm -rf "$tmp"
+        else warn "Skipping AUR packages (no yay)."; return 0; fi
+    else ok "yay is installed"; fi
+    ask "Show the list first?" N && printf '%s\n' "${list[@]}" | sed 's/^/    /'
+    ask "Install the AUR packages now?" Y || return 0
+    run yay -S --needed --noconfirm "${list[@]}"
+}
+
+step_6() {
+    local list; mapfile -t list < <(pkgs "$REPO/packages/flatpak.txt")
+    [ ${#list[@]} -gt 0 ] || { note "no Flatpak apps for the features you picked"; return 0; }
+    say "Flatpak apps: ${list[*]}"
+    ask "Install them from Flathub?" Y || return 0
+    have flatpak || { warn "flatpak isn't installed (step 4)."; return 0; }
+    run flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+    run flatpak install --user -y flathub "${list[@]}"
+}
+
+step_7() {
+    say "Symlinks every config to this repo, so editing either place edits both:"
+    say "  .config/*          -> ~/.config/*         (Hyprland, waybar, rofi, swaync, kitty, fish, …)"
+    say "  .config/systemd/…  -> ~/.config/systemd/… (one link per unit, so enablement links stay put)"
+    say "  .local/bin/*       -> ~/.local/bin/*      (walset, wallpaper-picker, …)"
+    say "  wallpapers/        -> ~/wallpapers"
+    say "Anything already there is moved to the backup folder, not deleted."
+    ask "Create the links?" Y || return 0
+
+    local item name
+    for item in "$REPO"/.config/* "$REPO"/.config/.[!.]*; do
+        [ -e "$item" ] || continue
+        name=$(basename "$item")
+        [ "$name" = systemd ] && continue
+        link "$item" "$HOME/.config/$name"
+    done
+    while IFS= read -r -d '' item; do
+        link "$item" "$HOME/${item#$REPO/}"
+    done < <(find "$REPO/.config/systemd" -type f -print0)
+    for item in "$REPO"/.local/bin/*; do link "$item" "$HOME/.local/bin/$(basename "$item")"; done
+
+    if [ -d "$HOME/wallpapers" ] && [ ! -L "$HOME/wallpapers" ]; then
+        warn "~/wallpapers already exists as a folder; leaving it (the picker reads from it)."
     else
-        prompt="$prompt [y/n] "
+        link "$REPO/wallpapers" "$HOME/wallpapers"
     fi
 
-    while true; do
-        read -rp "$prompt" reply
-        if [ -z "$reply" ]; then
-            reply="$default"
+    # Configs written in $ORIG_HOME: GTK CSS @imports and a few services need absolute paths.
+    if [ "$HOME" != "$ORIG_HOME" ]; then
+        local files; mapfile -t files < <(grep -rIl --exclude-dir=.git --exclude-dir=wallpapers -e "$ORIG_HOME" "$REPO/.config" "$REPO/.local" 2>/dev/null)
+        if [ ${#files[@]} -gt 0 ]; then
+            say "These files mention $ORIG_HOME, your home is $HOME:"
+            printf '    %s\n' "${files[@]#$REPO/}"
+            if ask "Rewrite those paths for you (edits the repo copies)?" Y; then
+                for f in "${files[@]}"; do run sed -i "s|$ORIG_HOME|$HOME|g" "$f"; done
+            fi
         fi
-        case "$reply" in
-            [Yy]* ) return 0 ;;
-            [Nn]* ) return 1 ;;
-            * ) echo "Please answer yes or no." ;;
-        esac
+    fi
+}
+
+step_8() {
+    say "GTK, Qt and cursor settings are copied (not linked): nwg-look, KDE and GTK rewrite"
+    say "these files themselves, which would turn a symlink back into a plain file."
+    say "  GTK theme Breeze-Dark · icons kora · cursor GoogleDot-Black 22 · font SF Pro Text 10"
+    say "  Also copied: an autostart override that hides nm-applet's tray icon (the Wi-Fi pill has its menu)."
+    ask "Apply the theme files?" Y || return 0
+    local f
+    while IFS= read -r -d '' f; do seed "$f" "$HOME/${f#$REPO/seed/}"; done < <(find "$REPO/seed" -type f -print0)
+
+    # GTK 4 and GTK 3 assets come straight from the installed Breeze theme
+    if [ -d /usr/share/themes/Breeze-Dark ]; then
+        link /usr/share/themes/Breeze-Dark/gtk-4.0/gtk.css "$HOME/.config/gtk-4.0/gtk.css"
+        link /usr/share/themes/Breeze-Dark/assets "$HOME/.config/assets"
+    else warn "Breeze-Dark isn't installed (breeze-gtk, step 4); skipped its GTK 4 links."; fi
+
+    # GTK apps that read gsettings (portals, nwg-look) get the same values
+    if have gsettings; then
+        run gsettings set org.gnome.desktop.interface gtk-theme    'Breeze-Dark'
+        run gsettings set org.gnome.desktop.interface icon-theme   'kora'
+        run gsettings set org.gnome.desktop.interface cursor-theme 'GoogleDot-Black'
+        run gsettings set org.gnome.desktop.interface cursor-size  22
+        run gsettings set org.gnome.desktop.interface font-name    'SF Pro Text 10'
+        run gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
+        run gsettings set org.gnome.desktop.wm.preferences button-layout ':'   # no min/max/close buttons
+        ok "gsettings updated"
+    fi
+    # The bar's Wi-Fi icon in signal-strength versions (WifiLevels font), built from the Nerd Font
+    if python3 -c "import fontTools" 2>/dev/null && [ -f /usr/share/fonts/TTF/JetBrainsMonoNerdFontPropo-Regular.ttf ]; then
+        run python3 "$REPO/.config/waybar/scripts/build-wifi-font.py" >/dev/null && ok "Wi-Fi signal icons built (WifiLevels font)"
+    else warn "python-fonttools or the JetBrainsMono Nerd Font is missing (step 4); the Wi-Fi pill shows no icon until you re-run step 8."; fi
+    if have fc-cache; then run fc-cache -f >/dev/null && ok "font cache refreshed"; fi
+}
+
+step_9() {
+    say "Picks the wallpaper and generates its colour palette (pywal). The bar, notifications,"
+    say "OSD pop-ups, window borders and btop all read these colours, so this is needed before login."
+    have wal || { warn "pywal isn't installed (step 5); skipping."; return 0; }
+    local walls=() i choice wp
+    for f in "$REPO"/wallpapers/*.{jpg,jpeg,png,webp}; do [ -e "$f" ] && walls+=("$f"); done
+    [ ${#walls[@]} -gt 0 ] || { warn "No wallpapers in the repo."; return 0; }
+    for i in "${!walls[@]}"; do printf '    %2d) %s\n' $((i + 1)) "$(basename "${walls[$i]}")"; done
+    choice=$(prompt "Which wallpaper? (1-${#walls[@]})" 1)
+    [[ $choice =~ ^[0-9]+$ ]] && (( choice >= 1 && choice <= ${#walls[@]} )) || choice=1
+    wp="$HOME/wallpapers/$(basename "${walls[$((choice - 1))]}")"
+    [ -e "$wp" ] || wp="${walls[$((choice - 1))]}"
+
+    qrun mkdir -p "$HOME/.cache/wallpaper"
+    if [ "$DRY" = 1 ]; then note "would write ~/.cache/wallpaper/{current_path.txt,hyprlock.conf}"
+    else
+        printf '%s\n' "$wp" > "$HOME/.cache/wallpaper/current_path.txt"
+        printf '$wallpaper = %s\n' "$wp" > "$HOME/.cache/wallpaper/hyprlock.conf"
+    fi
+    run wal -q -n -i "$wp" && ok "palette generated from $(basename "$wp")"
+    # wal-border.py writes the window-border tint and also the btop theme (wal-btop.py)
+    run python3 "$REPO/.config/hypr/scripts/wal-border.py" >/dev/null && ok "border tint + btop theme generated"
+    on wallpicker && note "Change it any time with Super+W (wallpaper picker)."
+}
+
+step_10() {
+    local list="NetworkManager bluetooth power-profiles-daemon swayosd-libinput-backend"
+    say "System services (need sudo): ${list// /, }$(on sddm && echo ", sddm (login screen)")"
+    ask "Enable them?" Y || return 0
+    local s
+    for s in $list; do run sudo systemctl enable --now "$s.service" && ok "$s"; done
+    if on sddm; then
+        if systemctl is-enabled display-manager.service >/dev/null 2>&1 && ! systemctl is-enabled sddm.service >/dev/null 2>&1; then
+            warn "Another login manager is enabled; leaving it. Pick Hyprland in its session menu."
+        else
+            run sudo systemctl enable sddm.service && ok "sddm (starts on next boot)"
+        fi
+        if ask "Install the Glass login theme (like the lock screen, follows your wallpaper)?" Y; then
+            local t=/usr/share/sddm/themes/glass walls=("$REPO"/wallpapers/*.jpg)
+            run sudo install -d "$t" /etc/sddm.conf.d
+            run sudo install -m 644 "$REPO"/system/sddm/glass/{Main.qml,metadata.desktop,theme.conf} "$t/"
+            run sudo install -m 644 "${walls[0]}" "$t/background.jpg"   # fallback until walset runs
+            # SDDM can't read your home, so walset copies the wallpaper + accent here (hypr/scripts/wal-login.sh)
+            run sudo install -d -o "$USER" -g "$(id -gn)" -m 755 /var/lib/dotfiles-login
+            run sudo ln -sfn /var/lib/dotfiles-login/theme.conf.user "$t/theme.conf.user"
+            run sudo install -m 644 "$REPO/system/sddm/zz-dotfiles.conf" /etc/sddm.conf.d/
+            run "$REPO/.config/hypr/scripts/wal-login.sh" && ok "login theme installed"
+        fi
+    fi
+    on splash && setup_splash
+}
+
+# Plymouth boot splash: the theme, the initramfs hook, and "quiet splash" on the kernel command line
+setup_splash() {
+    say "Boot splash: adds the plymouth hook to /etc/mkinitcpio.conf and 'quiet splash' to the"
+    say "kernel command line, then rebuilds the initramfs."
+    have plymouth-set-default-theme || { warn "plymouth isn't installed (step 4); skipping the boot splash."; return 0; }
+    ask "Set up the boot splash?" Y || return 0
+    run sudo cp -r "$REPO/system/plymouth/glass" /usr/share/plymouth/themes/
+    if ! grep -qE '^HOOKS=.*\bplymouth\b' /etc/mkinitcpio.conf; then
+        # right after systemd (or udev), as the Arch wiki says
+        run sudo sed -i -E '/^HOOKS=/ s/\b(systemd|udev)\b/\1 plymouth/' /etc/mkinitcpio.conf
+    fi
+    if [ -f /etc/default/grub ]; then
+        local w
+        for w in quiet splash; do
+            grep -qE "^GRUB_CMDLINE_LINUX_DEFAULT=.*\b$w\b" /etc/default/grub ||
+                run sudo sed -i -E "s/^(GRUB_CMDLINE_LINUX_DEFAULT=\"[^\"]*)\"/\1 $w\"/" /etc/default/grub
+        done
+        run sudo grub-mkconfig -o /boot/grub/grub.cfg
+    elif [ -d /boot/loader/entries ]; then
+        warn "systemd-boot: add 'quiet splash' to the options line in /boot/loader/entries/*.conf yourself."
+    else
+        warn "Unknown boot loader: add 'quiet splash' to your kernel command line yourself."
+    fi
+    run sudo plymouth-set-default-theme -R glass && ok "boot splash set (shows from the next boot)"
+}
+
+step_11() {
+    local want="$CORE_SERVICES" off="" key
+    for key in "${!FEATURE_SERVICES[@]}"; do
+        if on "$key"; then want+=" ${FEATURE_SERVICES[$key]}"
+        # only features you un-ticked since an earlier run are switched off; a first run never
+        # touches services it didn't set up (e.g. an rclone mount you already use)
+        elif [[ " $PREVIOUS " == *" $key "* ]]; then off+=" ${FEATURE_SERVICES[$key]}"; fi
+    done
+    say "Desktop services run inside your Hyprland session (systemd --user):"
+    printf '%s\n' $want | sed 's/\.service$//' | paste -sd' ' | fold -s -w 88 | sed 's/^/    /'
+    on gdrive && note "rclone.service (Google Drive at ~/drive) needs 'rclone config' before it can mount."
+    ask "Enable them?" Y || return 0
+    run systemctl --user daemon-reload
+    run systemctl --user enable $want && ok "enabled (they start with your next Hyprland login)"
+    # features you un-ticked on a re-run: stop their services too
+    local s
+    for s in $off; do
+        if systemctl --user is-enabled "$s" >/dev/null 2>&1; then
+            run systemctl --user disable --now "$s" && ok "turned off $s (feature not ticked)"
+        fi
     done
 }
 
-# 1. Check if running on Arch Linux
-if [ ! -f /etc/arch-release ]; then
-    echo -e "${YELLOW}Warning: This script is optimized for Arch Linux. Some commands might fail on other distributions.${NC}"
-    if ! ask_confirm "Do you want to proceed anyway?" "N"; then
-        echo -e "${RED}Aborting installation.${NC}"
-        exit 1
+step_12() {
+    say "Login shell, git identity, terminal tool plugins, and the folders the scripts save into."
+    if have fish && [ "$(getent passwd "$USER" | cut -d: -f7)" != "$(command -v fish)" ]; then
+        ask "Make fish your login shell?" Y && run chsh -s "$(command -v fish)"
+    else ok "login shell: $(basename "$(getent passwd "$USER" | cut -d: -f7)")"; fi
+
+    # git identity: written to your own ~/.gitconfig (the repo doesn't ship one)
+    if have git; then
+        local gname gmail
+        gname=$(prompt "Git name" "$(git config --global user.name 2>/dev/null || getent passwd "$USER" | cut -d: -f5 | cut -d, -f1)")
+        gmail=$(prompt "Git email" "$(git config --global user.email 2>/dev/null)")
+        [ -n "$gname" ] && run git config --global user.name "$gname"
+        [ -n "$gmail" ] && run git config --global user.email "$gmail"
+        run git config --global init.defaultBranch main
+        ok "git: ${gname:-no name} <${gmail:-no email}>, default branch main"
     fi
-fi
 
-# 2. Install official packages using pacman
-if ask_confirm "Step 1: Install system packages via pacman?" "Y"; then
-    echo -e "${BLUE}Installing official packages...${NC}"
-    sudo pacman -S --needed \
-        hyprland \
-        hyprpaper \
-        hypridle \
-        hyprlock \
-        waybar \
-        swaync \
-        rofi \
-        wofi \
-        wlogout \
-        polkit-gnome \
-        brightnessctl \
-        pamixer \
-        pavucontrol \
-        power-profiles-daemon \
-        networkmanager \
-        bluez-utils \
-        wl-clipboard \
-        cliphist \
-        kitty \
-        wezterm \
-        fish \
-        starship \
-        zoxide \
-        fzf \
-        fastfetch \
-        tmux \
-        yazi \
-        btop \
-        flatpak \
-        dolphin \
-        neovim \
-        git \
-        ripgrep \
-        fd \
-        unzip \
-        gcc \
-        noto-fonts \
-        noto-fonts-emoji \
-        papirus-icon-theme
-else
-    echo -e "${YELLOW}Skipping pacman packages installation.${NC}"
-fi
+    if on dev && have tmux; then
+        if [ ! -d "$HOME/.tmux/plugins/tpm" ]; then
+            if ask "Install the tmux plugin manager and plugins?" Y; then
+                run git clone --depth 1 https://github.com/tmux-plugins/tpm "$HOME/.tmux/plugins/tpm"
+                run "$HOME/.tmux/plugins/tpm/bin/install_plugins"
+            fi
+        else ok "tmux plugin manager present"; fi
+    fi
+    if on dev && have nvim && ask "Install Neovim plugins now (headless, takes a minute)?" N; then
+        run nvim --headless "+Lazy! sync" +qa
+    fi
 
-# 3. Install AUR packages using yay
-if ask_confirm "Step 2: Install AUR packages (hyprshot, grimblast, pywal, fonts)?" "Y"; then
-    if ! command -v yay &> /dev/null; then
-        echo -e "${YELLOW}yay not found. Attempting to install yay...${NC}"
-        if ask_confirm "Would you like to build and install yay?" "Y"; then
-            sudo pacman -S --needed base-devel git
-            git clone https://aur.archlinux.org/yay.git /tmp/yay-build
-            cd /tmp/yay-build
-            makepkg -si --noconfirm
-            cd -
-            rm -rf /tmp/yay-build
-        else
-            echo -e "${RED}AUR installation skipped (no AUR helper found).${NC}"
+    if on overview; then
+        if hyprctl plugin list 2>/dev/null | grep -qi hyprspace; then ok "workspace overview plugin loaded"
+        elif ! have hyprpm; then warn "hyprpm isn't installed (step 4); skipping the overview plugin."
+        elif [ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+            note "Workspace overview: after your first Hyprland login, run"
+            note "  hyprpm update && hyprpm add https://github.com/KZDKM/Hyprspace && hyprpm enable Hyprspace"
+        elif ask "Build the workspace overview plugin (Hyprspace) now? hyprpm asks for sudo; takes a minute" Y; then
+            run hyprpm update
+            hyprpm list 2>/dev/null | grep -q Hyprspace || run hyprpm add https://github.com/KZDKM/Hyprspace
+            run hyprpm enable Hyprspace && run hyprpm reload -n && run hyprctl reload >/dev/null &&
+                ok "workspace overview ready (Super+Ctrl+Up). After Hyprland updates: hyprpm update"
         fi
     fi
 
-    if command -v yay &> /dev/null; then
-        echo -e "${BLUE}Installing AUR packages...${NC}"
-        yay -S --needed \
-            hyprshot \
-            grimblast-git \
-            python-pywal \
-            otf-sf-pro-git \
-            ttf-hack-nerd
-    fi
-else
-    echo -e "${YELLOW}Skipping AUR packages installation.${NC}"
+    run xdg-user-dirs-update
+    local pics vids
+    pics=$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Pictures")
+    vids=$(xdg-user-dir VIDEOS 2>/dev/null || echo "$HOME/Videos")
+    qrun mkdir -p "$pics/Screenshots" "$vids/Recordings" "$HOME/Notes" "$HOME/.local/bin" "$HOME/wallpapers"
+    ok "folders ready: Screenshots, Recordings, Notes"
+}
+
+finish() {
+    printf '\n%s\n' "${B}${G}── Done ─────────────────────────────────────────────────────${N}"
+    say "Next:"
+    say "  • Reboot, then pick ${B}Hyprland${N} on the login screen."
+    say "  • Super+/ shows every shortcut$(on wallpicker && echo ". Super+W changes the wallpaper").$(on widget && echo " Super+Shift+W shows/hides the desktop widget.")"
+    on dictation && say "  • Hex dictation downloads its speech model the first time you open it."
+    on phone && say "  • Pair your phone in KDE Connect for \"send to phone\"."
+    on overview && say "  • Super+Ctrl+Up opens the workspace overview. After a Hyprland update, run 'hyprpm update'."
+    on gdrive && say "  • Run 'rclone config' (remote name: gdrive), then: systemctl --user start rclone"
+    say "  • Change your extras any time: ./setup.sh --step 2, then steps 4-6 and 11."
+    [ -d "$BACKUP" ] && say "  • Replaced files are in ${BACKUP/#$HOME/\~}"
+}
+
+usage() { sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; }
+
+# ── main ─────────────────────────────────────────────────────────────────────
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --dry-run) DRY=1 ;;
+        --yes|-y)  YES=1 ;;
+        --step)    ONLY="${2:-}"; shift ;;
+        --list)    for i in "${!STEPS[@]}"; do printf '%2d  %s\n' $((i + 1)) "${STEPS[$i]}"; done; exit 0 ;;
+        -h|--help) usage; exit 0 ;;
+        *) err "unknown option $1"; usage; exit 1 ;;
+    esac
+    shift
+done
+
+printf '%s\n' "${B}${C}"
+printf '%s\n' "  ╭────────────────────────────────────────────╮"
+printf '%s\n' "  │   Ameyo's dotfiles · Arch + Hyprland setup │"
+printf '%s\n' "  ╰────────────────────────────────────────────╯${N}"
+[ "$DRY" = 1 ] && warn "dry run: nothing will be changed"
+load_choices
+
+if [ -n "$ONLY" ]; then
+    [[ $ONLY =~ ^[0-9]+$ ]] && (( ONLY >= 1 && ONLY <= ${#STEPS[@]} )) || { err "no step $ONLY (see --list)"; exit 1; }
+    header "$ONLY"; "step_$ONLY"; exit 0
 fi
 
-# 4. Install Flatpak apps
-if ask_confirm "Step 3: Install Flatpak apps (Zen Browser)?" "Y"; then
-    echo -e "${BLUE}Installing Zen Browser via Flatpak...${NC}"
-    flatpak install -y flathub app.zen_browser.zen
-else
-    echo -e "${YELLOW}Skipping Flatpak installations.${NC}"
-fi
+say "This walks through ${#STEPS[@]} steps, from a fresh install to the finished desktop:"
+for i in "${!STEPS[@]}"; do printf '    %2d. %s\n' $((i + 1)) "${STEPS[$i]}"; done
+say "Each step says what it does and asks first. Ctrl+C stops at any point; re-running is safe."
+pause
 
-# 5. Set up Tmux Plugin Manager (TPM)
-if ask_confirm "Step 4: Clone Tmux Plugin Manager (TPM)?" "Y"; then
-    if [ ! -d "$HOME/.tmux/plugins/tpm" ]; then
-        echo -e "${BLUE}Cloning TPM...${NC}"
-        mkdir -p "$HOME/.tmux/plugins"
-        git clone https://github.com/tmux-plugins/tpm "$HOME/.tmux/plugins/tpm"
-        echo -e "${GREEN}TPM cloned successfully.${NC}"
-    else
-        echo -e "${YELLOW}TPM is already installed at ~/.tmux/plugins/tpm.${NC}"
-    fi
-else
-    echo -e "${YELLOW}Skipping TPM setup.${NC}"
-fi
-
-# 6. Stow configurations
-if ask_confirm "Step 5: Stow configurations to ~/.config?" "Y"; then
-    echo -e "${BLUE}Symlinking configurations using stow...${NC}"
-    
-    # Ensure Stow is installed
-    if ! command -v stow &> /dev/null; then
-        echo -e "${YELLOW}stow not found. Installing stow via pacman...${NC}"
-        sudo pacman -S --needed stow
-    fi
-    
-    # Ensure ~/.config exists
-    mkdir -p "$HOME/.config"
-    # Execute stow from the repository directory targeting ~/.config
-    stow -t "$HOME/.config" .config
-    echo -e "${GREEN}Dotfiles symlinked successfully.${NC}"
-else
-    echo -e "${YELLOW}Skipping stowing configurations.${NC}"
-fi
-
-# 7. Final reminder
-echo -e "\n${GREEN}=================================================="
-echo -e "                Setup Complete!"
-echo -e "==================================================${NC}"
-echo -e "Note the following manual dependencies:"
-echo -e "1. Make sure your shell is set to fish: ${BLUE}chsh -s \$(which fish)${NC}"
-echo -e "2. Open tmux and press ${BLUE}Ctrl + Space${NC} followed by ${BLUE}I${NC} to install Tmux plugins."
-echo -e "3. Neovim plugins will install automatically on first launch: ${BLUE}nvim${NC}"
-echo -e "4. Ensure you have the following custom scripts in your PATH (~/.local/bin/):"
-echo -e "   - ${YELLOW}walset${NC} (runs on Hyprland startup)"
-echo -e "   - ${YELLOW}cliphist-rofi-img${NC} (clipboard history image preview)"
-echo -e "   - ${YELLOW}toggle-nightlight${NC} (SwayNC night light switch)"
-echo -e "=================================================="
+for i in "${!STEPS[@]}"; do
+    n=$((i + 1))
+    header "$n"
+    if [ "$n" -gt 2 ] && ! ask "Run this step?" Y; then note "skipped"; continue; fi
+    "step_$n" || warn "step $n hit an error; you can re-run it with: ./setup.sh --step $n"
+done
+finish

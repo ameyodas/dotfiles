@@ -1,7 +1,7 @@
 configuration {
     modi: "drun";
     show-icons: true;
-    icon-theme: "Papirus";
+    icon-theme: "kora";     /* system icon theme (Papirus isn't installed) */
     font: "SF Display Pro 13";
 
     width: 500;
@@ -13,4 +13,8 @@ configuration {
     prompt: "Search {name}...";
 
     drun-display-format: "{name}";
+
+    /* rofi 2.1+: click-to-exit makes the Wayland surface fullscreen,
+       which breaks Hyprland's layer slide animation. */
+    click-to-exit: false;
 }

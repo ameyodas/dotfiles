@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# Wallpaper picker (Super+W): a grid of thumbnails in the launcher's rofi theme.
+# Names are shown without extension and with spaces instead of - and _; picking one runs walset.
+
+cd ~/wallpapers || exit 1
+
+THEME_STR='
+window {
+    width: 960px;
+    padding: 6px;
+}
+mainbox  { spacing: 8px; padding: 10px; }
+inputbar { margin: 4px 6px 4px 6px; }
+entry    { placeholder: "Search wallpapers..."; }
+
+listview {
+    columns: 4;
+    lines: 3;
+    spacing: 10px;
+    margin: 4px 6px 6px 6px;
+    fixed-height: true;
+    fixed-columns: true;
+}
+
+element {
+    orientation: vertical;
+    children: [ element-icon, element-text ];
+    padding: 10px 10px 8px 10px;
+    spacing: 8px;
+    border: 1px;
+    border-color: transparent;
+    border-radius: 16px;
+}
+
+element selected.normal {
+    background-color: rgba(255, 255, 255, 0.10);
+    border-color: rgba(255, 255, 255, 0.14);
+}
+
+element-icon {
+    size: 196px;
+    horizontal-align: 0.5;
+}
+
+element-text {
+    font: "SF Pro Text 10";
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+    text-color: rgba(255, 255, 255, 0.75);
+}
+
+element selected.normal element-text {
+    text-color: #ffffff;
+}
+'
+
+files=()
+for a in *.jpg *.jpeg *.png *.webp; do
+  [[ -e "$a" ]] && files+=("$a")
+done
+[[ ${#files[@]} -gt 0 ]] || exit 0
+
+# start on the wallpaper that is set now
+current=$(basename "$(cat ~/.cache/wallpaper/current_path.txt 2>/dev/null)")
+sel=0
+for i in "${!files[@]}"; do [[ "${files[$i]}" == "$current" ]] && sel=$i; done
+
+choice=$(
+  for i in "${!files[@]}"; do
+    f=${files[$i]}
+    name=${f%.*}; name=${name//[-_]/ }
+    printf '%s\0icon\x1f%s\n' "$name" "$f"
+  done | rofi -dmenu -i -no-custom -show-icons -format i -p "" \
+    -selected-row "$sel" \
+    -theme "$HOME/.config/rofi/theme.rasi" \
+    -theme-str "$THEME_STR"
+)
+
+[[ -n "$choice" ]] || exit 0
+walset "${files[$choice]}"

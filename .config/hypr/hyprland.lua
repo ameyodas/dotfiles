@@ -1,0 +1,120 @@
+-- Ported from hyprland.conf (pre-0.57 hyprlang config).
+-- See https://wiki.hypr.land/configuring/
+
+------------------
+---- MONITORS ----
+------------------
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
+
+-- Dual monitor example on G15 Strix
+-- eDP-1 is the built in monitor while DP-1 is external
+-- Both monitors here are at 1440 and 165Hz
+-- DP-1 is on the left and eDP-1 is on the right
+-- hl.monitor({ output = "DP-1",  mode = "2560x1440@165", position = "0x0",    scale = 1 })
+-- hl.monitor({ output = "eDP-1", mode = "2560x1440@165", position = "2560x0", scale = 1 })
+
+-------------------------------
+---- ENVIRONMENT VARIABLES ----
+-------------------------------
+hl.env("QT_QPA_PLATFORMTHEME", "kde")
+hl.env("XCURSOR_THEME", "GoogleDot-Black") -- same cursor in every app (GTK, Qt and X11 too)
+hl.env("XCURSOR_SIZE", "22")
+hl.env("PATH", os.getenv("HOME") .. "/.local/bin:" .. (os.getenv("PATH") or ""))
+
+require("modules.exec")
+
+-------------------
+---- GENERAL ----
+-------------------
+hl.config({
+    input = {
+        kb_layout  = "us",
+        kb_variant = "",
+        kb_model   = "",
+        kb_options = "",
+        kb_rules   = "",
+
+        follow_mouse = 1,
+
+        touchpad = {
+            natural_scroll = true,
+        },
+
+        sensitivity = 0, -- -1.0 - 1.0, 0 means no modification.
+
+        numlock_by_default = true,
+    },
+
+    general = {
+        gaps_in     = 4,
+        gaps_out    = 10,
+        border_size = 2,
+        -- border tint follows the wallpaper (scripts/wal-border.py -> ~/.cache/wal/colors-hyprland.lua)
+        col = (function()
+            local ok, c = pcall(dofile, os.getenv("HOME") .. "/.cache/wal/colors-hyprland.lua")
+            if ok and type(c) == "table" then return c end
+            return { active_border = "rgba(255,255,255,0.5)" } -- fallback: the original white border
+        end)(),
+        layout = "dwindle",
+    },
+
+    misc = {
+        disable_hyprland_logo = true,
+    },
+
+    cursor = {
+        hide_on_key_press = true, -- pointer disappears while typing, comes back when the mouse moves
+    },
+
+    dwindle = {
+        -- pseudotile is bound to mainMod + P in binds
+        preserve_split = true,
+    },
+
+    master = {
+        new_status = "master",
+    },
+})
+
+-- The old `gestures { actions { workspace = none } }` disabled the workspace
+-- swipe gesture. In the Lua config gestures only exist if you add them with
+-- hl.gesture(), so there's nothing to declare here.
+
+require("modules.decoration")
+require("modules.animations")
+
+-- Ignore maximize requests from apps (e.g. kitty), so new windows tile
+-- instead of covering the workspace.
+hl.window_rule({
+    name  = "suppress-maximize-events",
+    match = { class = ".*" },
+    suppress_event = "maximize",
+})
+
+-- File picker dialogs: float them at a sensible size instead of tiling
+-- them as a full-height column.
+for _, m in ipairs({
+    { class = "^(xdg-desktop-portal-gtk|org.freedesktop.impl.portal.desktop.kde|zenity|org.kde.kdialog)$" },
+    { title = "^(Open|Open File|Open Files|Open Folder|Select File|Select Files|Choose Files?|File Upload|Save|Save As|Save File|Export|Import|Upload|Select a File|Select Folder).*" },
+}) do
+    hl.window_rule({
+        match  = m,
+        float  = true,
+        size   = "monitor_w*0.55 monitor_h*0.6",
+        center = true,
+    })
+end
+
+-- Glass look for file browsers: slight transparency so the existing blur
+-- shows through, matching kitty/rofi. Values are "active inactive".
+hl.window_rule({
+    name    = "glass-file-browsers",
+    match   = { class = "^(org.kde.dolphin|dolphin|xdg-desktop-portal-gtk|org.freedesktop.impl.portal.desktop.kde)$" },
+    opacity = "0.88 0.82",
+})
+
+-- Example window rules (old windowrulev2 examples)
+-- hl.window_rule({ match = { class = "^(kitty)$" }, float = true })
+-- hl.window_rule({ match = { class = "^(kitty)$" }, opacity = "0.8 0.8" })
+
+require("modules.binds")

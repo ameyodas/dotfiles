@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Network
+# Hidden: the tray icon is replaced by the waybar network pill menu (~/.config/rofi/scripts/wifi.sh)
+Hidden=true

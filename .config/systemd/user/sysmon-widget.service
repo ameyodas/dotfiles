@@ -1,0 +1,12 @@
+[Unit]
+Description=Desktop system-usage widget (Super+Shift+W shows/hides it)
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/python3 %h/.config/hypr/scripts/sysmon-widget.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=graphical-session.target

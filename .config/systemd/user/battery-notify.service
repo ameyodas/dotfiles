@@ -1,0 +1,12 @@
+[Unit]
+Description=Low-battery pop-ups at 30% and 15%
+PartOf=graphical-session.target
+After=graphical-session.target swaync.service
+
+[Service]
+ExecStart=%h/.config/hypr/scripts/battery-notify.sh
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

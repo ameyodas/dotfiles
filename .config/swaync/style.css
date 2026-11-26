@@ -1,7 +1,13 @@
-@import "../../.cache/wal/colors-waybar.css";
+/* swaync: notification center + popups.
+   Colors from pywal (colors-waybar.css). One spacing rhythm (16px insets, 8-10px gaps),
+   one corner family (18 panel / 14 cards / 10 small), and the same faint outline
+   as the waybar pills. Original: ~/.config/rice-backup-2026-11-22/.config/swaync/style.css */
+@import "/home/ameyo/.cache/wal/colors-waybar.css";
 
-/* Global Variables for the Fluent Look */
-@define-color border-color rgba(255, 255, 255, 0.15);
+@define-color outline alpha(@foreground, 0.08);
+@define-color card alpha(@foreground, 0.05);
+@define-color card-hover alpha(@foreground, 0.09);
+@define-color muted alpha(@foreground, 0.62);
 
 * {
   font-family: "SF Pro Text", "JetBrainsMono Nerd Font Propo";
@@ -9,162 +15,391 @@
   color: @foreground;
 }
 
-/* The Main Panel */
+/* ───────────── panel ───────────── */
 .control-center {
-  background: alpha(@background, 0.4);
-  /* This requires a compositor with blur (Hyprland handles this) */
-  border: 1px solid @border-color;
-  border-radius: 13px;
-  margin: 20px;
-  padding: 10px;
+  background: alpha(@background, 0.42);
+  border: 1px solid @outline;
+  border-radius: 20px;
+  margin: 8px 10px 10px 10px;
+  padding: 10px 4px;
 }
 
-/* Notification Windows (The popups) */
-.floating-notifications {
-  border-radius: 13px;
-  margin: 12px 6px;
-  padding: 0;
-}
-
-.notification {
-  background: alpha(@background, 0.4);
-  border-radius: 13px;
-  margin: 0;
-  border: 1px solid @border-color;
-  padding: 0;
-  box-shadow: none;
-}
-
-/* Content inside the notification */
-.notification-content {
-  padding: 12px;
-  box-shadow: none;
-}
-
-.notification-default-action:hover {
-  background: alpha(@foreground, 0.1);
-}
-
-.summary {
-  font: "SF Pro Display";
-  font-size: 15px;
-  font-weight: 600;
-  color: @foreground;
-}
-
-.body {
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 1.35;
-  color: alpha(@foreground, 0.8);
-}
-
-.time {
-  font-size: 12px;
-  font-weight: 500;
-  color: alpha(@foreground, 0.6);
-}
-
-/* The "Close" Button */
-.close-button {
-  background: alpha(@foreground, 0.1);
-  color: @foreground;
-  text-shadow: none;
-  padding: 4px;
-  border-radius: 100%;
-  margin: 10px;
-}
-
-.close-button:hover {
-  background: @color1;
-  color: @background;
-}
-
-/* Notification Grouping (Modern Stack) */
-.notification-group {
+/* no GTK list / viewport backgrounds behind the cards */
+.control-center .control-center-list,
+.control-center list,
+.control-center listview,
+.control-center row,
+.control-center viewport,
+.control-center scrolledwindow,
+.notification-group,
+.notification-group.low,
+.notification-group.normal,
+.notification-group.critical {
   background: transparent;
 }
 
-.notification-group-header {
-  font-weight: 800;
-  font-size: 12px;
-  color: alpha(@foreground, 0.6);
-  text-transform: uppercase;
-  letter-spacing: 1px;
+.control-center .control-center-list-placeholder {
+  opacity: 1;
+  color: @muted;
+  font-size: 13px;
 }
 
-.notification-group-header.title-1 {
+/* swaync fixes this icon at 96px in its layout file, so draw it smaller inside that box */
+.control-center .control-center-list-placeholder image {
+  -gtk-icon-transform: scale(0.4);
+  opacity: 0.4;
+  margin-bottom: -30px;
+}
+
+.control-center .control-center-list-placeholder label {
+  margin-bottom: 10px;
+}
+
+/* every widget sits on the same 16px inset */
+.widget {
+  margin: 8px 16px;
+  padding: 0;
+}
+
+/* title row: "Notifications" + Clear */
+.widget-title {
+  margin: 12px 18px 8px 18px;
+}
+
+.widget-title > label {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.widget-title > button {
   font-size: 12px;
   font-weight: 600;
-}
-
-.notification-group-icon {
-  border-image-width: 0px;
-}
-
-/* Do Not Disturb & Clear All Buttons */
-.widget-title > button {
-  background: alpha(@foreground, 0.1);
-  border-radius: 10px;
-  padding: 6px 12px;
-  color: @foreground;
+  padding: 6px 14px;
+  min-height: 0;
+  border-radius: 999px;
+  background: @card;
+  border: 1px solid @outline;
+  box-shadow: none;
 }
 
 .widget-title > button:hover {
-  background: @color2;
-  color: @background;
+  background: alpha(@foreground, 0.14);
 }
 
-/* Label for DND */
-.widget-dnd > switch {
-  background: alpha(@foreground, 0.1);
-  border-radius: 20px;
+/* Do Not Disturb: a quiet row card */
+.widget-dnd {
+  padding: 12px 16px;
+  background: @card;
+  border: 1px solid @outline;
+  border-radius: 14px;
 }
 
-.widget-dnd > switch:checked {
+.widget-dnd label {
+  font-size: 13px;
+  color: @foreground;
+}
+
+.widget-dnd switch {
+  min-width: 36px;
+  min-height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: alpha(@foreground, 0.16);
+  box-shadow: none;
+}
+
+.widget-dnd switch:checked {
   background: @color4;
 }
 
-
-.widget-buttons-grid {
-  margin: 10px 0;
+.widget-dnd switch slider {
+  min-width: 16px;
+  min-height: 16px;
+  margin: 2px;
+  border-radius: 999px;
+  background: @foreground;
+  box-shadow: none;
+  border: none;
 }
 
-.widget-buttons-grid > flowbox {
-  margin: 0;
+/* quick toggles */
+.widget-buttons-grid {
+  padding: 0;
 }
 
 .widget-buttons-grid > flowbox > flowboxchild {
-  margin: 4px;
+  margin: 0 4px;
 }
 
-.widget-buttons-grid > flowbox > flowboxchild > button {
-  background: alpha(@foreground, 0.08);
-  border: 1px solid alpha(@foreground, 0.12);
-
-  border-radius: 14px;
-  color: #FFFFFF;
-
-  width: 36px;
-  height: 36px;
-
+.widget-buttons-grid flowboxchild > button {
+  min-height: 48px;
   font-size: 18px;
   font-weight: normal;
-
-  transition: all 200ms ease;
+  color: @foreground;
+  background: @card;
+  border: 1px solid @outline;
+  border-radius: 14px;
+  box-shadow: none;
+  transition: background 150ms ease;
 }
 
-.widget-buttons-grid > flowbox > flowboxchild > button:hover {
+.widget-buttons-grid flowboxchild > button:hover {
+  background: @card-hover;
+}
+
+/* icons: Google Material Symbols Rounded, filled (labels are icon names: "wifi", "bluetooth"...) */
+.widget-buttons-grid flowboxchild > button label {
+  font-family: "Material Symbols Rounded";
+  font-size: 22px;
+  font-weight: normal;
+  font-variation-settings: "FILL" 1, "wght" 400, "opsz" 24;
+}
+
+/* night light (3rd) and phone (4th) read better outlined than solid */
+.widget-buttons-grid flowboxchild:nth-child(3) > button label,
+.widget-buttons-grid flowboxchild:nth-child(4) > button label {
+  font-variation-settings: "FILL" 0, "wght" 400, "opsz" 24;
+}
+
+.widget-buttons-grid flowboxchild > button.toggle:checked {
+  background: alpha(#ffffff, 0.16);
+  border-color: alpha(#ffffff, 0.18);
+}
+
+.widget-buttons-grid flowboxchild > button.toggle:checked:hover {
+  background: alpha(#ffffff, 0.22);
+}
+
+/* volume + brightness sliders: same card as the Do Not Disturb row, slim track */
+.widget-volume,
+.widget-backlight {
+  padding: 6px 14px;
+  background: @card;
+  border: 1px solid @outline;
+  border-radius: 14px;
+}
+
+.widget-volume > box > label,
+.widget-backlight > label,
+.widget-volume label,
+.widget-backlight label {
+  font-family: "Material Symbols Rounded";
+  font-size: 20px;
+  font-weight: normal;
+  font-variation-settings: "FILL" 1, "wght" 400, "opsz" 20;
+  min-width: 24px;
+  margin-right: 6px;
+}
+
+.widget-volume scale,
+.widget-backlight scale {
+  padding: 0;
+  margin: 0;
+}
+
+.widget-volume scale trough,
+.widget-backlight scale trough {
+  min-height: 6px;
+  border-radius: 999px;
+  border: none;
   background: alpha(@foreground, 0.15);
-  border-color: alpha(@foreground, 0.20);
 }
 
-.widget-buttons-grid > flowbox > flowboxchild > button.toggle:checked {
-  background: @color4;
-  border-color: transparent;
+.widget-volume scale highlight,
+.widget-backlight scale highlight {
+  border-radius: 999px;
+  background: @foreground;
 }
 
-.widget-buttons-grid > flowbox > flowboxchild > button.toggle:checked:hover {
-  background: @color5;
+.widget-volume scale slider,
+.widget-backlight scale slider {
+  min-width: 14px;
+  min-height: 14px;
+  margin: -4px 0;     /* sits on the slim track; negative only vertically (GTK rejects negative sizes) */
+  border-radius: 999px;
+  border: none;
+  box-shadow: 0 1px 3px alpha(black, 0.35);
+  background: #ffffff;
 }
 
+/* media player: small card, same inset as everything else */
+.widget-mpris {
+  padding: 0;
+}
+
+.widget-mpris .widget-mpris-player {
+  margin: 0;
+  border: 1px solid @outline;
+  border-radius: 14px;
+  box-shadow: none;
+}
+
+.widget-mpris .widget-mpris-player .mpris-overlay {
+  padding: 8px 12px;
+  background-color: alpha(@background, 0.45);
+}
+
+.widget-mpris .widget-mpris-player .mpris-overlay .widget-mpris-album-art {
+  border-radius: 8px;
+  box-shadow: none;
+  margin-right: 4px;
+  -gtk-icon-size: 40px;
+}
+
+.widget-mpris .widget-mpris-player .mpris-overlay .widget-mpris-title {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.widget-mpris .widget-mpris-player .mpris-overlay .widget-mpris-subtitle {
+  font-size: 11px;
+  color: @muted;
+}
+
+.widget-mpris .widget-mpris-player .mpris-overlay button {
+  min-width: 26px;
+  min-height: 26px;
+  padding: 2px;
+  border-radius: 999px;
+  box-shadow: none;
+  -gtk-icon-size: 14px;
+}
+
+.widget-mpris .widget-mpris-player .mpris-overlay button:hover {
+  background: alpha(@foreground, 0.12);
+}
+
+/* ───────────── notification cards (panel + popups) ───────────── */
+.notification-row,
+.notification-row:focus,
+.notification-row:hover,
+.notification-group:focus {
+  outline: none;
+  background: transparent;
+}
+
+.notification-row .notification-background {
+  background: transparent;
+}
+
+.notification-row .notification-background {
+  padding: 5px 16px;
+}
+
+/* inside the panel the list widget already has the 16px inset: don't add it twice */
+.control-center .notification-row .notification-background {
+  padding: 5px 0;
+}
+
+.notification-row .notification-background .notification {
+  background: @card;
+  border: 1px solid @outline;
+  border-radius: 16px;
+  box-shadow: none;
+}
+
+.notification-row .notification-background .notification.critical {
+  border-color: alpha(#ed5f6e, 0.55);
+}
+
+.notification-row .notification-background .notification .notification-default-action {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: transparent;
+}
+
+.notification-row .notification-background .notification .notification-default-action:hover {
+  background: alpha(@foreground, 0.04);
+}
+
+.notification-row .notification-background .notification .notification-default-action:not(:only-child) {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.notification-content .image {
+  -gtk-icon-size: 38px;
+  border-radius: 10px;
+  margin-right: 14px;
+}
+
+.notification-content .text-box .summary {
+  font-size: 14px;
+  font-weight: 600;
+  color: @foreground;
+  margin-bottom: 3px;
+}
+
+.notification-content .text-box .time {
+  font-size: 11px;
+  font-weight: 500;
+  color: alpha(@foreground, 0.5);
+  margin-right: 28px;
+}
+
+.notification-content .text-box .body {
+  font-size: 13px;
+  font-weight: 400;
+  color: @muted;
+}
+
+/* small round close button, top-right of a card */
+.close-button {
+  min-width: 20px;
+  min-height: 20px;
+  padding: 0;
+  margin: 12px 12px 0 0;
+  border: none;
+  border-radius: 999px;
+  background: alpha(@foreground, 0.12);
+  color: @foreground;
+  box-shadow: none;
+}
+
+.close-button:hover {
+  background: alpha(@foreground, 0.24);
+}
+
+/* action buttons under a notification */
+.notification-row .notification-background .notification .notification-alt-actions {
+  padding: 0 12px 12px 12px;
+}
+
+.notification-row .notification-background .notification .notification-action > button {
+  margin: 0 3px;
+  padding: 8px;
+  border: 1px solid @outline;
+  border-radius: 10px;
+  background: @card;
+  box-shadow: none;
+}
+
+.notification-row .notification-background .notification .notification-action > button:hover {
+  background: @card-hover;
+}
+
+/* grouped notifications (same app) */
+.notification-group .notification-group-headers .notification-group-header {
+  font-size: 12px;
+  font-weight: 600;
+  color: @muted;
+}
+
+/* popups: same card, a little more solid so they read over any window */
+.floating-notifications {
+  background: transparent;
+}
+
+.floating-notifications .notification-row .notification-background {
+  padding: 6px 12px;
+}
+
+.floating-notifications .notification-row .notification-background .notification {
+  background: alpha(@background, 0.6);
+  border: 1px solid alpha(@foreground, 0.10);
+}
+
+.floating-notifications .notification-row .notification-background .notification.critical {
+  border-color: alpha(#ed5f6e, 0.55);
+}

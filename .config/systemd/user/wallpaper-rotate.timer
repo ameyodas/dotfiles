@@ -1,0 +1,11 @@
+[Unit]
+Description=Auto-rotate the wallpaper (interval set from the wallpaper picker)
+PartOf=graphical-session.target
+
+[Timer]
+# the picker writes the real interval to wallpaper-rotate.timer.d/interval.conf
+OnActiveSec=1h
+OnUnitActiveSec=1h
+
+[Install]
+WantedBy=graphical-session.target

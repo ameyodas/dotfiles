@@ -1,0 +1,12 @@
+[Unit]
+Description=Clipboard manager (Super+V), kept resident so it opens instantly
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/python3 %h/.config/hypr/scripts/clipboard-manager.py --daemon
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

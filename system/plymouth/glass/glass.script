@@ -1,0 +1,80 @@
+// Glass boot splash: black screen, the Arch logo fading in, a thin spinning ring below it.
+// A disk-unlock prompt (if you ever encrypt the disk) gets a pill field like the lock screen.
+
+Window.SetBackgroundTopColor(0, 0, 0);
+Window.SetBackgroundBottomColor(0, 0, 0);
+
+cx = Window.GetX() + Window.GetWidth() / 2;
+cy = Window.GetY() + Window.GetHeight() / 2;
+
+logo.image = Image("logo.png");
+logo.sprite = Sprite(logo.image);
+logo.sprite.SetPosition(cx - logo.image.GetWidth() / 2, cy - logo.image.GetHeight() / 2 - 40, 10);
+logo.sprite.SetOpacity(0);
+
+ring.image = Image("ring.png");
+ring.sprite = Sprite(ring.image);
+ring.sprite.SetPosition(cx - ring.image.GetWidth() / 2, cy + 70, 10);
+ring.sprite.SetOpacity(0);
+
+frame = 0;
+prompting = 0;
+fun refresh_callback() {
+    global.frame++;
+    fade = Math.Min(frame / 40, 1);                 // ~0.8 s fade-in at 50 fps
+    logo.sprite.SetOpacity(fade * 0.92);
+    if (!prompting) {
+        ring.sprite.SetImage(ring.image.Rotate(frame * 0.14));
+        ring.sprite.SetOpacity(fade * 0.8);
+    }
+}
+Plymouth.SetRefreshFunction(refresh_callback);
+
+// ---- password prompt (only shown for an encrypted disk) ----
+entry.image = Image("entry.png");
+entry.sprite = Sprite(entry.image);
+entry.sprite.SetPosition(cx - entry.image.GetWidth() / 2, cy + 60, 20);
+entry.sprite.SetOpacity(0);
+bullet.image = Image("bullet.png");
+label.sprite = Sprite();
+
+fun hide_prompt() {
+    entry.sprite.SetOpacity(0);
+    label.sprite.SetOpacity(0);
+    for (i = 0; global.bullets[i]; i++)
+        global.bullets[i].SetOpacity(0);
+}
+
+fun display_password_callback(prompt, count) {
+    global.prompting = 1;
+    ring.sprite.SetOpacity(0);
+    entry.sprite.SetOpacity(1);
+    label.image = Image.Text(prompt, 1, 1, 1, 0.7, "Sans 11");
+    label.sprite.SetImage(label.image);
+    label.sprite.SetPosition(cx - label.image.GetWidth() / 2, cy + 30, 20);
+    label.sprite.SetOpacity(1);
+    shown = Math.Min(count, 16);
+    gap = 16;
+    left = cx - (shown * gap) / 2 + (gap - bullet.image.GetWidth()) / 2;
+    for (i = 0; i < 16; i++) {
+        if (!global.bullets[i]) global.bullets[i] = Sprite(bullet.image);
+        global.bullets[i].SetPosition(left + i * gap, cy + 60 + entry.image.GetHeight() / 2 - bullet.image.GetHeight() / 2, 30);
+        if (i < shown) global.bullets[i].SetOpacity(0.9); else global.bullets[i].SetOpacity(0);
+    }
+}
+Plymouth.SetDisplayPasswordFunction(display_password_callback);
+
+fun display_normal_callback() {
+    global.prompting = 0;
+    hide_prompt();
+}
+Plymouth.SetDisplayNormalFunction(display_normal_callback);
+
+// ---- boot messages (e.g. "Checking disk") at the bottom ----
+message.sprite = Sprite();
+fun message_callback(text) {
+    message.image = Image.Text(text, 1, 1, 1, 0.55, "Sans 10");
+    message.sprite.SetImage(message.image);
+    message.sprite.SetPosition(cx - message.image.GetWidth() / 2, Window.GetY() + Window.GetHeight() - 60, 10);
+}
+Plymouth.SetMessageFunction(message_callback);

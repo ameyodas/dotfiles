@@ -1,5 +1,9 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
+# The first prompt after boot scans the folder while the disk cache is cold and can exceed
+# starship's 30 ms default, printing "Scanning current directory timed out". Allow more time.
+scan_timeout = 200
+
 [aws]
 symbol = " "
 

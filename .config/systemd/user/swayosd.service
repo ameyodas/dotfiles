@@ -1,0 +1,14 @@
+[Unit]
+Description=SwayOSD volume/brightness pop-ups
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/swayosd-server
+# GTK 4.24 + Hyprland: don't let GTK's empty background-effect disable the layer blur
+Environment=GDK_WAYLAND_DISABLE=ext_background_effect_manager_v1
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target
