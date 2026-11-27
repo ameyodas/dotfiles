@@ -76,9 +76,9 @@ hl.config({
     },
 })
 
--- The old `gestures { actions { workspace = none } }` disabled the workspace
--- swipe gesture. In the Lua config gestures only exist if you add them with
--- hl.gesture(), so there's nothing to declare here.
+-- Touchpad: three-finger swipe left/right moves to the next / previous workspace
+-- (the content follows your fingers; let go early to snap back).
+hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
 
 require("modules.decoration")
 require("modules.animations")
@@ -117,4 +117,5 @@ hl.window_rule({
 -- hl.window_rule({ match = { class = "^(kitty)$" }, float = true })
 -- hl.window_rule({ match = { class = "^(kitty)$" }, opacity = "0.8 0.8" })
 
+require("modules.workspaces") -- which app opens on which workspace
 require("modules.binds")

@@ -113,6 +113,7 @@ notices when your home isn't `/home/ameyo` and offers to rewrite them.
 | Super+Space | Spotlight-style launcher: apps, calculator, files, emoji, web search |
 | Super+Enter / Super+` | terminal / drop-down terminal |
 | Super+arrows / Super+Ctrl+←→ | focus windows / previous or next workspace |
+| 3-finger swipe ←→ | previous / next workspace (touchpad) |
 | Super+Ctrl+↑ | workspace overview: all workspaces with previews. ←/→ pick one, Shift+←/→ take the window along, 1–0 jump, Enter / Esc close; drag a window onto another workspace to move it |
 | Super+F / Super+Shift+F | maximize (keeps the bar) / true fullscreen |
 | Super+Shift+Esc | system monitor (btop) drop-down |
@@ -145,6 +146,10 @@ terminal commands, mouse back/forward buttons in every app, battery and media on
 - tmux plugins aren't stored here; step 12 installs TPM, which fetches them.
 - btop's colours follow the wallpaper: `hypr/scripts/wal-btop.py` (run by `walset` through
   `wal-border.py`) writes `btop/themes/wal.theme`, which is git-ignored because it's generated.
+- Apps open on fixed workspaces (music 10, Discord 9, Slack 8, Zen 7, Firefox 6, Claude 2): one line per
+  app in `hypr/modules/workspaces.lua`, which also says how to make one open without switching to it.
+- Neovim's colours follow the wallpaper too: `nvim/lua/plugins/colorscheme.lua` gives tokyonight a
+  palette built from `~/.cache/wal/colors.json`, and open Neovims recolour when it changes.
 - The wallpaper picker runs in the background too (`wallpaper-picker.service`); auto-rotate is
   `wallpaper-rotate.timer`, whose interval the picker writes to a local drop-in.
 - The project launcher (`hypr/scripts/projects-widget.py`, `projects-widget.service`) stays
