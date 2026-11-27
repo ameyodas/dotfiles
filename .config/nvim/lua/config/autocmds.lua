@@ -13,12 +13,3 @@ vim.api.nvim_create_autocmd("FileType", {
     vim.keymap.set("n", "R", "<cmd>lua require('spectre.actions').replace_all()<CR>", { buffer = true })
   end,
 })
-
-vim.api.nvim_create_autocmd("VimEnter", {
-  callback = function()
-    local wal = vim.fn.expand("~/.cache/wal/colors-wal.vim")
-    if vim.fn.filereadable(wal) == 1 then
-      vim.cmd("silent source " .. wal)
-    end
-  end,
-})
