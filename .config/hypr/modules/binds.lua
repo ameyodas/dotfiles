@@ -1,3 +1,10 @@
+-- How the keys are laid out:
+--   Super + key            open or do the thing
+--   Super + Shift + key    the bigger / opposite version of that same thing (region -> full screenshot,
+--                          maximize -> fullscreen, hide -> unhide, launcher -> palette, go to -> move to)
+--   Super + Ctrl + arrows  workspaces
+--   Alt + Tab              window switcher (the usual convention); no other Alt shortcuts
+-- Exception: Super+Shift+Esc is the system monitor, like Ctrl+Shift+Esc elsewhere.
 local mainMod = "SUPER"
 local function key(k) return mainMod .. " + " .. k end
 local exec = hl.dsp.exec_cmd
@@ -17,7 +24,7 @@ hl.bind(key("grave"), function()
     }))
 end) -- drop-down terminal
 hl.bind(key("SHIFT + Escape"), exec("~/.config/hypr/scripts/btop-dropdown.sh")) -- system monitor (btop) drop-down
-hl.bind(key("SHIFT + X"),   hl.dsp.window.close())            -- close active window
+hl.bind(key("Q"),           hl.dsp.window.close())            -- close active window
 hl.bind(key("L"),           exec("sh -c 'pidof hyprlock || hyprlock'")) -- lock screen (only one lock, even if pressed twice)
 hl.bind(key("Escape"),      exec("~/.config/waybar/scripts/power-menu.sh")) -- power menu (same as the bar's power button)
 hl.bind(key("slash"),       exec("~/.config/rofi/scripts/keybinds.sh"))     -- shortcut cheat sheet
@@ -30,16 +37,17 @@ hl.bind(key("V"), exec([[sh -c 'gdbus call --session --dest dev.ameyo.ClipboardM
 hl.window_rule({ match = { class = "^dev\\.ameyo\\.ClipboardManager$" }, float = true, size = "900 560", center = true,
     border_size = 1, border_color = "rgba(ffffff33)", rounding = 18 }) -- same frame as rofi: faint 1px outline, 18px corners
 hl.bind(key("SPACE"),       exec("~/.config/rofi/scripts/spotlight.sh")) -- Spotlight-style launcher: apps, calculator, files, emoji, web (was: rofi -show drun)
+hl.bind(key("SHIFT + SPACE"), exec("~/.config/rofi/scripts/palette.py")) -- command palette: every action and toggle, searchable
 hl.bind(key("P"),           hl.dsp.window.pseudo())           -- pseudo-tile (keep the window's own size in its tile)
 hl.bind(key("J"),           hl.dsp.window.float({ action = "toggle" })) -- float / tile the window
 hl.bind(key("SHIFT + S"),   exec("~/.config/hypr/scripts/screenshot-region.sh full")) -- screenshot of the whole monitor (clipboard + Pictures)
 hl.bind(key("S"),           exec("~/.config/hypr/scripts/screenshot-region.sh")) -- screenshot of a region (clipboard + Pictures)
 hl.bind("Print",            exec("~/.config/hypr/scripts/screenshot-region.sh")) -- screenshot of a region (Print key)
 hl.bind("SHIFT + Print",    exec("~/.config/hypr/scripts/screenshot-region.sh full")) -- screenshot of the whole monitor (Shift+Print)
-hl.bind(key("SHIFT + C"),   exec("~/.config/hypr/scripts/colorpick.sh"))  -- color picker (hex to clipboard)
-hl.bind(key("SHIFT + T"),   exec("~/.config/hypr/scripts/ocr.sh"))        -- copy text from screen (OCR)
-hl.bind(key("SHIFT + R"),   exec("~/.config/hypr/scripts/screenrec.sh"))  -- screen recording (start / stop)
-hl.bind(key("SHIFT + N"),   exec("~/.config/hypr/scripts/quicknote.sh"))  -- quick note to ~/Notes/inbox.md
+hl.bind(key("C"),           exec("~/.config/hypr/scripts/colorpick.sh"))  -- color picker (hex to clipboard)
+hl.bind(key("X"),           exec("~/.config/hypr/scripts/ocr.sh"))        -- copy text from screen (OCR)
+hl.bind(key("R"),           exec("~/.config/hypr/scripts/screenrec.sh"))  -- screen recording (start / stop)
+hl.bind(key("I"),           exec("~/.config/hypr/scripts/quicknote.sh"))  -- quick note to ~/Notes/inbox.md
 hl.bind(key("T"),           exec("~/.config/rofi/scripts/ssh.sh"))        -- SSH hosts: connect, files, port forwards, keys
 hl.bind(key("O"),           exec("systemctl --user kill -s USR1 projects-widget.service")) -- open a project (launcher)
 hl.bind(key("H"),           exec("~/.config/hypr/scripts/stash.sh hide")) -- hide the window (minimize)

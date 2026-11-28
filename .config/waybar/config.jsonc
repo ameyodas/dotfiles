@@ -11,7 +11,7 @@
     "modules-center": ["hyprland/window"],
     "modules-right": ["custom/sysload", "custom/recording", "network", "bluetooth", "battery", "custom/power_profile", "backlight", "pulseaudio", "tray", "custom/caffeine", "custom/notification", "custom/power"],
 
-    // Screen recording pill: only visible while recording (Super+Shift+R). Click to stop.
+    // Screen recording pill: only visible while recording (Super+R). Click to stop.
     "custom/recording": {
         "exec": "~/.config/hypr/scripts/screenrec.sh waybar",
         "return-type": "json",

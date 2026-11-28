@@ -44,7 +44,7 @@ checklist; type numbers to toggle them, Enter to continue:
 
 | Feature | What you get |
 |---|---|
-| Screenshots, recording, OCR | Super+S / Print, Super+Shift+R, Super+Shift+T, colour picker |
+| Screenshots, recording, OCR | Super+S / Print, Super+R, Super+X (OCR), Super+C (colour picker) |
 | Clipboard manager | Super+V: history with preview, edit, paste, OCR, send to phone |
 | Wallpaper picker | Super+W: palette preview, favourites, shuffle, auto-rotate |
 | Desktop system widget | CPU / memory / GPU rings on the desktop (Super+Shift+W) |
@@ -111,6 +111,7 @@ notices when your home isn't `/home/ameyo` and offers to rewrite them.
 | Keys | |
 |---|---|
 | Super+Space | Spotlight-style launcher: apps, calculator, files, emoji, web search |
+| Super+Shift+Space | command palette: every shortcut plus toggles with no key (night light, do not disturb, blur, gaps, dim other windows, random wallpaper, power profile, restart the bar...), with their current state; things you use often float to the top |
 | Super+Enter / Super+` | terminal / drop-down terminal |
 | Super+arrows / Super+Ctrl+←→ | focus windows / previous or next workspace |
 | 3-finger swipe ←→ | previous / next workspace (touchpad) |
@@ -119,9 +120,9 @@ notices when your home isn't `/home/ameyo` and offers to rewrite them.
 | Super+Shift+Esc | system monitor (btop) drop-down |
 | Super+V | clipboard manager (history, preview, edit, paste, OCR, send to phone) |
 | Super+S or Print / Super+Shift+S or Shift+Print | screenshot of a region / the whole monitor (clipboard + Pictures, annotate) |
-| Super+Shift+R | screen recording; click the red REC pill to stop |
-| Super+Shift+T / Super+Shift+C | copy text from screen (OCR) / colour picker |
-| Super+Shift+N | quick note; Enter on an empty box browses all notes |
+| Super+R | screen recording; click the red REC pill to stop |
+| Super+X / Super+C | copy text from screen (OCR) / colour picker |
+| Super+I | quick note to your Notes inbox; Enter on an empty box browses all notes |
 | Super+T | SSH menu: hosts with online dots, connect, files, port forwards, keys |
 | Super+O | project launcher: your git repos in `~/dev`, newest first, with branch and uncommitted changes; type to filter, Enter opens in Windsurf, Ctrl+T terminal, Ctrl+B both, Ctrl+E files, Ctrl+C copy path |
 | Super+W | wallpaper picker: 16:9 cards, palette preview, favourites, shuffle, auto-rotate; Enter recolours the whole desktop |
@@ -130,9 +131,10 @@ notices when your home isn't `/home/ameyo` and offers to rewrite them.
 | Super+Tab / Alt+Tab | back to the last workspace / window switcher |
 | Super+Z / Super+M / Super+E | Zen / music / Dolphin |
 | Super+N | notification centre: Wi-Fi, Bluetooth, night light, phone, volume + brightness sliders |
+| Super+Q | close the window |
 | Super+Esc / Super+L | power menu / lock |
 | Super+D, Super+Shift+D | Hex dictation (hold to talk, paste last) |
-| Super+/ | every shortcut |
+| Super+/ | every shortcut. The layout: Super+key does a thing, Super+Shift+same key is its bigger or opposite version, Super+Ctrl is workspaces |
 | Click the Wi-Fi pill | Wi-Fi menu: nearby networks (connect; new ones ask for the password), disconnect, forget, copy IP, hidden network, Wi-Fi on/off, VPNs, network settings. Right-click: network settings. Its icon shows signal strength |
 
 Also: click the window title on the bar for a window menu (float, pin, move, hide, close), an amber

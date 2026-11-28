@@ -1,5 +1,5 @@
 #!/bin/bash
-# Quick note (Super+Shift+N): type a thought, Enter saves it with a timestamp to ~/Notes/inbox.md.
+# Quick note (Super+I): type a thought, Enter saves it with a timestamp to ~/Notes/inbox.md.
 # The last three notes are shown above the box. Esc cancels.
 # Enter on an empty box opens the notes browser: every note, newest first, fuzzy search.
 # Pick a note -> Copy · Open link · Edit · Delete (deleted notes go to ~/Notes/.deleted.md).
@@ -10,7 +10,7 @@ NOTE_APP="Quick note"; NOTE_ICON="accessories-text-editor"
 inbox="${QUICKNOTE_INBOX:-$HOME/Notes/inbox.md}"
 trash="$(dirname "$inbox")/.deleted.md"
 mkdir -p "$(dirname "$inbox")"
-[ -f "$inbox" ] || printf '# Inbox\n\nQuick notes (Super+Shift+N), newest at the bottom.\n\n' > "$inbox"
+[ -f "$inbox" ] || printf '# Inbox\n\nQuick notes (Super+I), newest at the bottom.\n\n' > "$inbox"
 
 I_NOTE=$'\U000F09ED' I_LINK=$'\U000F0337' I_COPY=$'\U000F018F' I_OPEN=$'\U000F03CC'
 I_EDIT=$'\U000F03EB' I_DEL=$'\U000F01B4' I_NEW=$'\U000F0415'

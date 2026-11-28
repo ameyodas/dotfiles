@@ -118,4 +118,5 @@ hl.window_rule({
 -- hl.window_rule({ match = { class = "^(kitty)$" }, opacity = "0.8 0.8" })
 
 require("modules.workspaces") -- which app opens on which workspace
+require("modules.palette")    -- command palette; before binds, so it can run any keybind
 require("modules.binds")

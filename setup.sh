@@ -23,7 +23,7 @@ DRY=0 YES=0 ONLY=""
 # key | on/off by default | name | what you get
 # Packages belong to a feature through "@key" in packages/*.txt; services are listed below.
 FEATURES=(
-    "capture|on|Screenshots, recording, OCR|Super+S / Print, Super+Shift+R, Super+Shift+T, colour picker"
+    "capture|on|Screenshots, recording, OCR|Super+S / Print, Super+R, Super+X (OCR), Super+C (colour picker)"
     "clipboard|on|Clipboard manager|Super+V: history with preview, edit, paste, OCR, send to phone"
     "wallpicker|on|Wallpaper picker|Super+W: palette preview, favourites, shuffle, auto-rotate"
     "widget|on|Desktop system widget|CPU / memory / GPU rings on the desktop (Super+Shift+W)"

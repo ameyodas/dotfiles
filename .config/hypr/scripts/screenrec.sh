@@ -1,7 +1,7 @@
 #!/bin/bash
-# Screen recorder (Super+Shift+R): drag a region, or click a screen to record all of it.
+# Screen recorder (Super+R): drag a region, or click a screen to record all of it.
 # Records to ~/Videos/Recordings (wf-recorder). While recording, a red "● REC m:ss" pill shows on
-# waybar - click it, or press Super+Shift+R again, to stop.
+# waybar - click it, or press Super+R again, to stop.
 #   screenrec.sh [toggle|stop|waybar]
 
 dir="$(xdg-user-dir VIDEOS 2>/dev/null || echo "$HOME/Videos")/Recordings"
@@ -44,7 +44,7 @@ start() {
     sleep 0.4
     signal
     if [ -n "$(pid)" ]; then
-        notify-send -a "Screen recorder" -i media-record -t 2500 "Recording…" "Click the red REC pill or press Super+Shift+R to stop"
+        notify-send -a "Screen recorder" -i media-record -t 2500 "Recording…" "Click the red REC pill or press Super+R to stop"
     else
         notify-send -a "Screen recorder" -i dialog-error "Couldn't start recording"
     fi

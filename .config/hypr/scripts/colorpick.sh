@@ -1,5 +1,5 @@
 #!/bin/bash
-# Color picker (Super+Shift+C): click any pixel, its hex code is copied to the clipboard,
+# Color picker (Super+C): click any pixel, its hex code is copied to the clipboard,
 # and a notification shows a swatch of the color. Esc cancels.
 color=$(hyprpicker -a -f hex 2>/dev/null) || exit 0
 [ -n "$color" ] || exit 0
