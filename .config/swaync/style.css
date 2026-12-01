@@ -2,7 +2,7 @@
    Colors from pywal (colors-waybar.css). One spacing rhythm (16px insets, 8-10px gaps),
    one corner family (18 panel / 14 cards / 10 small), and the same faint outline
    as the waybar pills. Original: ~/.config/rice-backup-2026-11-22/.config/swaync/style.css */
-@import "/home/ameyo/.cache/wal/colors-waybar.css";
+@import url("../../.cache/wal/colors-waybar.css");  /* ~/.cache/wal, relative to ~/.config/<app>/ */
 
 @define-color outline alpha(@foreground, 0.08);
 @define-color card alpha(@foreground, 0.05);

@@ -1,4 +1,4 @@
-@import "/home/ameyo/.cache/wal/colors-waybar.css";
+@import url("../../.cache/wal/colors-waybar.css");  /* ~/.cache/wal, relative to ~/.config/<app>/ */
 
 * {
     border-radius: 10px;

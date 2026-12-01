@@ -113,8 +113,8 @@ wallpaper by `walset` (Super+W), which also writes the window-border tint
 the first time. The bar's Wi-Fi signal icons are a small font (`~/.local/share/fonts/WifiLevels.ttf`)
 built from the Nerd Font's Wi-Fi icon by `waybar/scripts/build-wifi-font.py`; step 7 builds it.
 
-**Different username?** A few files need absolute paths (GTK CSS `@import`, swayosd). Step 6
-notices when your home isn't `/home/ameyo` and offers to rewrite them.
+**Different username?** Nothing to change: every config uses `~`, `$HOME`, `%h` or paths
+relative to its own file.
 
 ## What's in the desktop
 

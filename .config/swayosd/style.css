@@ -1,6 +1,6 @@
 /* Volume / brightness pop-up. Colors from pywal, same faint outline as the bar pills
    and the same tint as the notifications. */
-@import "/home/ameyo/.cache/wal/colors-waybar.css";
+@import url("../../.cache/wal/colors-waybar.css");  /* ~/.cache/wal, relative to ~/.config/<app>/ */
 
 window#osd {
   border-radius: 999px;

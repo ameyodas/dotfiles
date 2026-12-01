@@ -1,0 +1,2 @@
+# fish rewrites this itself (universal variables): machine state, not config
+fish_variables

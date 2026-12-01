@@ -1,5 +1,4 @@
 [server]
-style = "/home/ameyo/.config/swayosd/style.css"
 top_margin = 0.85          # near the bottom of the screen
 max_volume = 100
 min_brightness = 5

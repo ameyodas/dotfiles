@@ -14,7 +14,6 @@
 set -uo pipefail
 
 REPO="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
-ORIG_HOME="${DOTFILES_ORIG_HOME:-/home/ameyo}"   # the home these configs were written in
 BACKUP="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
 CHOICES="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles-setup/features"   # your ticks, reused on re-runs
 DRY=0 YES=0 ONLY=""
@@ -320,17 +319,6 @@ step_7() {
         link "$REPO/wallpapers" "$HOME/wallpapers"
     fi
 
-    # Configs written in $ORIG_HOME: GTK CSS @imports and a few services need absolute paths.
-    if [ "$HOME" != "$ORIG_HOME" ]; then
-        local files; mapfile -t files < <(grep -rIl --exclude-dir=.git --exclude-dir=wallpapers -e "$ORIG_HOME" "$REPO/.config" "$REPO/.local" 2>/dev/null)
-        if [ ${#files[@]} -gt 0 ]; then
-            say "These files mention $ORIG_HOME, your home is $HOME:"
-            printf '    %s\n' "${files[@]#$REPO/}"
-            if ask "Rewrite those paths for you (edits the repo copies)?" Y; then
-                for f in "${files[@]}"; do run sed -i "s|$ORIG_HOME|$HOME|g" "$f"; done
-            fi
-        fi
-    fi
     if on manul; then setup_manul; fi
 }
 
