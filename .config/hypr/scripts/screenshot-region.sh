@@ -15,6 +15,7 @@ mkdir -p "$dir"
 out="$dir/Screenshot_$(date +%Y-%m-%d_%H-%M-%S).png"
 
 notify_saved() {
+    "$HOME/.config/hypr/scripts/sound.sh" screenshot      # shutter (system sounds)
     (
         act=$(notify-send -a Hyprshot -i "$out" -A "annotate=Annotate" \
             "Screenshot saved" "Copied to the clipboard and saved to Pictures/Screenshots")

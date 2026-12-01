@@ -1,0 +1,14 @@
+[Unit]
+Description=Dynamic island: window title, now playing, volume/brightness and notifications in one pill
+PartOf=graphical-session.target
+After=graphical-session.target swaync.service
+
+[Service]
+ExecStart=/usr/bin/python3 %h/.config/hypr/scripts/island.py
+# give swaync its own pop-ups back
+ExecStopPost=-/usr/bin/swaync-client -Ir island
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=graphical-session.target

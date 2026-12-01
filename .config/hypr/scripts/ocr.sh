@@ -1,5 +1,5 @@
 #!/bin/bash
-# Copy text from the screen (Super+Shift+T): select a region, its text is OCR'd
+# Copy text from the screen (Super+X): select a region, its text is OCR'd
 # (tesseract, English) and copied to the clipboard; the notification shows a preview.
 geom=$(slurp -d 2>/dev/null) || exit 0
 [ -n "$geom" ] || exit 0

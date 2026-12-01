@@ -1,0 +1,12 @@
+[Unit]
+Description=Clipboard actions: suggests what to do with a copied link, colour, path, commit or error
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/wl-paste --type text --watch %h/.config/hypr/scripts/clip-actions.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=graphical-session.target

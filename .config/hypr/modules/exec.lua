@@ -7,6 +7,8 @@ hl.on("hyprland.start", function()
     -- config.reloaded fires before the Wayland socket is up on boot, so swaybg
     -- launched from there dies; set the wallpaper again once Hyprland is ready.
     hl.exec_cmd("walset")
+    -- login sound (system sounds; hypr/scripts/sound.sh), once the audio server is up
+    hl.exec_cmd("sh -c 'sleep 2; ~/.config/hypr/scripts/sound.sh login'")
 end)
 
 -- exec: run on every config load (config.reloaded also fires on the initial load)

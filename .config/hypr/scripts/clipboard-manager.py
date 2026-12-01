@@ -7,8 +7,12 @@ Right: preview of the selected entry - text is editable (edits are copied as-is,
 Keys : type to search, Up/Down to move, Enter = Paste into the previous app,
        Shift+Enter = Copy only, Delete = remove, Ctrl+E = edit, Ctrl+O = open link/path,
        Esc = close. Super+V again also closes it.
-Extras: All/Text/Images/Links filter chips, Open (links -> browser, paths -> Dolphin),
+Extras: All/Text/Images/Links/Colours/Errors filter chips, Open (links -> browser, paths -> Dolphin),
        Send to phone (KDE Connect), Text from image (OCR into the editor), Clear all.
+Smart : each entry knows what it is (link, colour, path, git commit, error, email: icon in the
+       list) and offers what fits under the preview: QR code, Copy as RGB/HSL, Show in folder,
+       Show commit, ... plus Ask Claude (Ctrl+K): explain, fix, translate, shorten, reply.
+       Same detection and actions as the copy notifications (clip-actions.py).
 Speed: runs resident (clipboard-manager.service, started with --daemon); Super+V only
        shows/hides the ready window over D-Bus, and new history is added on each open.
 Looks: pywal colours (~/.cache/wal/colors-waybar.css), SF Pro, same outlines as swaync.
@@ -28,7 +32,21 @@ gi.require_version("Gdk", "4.0")
 gi.require_version("GdkPixbuf", "2.0")
 from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk, Pango  # noqa: E402
 
+# type detection and actions shared with the copy notifications (clip-actions.py)
+import importlib.util  # noqa: E402
+_spec = importlib.util.spec_from_file_location(
+    "clip_actions", os.path.join(os.path.dirname(os.path.realpath(__file__)), "clip-actions.py"))
+clip = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(clip)
+
 APP_ID = "dev.ameyo.ClipboardManager"
+# list icon (Material Symbols) and preview title per kind of text
+KIND_ICON = {"url": "link", "colour": "palette", "path": "folder_open", "email": "mail",
+             "commit": "commit", "error": "error", None: "notes"}
+KIND_TITLE = {"url": "Link", "colour": "Colour", "path": "Path", "email": "Email address",
+              "commit": "Git commit", "error": "Error", None: "Text"}
+ASK = [("explain", "Explain"), ("fix", "Fix"), ("translate", "Translate"), ("shorten", "Shorten"),
+       ("reply", "Draft a reply"), ("ask", "Ask anything…")]
 THUMBS = os.path.join(os.environ.get("XDG_CACHE_HOME", os.path.expanduser("~/.cache")), "cliphist-thumbs")
 WAL_CSS = os.path.expanduser("~/.cache/wal/colors-waybar.css")
 IMG_RE = re.compile(r"^\[\[ binary data ([0-9.]+ [KMG]?i?B) ([a-z0-9]+) ([0-9]+)x([0-9]+) \]\]$")
@@ -106,8 +124,9 @@ button.danger:hover { background: alpha(#ed5f6e, 0.28); }
 .hint { color: alpha(@foreground, 0.40); font-size: 11px; margin-left: 2px; }
 .chips { margin: 0 12px 8px 12px; }
 .chips button {
-  min-height: 24px;
-  padding: 0 10px;
+  min-height: 22px;
+  padding: 2px 9px 0 9px;     /* same 24px, text 1px lower: GTK centres the font's line box, which
+                                 leaves capitals sitting high, so this centres them by eye */
   border-radius: 999px;
   border: none;
   box-shadow: none;
@@ -145,6 +164,39 @@ button.link {
   font-size: 11px;
 }
 button.link:hover { background: alpha(#ed5f6e, 0.18); color: @foreground; }
+
+/* what this entry is + what fits it (clip-actions.py) */
+.smart button.mini, .smart menubutton > button {
+  min-height: 23px;
+  padding: 3px 12px 0 12px;   /* 26px tall, text 1.5px lower so it looks centred (see .chips) */
+  border-radius: 999px;
+  background: alpha(@foreground, 0.06);
+  border: none;
+  box-shadow: none;
+  color: @foreground;
+  font-size: 12px;
+  font-weight: 600;
+}
+.smart button.mini:hover, .smart menubutton > button:hover { background: alpha(@foreground, 0.12); }
+.smart menubutton > button { background: alpha(@foreground, 0.10); }
+.sidebar row .swatch { min-width: 14px; min-height: 14px; margin: 0 9px; border-radius: 999px; }
+.title-swatch { min-width: 18px; min-height: 18px; border-radius: 6px; margin-top: 3px; }
+popover.askmenu > contents {
+  background: alpha(@background, 0.97);
+  border: 1px solid alpha(#ffffff, 0.12);
+  border-radius: 12px;
+  padding: 6px;
+}
+popover.askmenu button {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  border-radius: 8px;
+  padding: 6px 12px;
+  color: @foreground;
+  font-weight: 500;
+}
+popover.askmenu button:hover { background: alpha(@foreground, 0.10); }
 """
 
 
@@ -217,12 +269,30 @@ def thumb_path(item):
     return path
 
 
+_swatch_css = set()
+
+
+def swatch_widget(rgb, css_class):
+    """A small rounded box filled with a colour (one CSS class per colour, added on first use)."""
+    hexs = "%02x%02x%02x" % rgb
+    w = Gtk.Box()
+    w.add_css_class(css_class)
+    w.add_css_class("c-" + hexs)
+    if hexs not in _swatch_css:
+        _swatch_css.add(hexs)
+        prov = Gtk.CssProvider()
+        prov.load_from_string(f".c-{hexs} {{ background: #{hexs}; border: 1px solid alpha(#ffffff, 0.15); }}")
+        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), prov,
+                                                  Gtk.STYLE_PROVIDER_PRIORITY_USER + 2)
+    return w
+
+
 class Window(Gtk.ApplicationWindow):
     def __init__(self, app):
         super().__init__(application=app, title="Clipboard")
         self.add_css_class("clip")
         self.set_decorated(False)
-        self.set_default_size(900, 560)
+        self.set_default_size(950, 560)
         self.items = history()
         self.current = None
         self.original_text = None
@@ -233,17 +303,18 @@ class Window(Gtk.ApplicationWindow):
         # ── left: search + list ──
         side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         side.add_css_class("sidebar")
-        side.set_size_request(320, -1)
+        side.set_size_request(350, -1)
         self.search = Gtk.SearchEntry(placeholder_text="Search clipboard…")
         self.search.connect("search-changed", lambda *_: self.listbox.invalidate_filter() or self.select_first_visible())
         self.search.connect("activate", lambda *_: self.paste())
         side.append(self.search)
 
-        chips = Gtk.Box(spacing=6)
+        chips = Gtk.Box(spacing=5)
         chips.add_css_class("chips")
         self.kind_filter = "all"
         first = None
-        for key, label in (("all", "All"), ("text", "Text"), ("image", "Images"), ("link", "Links")):
+        for key, label in (("all", "All"), ("text", "Text"), ("image", "Images"), ("link", "Links"),
+                           ("colour", "Colours"), ("error", "Errors")):
             b = Gtk.ToggleButton(label=label)
             if first is None:
                 first = self.chip_all = b
@@ -286,6 +357,8 @@ class Window(Gtk.ApplicationWindow):
         self.meta.add_css_class("meta")
         titles.append(self.title)
         titles.append(self.meta)
+        self.title_swatch = Gtk.Box(visible=False, valign=Gtk.Align.START)
+        head.append(self.title_swatch)
         head.append(titles)
         self.edited = Gtk.Label(label="Edited · Copy uses your changes", visible=False, valign=Gtk.Align.START)
         self.edited.add_css_class("edited")
@@ -307,16 +380,37 @@ class Window(Gtk.ApplicationWindow):
         self.stack.add_named(empty, "empty")
         detail.append(self.stack)
 
+        self.smart = Gtk.Box(spacing=6)
+        self.smart.add_css_class("smart")
+        self.smart_buttons = Gtk.Box(spacing=6)
+        self.smart.append(self.smart_buttons)
+        self.smart.append(Gtk.Box(hexpand=True))
+        # the label as its own child: with label= GtkMenuButton also reserves room for a dropdown
+        # arrow (this theme draws none), which pushed the text off-centre
+        self.ask_btn = Gtk.MenuButton(tooltip_text="Ask Claude about this (Ctrl+K)")
+        self.ask_btn.set_child(Gtk.Label(label="Ask Claude"))
+        pop = Gtk.Popover(has_arrow=False)
+        pop.add_css_class("askmenu")
+        menu = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        for aid, label in ASK:
+            b = Gtk.Button(label=label)
+            b.get_child().set_xalign(0)
+            b.connect("clicked", lambda _b, a=aid: (pop.popdown(), self.smart_action(a)))
+            menu.append(b)
+        pop.set_child(menu)
+        self.ask_btn.set_popover(pop)
+        self.ask_btn.set_direction(Gtk.ArrowType.UP)   # the menu button decides: open upward
+        self.smart.append(self.ask_btn)
+        detail.append(self.smart)
+
         actions = Gtk.Box(spacing=8)
-        hint = Gtk.Label(label="↵ Paste   ⇧↵ Copy   ⌦ Delete   Ctrl+E Edit", xalign=0, hexpand=True,
+        hint = Gtk.Label(label="↵ Paste   ⇧↵ Copy   ⌦ Delete   Ctrl+E Edit   Ctrl+K Ask Claude", xalign=0, hexpand=True,
                          valign=Gtk.Align.CENTER)
         hint.add_css_class("hint")
         actions.append(hint)
         self.revert_btn = self.pill("Revert", self.revert)
         self.revert_btn.set_visible(False)
         actions.append(self.revert_btn)
-        self.open_btn = self.icon_btn("open_in_new", "Open (Ctrl+O)", self.open_item)
-        actions.append(self.open_btn)
         self.ocr_btn = self.icon_btn("document_scanner", "Text from image", self.text_from_image)
         actions.append(self.ocr_btn)
         actions.append(self.icon_btn("smartphone", "Send to phone", self.send_to_phone))
@@ -403,9 +497,16 @@ class Window(Gtk.ApplicationWindow):
             box.append(pic)
             lab = Gtk.Label(label=f"Image  ·  {item['dims']}", xalign=0, hexpand=True)
         else:
-            icon = Gtk.Label(label="notes")
-            icon.add_css_class("kind")
-            icon.set_size_request(32, -1)
+            c = clip.classify(item["label"], deep=False)
+            kind = item["tkind"] = c[0] if c else None
+            rgb = clip.colour(item["label"].strip())[0] if kind == "colour" else None
+            if rgb:
+                icon = swatch_widget(rgb, "swatch")
+                icon.set_valign(Gtk.Align.CENTER)
+            else:
+                icon = Gtk.Label(label=KIND_ICON.get(kind, "notes"))
+                icon.add_css_class("kind")
+                icon.set_size_request(32, -1)
             box.append(icon)
             lab = Gtk.Label(label=item["label"], xalign=0, hexpand=True)
         lab.set_ellipsize(Pango.EllipsizeMode.END)
@@ -429,7 +530,9 @@ class Window(Gtk.ApplicationWindow):
             return False
         if kf == "image" and it["kind"] != "image":
             return False
-        if kf == "link" and link_target(it) is None:
+        if kf == "link" and it.get("tkind") not in ("url", "path", "email"):   # things you can open
+            return False
+        if kf in ("colour", "error") and it.get("tkind") != kf:
             return False
         q = self.search.get_text().strip().lower()
         if not q:
@@ -461,13 +564,13 @@ class Window(Gtk.ApplicationWindow):
         it = self.current = row.item
         self.edited.set_visible(False)
         self.revert_btn.set_visible(False)
-        self.open_btn.set_visible(link_target(it) is not None)
         self.ocr_btn.set_visible(it["kind"] == "image")
         if it["kind"] == "image":
             self.title.set_label("Image")
             self.meta.set_label(f"{it['dims']}  ·  {it['ext'].upper()}  ·  {it['size']}")
             self.picture.set_filename(thumb_path(it))
             self.stack.set_visible_child_name("image")
+            self.update_smart(None)
         else:
             data = decode(it["id"]).decode("utf-8", "replace")
             self.original_text = data
@@ -476,6 +579,7 @@ class Window(Gtk.ApplicationWindow):
             self.set_text_meta(data)
             self.stack.set_visible_child_name("text")
             self.edited.set_visible(False)
+            self.update_smart(data)
 
     def set_text_meta(self, data):
         n, w = len(data), len(data.split())
@@ -485,8 +589,8 @@ class Window(Gtk.ApplicationWindow):
 
     def show_empty(self):
         self.current = None
-        self.open_btn.set_visible(False)
         self.ocr_btn.set_visible(False)
+        self.update_smart(None)
         self.title.set_label("Clipboard")
         self.meta.set_label("Nothing matches" if self.search.get_text() else "Copy something to see it here")
         self.stack.set_visible_child_name("empty")
@@ -498,10 +602,61 @@ class Window(Gtk.ApplicationWindow):
             changed = now != self.original_text
             self.edited.set_visible(changed)
             self.revert_btn.set_visible(changed)
+            if changed:                                    # quick look while typing (no repo search)
+                self.update_smart(now, deep=False)
 
     def revert(self):
         if self.original_text is not None:
             self.text.get_buffer().set_text(self.original_text)
+
+    # ── what this entry is, and what fits it ──
+    def current_text(self):
+        buf = self.text.get_buffer()
+        return buf.get_text(buf.get_start_iter(), buf.get_end_iter(), True)
+
+    def update_smart(self, text, deep=True, keep_title=False):
+        """Kind tag, title, colour swatch and the buttons that fit (None: image / nothing)."""
+        child = self.smart_buttons.get_first_child()
+        while child:
+            nxt = child.get_next_sibling()
+            self.smart_buttons.remove(child)
+            child = nxt
+        self.title_swatch.set_visible(False)
+        if not text or not text.strip():
+            self.smart.set_visible(False)
+            self.smart_kind = None
+            return
+        c = clip.classify(text, deep=deep)
+        kind = self.smart_kind = c[0] if c else None
+        self.smart.set_visible(True)
+        self.ask_btn.set_visible(True)
+        if not keep_title:
+            self.title.set_label(KIND_TITLE.get(kind, "Text"))
+        if kind == "commit":
+            self.meta.set_label(c[1])                      # repo: subject
+        if kind == "colour":
+            rgb, _ = clip.colour(text.strip())
+            import colorsys
+            h, l, sat = colorsys.rgb_to_hls(*(v / 255 for v in rgb))
+            self.meta.set_label("#%02x%02x%02x  ·  rgb(%d, %d, %d)" % (rgb + rgb)
+                                + f"  ·  hsl({round(h * 360)}, {round(sat * 100)}%, {round(l * 100)}%)")
+            sw = self.title_swatch.get_first_child()
+            if sw:
+                self.title_swatch.remove(sw)
+            self.title_swatch.append(swatch_widget(rgb, "title-swatch"))
+            self.title_swatch.set_visible(True)
+        for aid, label in (c[3] if c else []):
+            b = Gtk.Button(label=label)
+            b.add_css_class("mini")
+            b.connect("clicked", lambda _b, a=aid: self.smart_action(a))
+            self.smart_buttons.append(b)
+
+    def smart_action(self, aid):
+        text = self.current_text() if self.stack.get_visible_child_name() == "text" else ""
+        if not text.strip():
+            return
+        self.close()
+        clip.act(aid, text, getattr(self, "smart_kind", None) or "")
 
     # ── actions ──
     def copy(self, close=True):
@@ -577,6 +732,7 @@ class Window(Gtk.ApplicationWindow):
         self.set_text_meta(text)
         self.stack.set_visible_child_name("text")
         self.ocr_btn.set_visible(False)
+        self.update_smart(text, keep_title=True)
 
     def clear_all(self):
         n = len(self.items)
@@ -652,6 +808,9 @@ class Window(Gtk.ApplicationWindow):
             return True
         if ctrl and keyval in (Gdk.KEY_o, Gdk.KEY_O):
             self.open_item()
+            return True
+        if ctrl and keyval in (Gdk.KEY_k, Gdk.KEY_K) and self.ask_btn.get_visible():
+            self.ask_btn.popup()
             return True
         if keyval == Gdk.KEY_Delete:
             self.delete()

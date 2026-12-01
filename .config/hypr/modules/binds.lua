@@ -1,3 +1,10 @@
+-- How the keys are laid out:
+--   Super + key            open or do the thing
+--   Super + Shift + key    the bigger / opposite version of that same thing (region -> full screenshot,
+--                          maximize -> fullscreen, hide -> unhide, launcher -> palette, go to -> move to)
+--   Super + Ctrl + arrows  workspaces
+--   Alt + Tab              window switcher (the usual convention); no other Alt shortcuts
+-- Exception: Super+Shift+Esc is the system monitor, like Ctrl+Shift+Esc elsewhere.
 local mainMod = "SUPER"
 local function key(k) return mainMod .. " + " .. k end
 local exec = hl.dsp.exec_cmd
@@ -17,7 +24,7 @@ hl.bind(key("grave"), function()
     }))
 end) -- drop-down terminal
 hl.bind(key("SHIFT + Escape"), exec("~/.config/hypr/scripts/btop-dropdown.sh")) -- system monitor (btop) drop-down
-hl.bind(key("SHIFT + X"),   hl.dsp.window.close())            -- close active window
+hl.bind(key("Q"),           hl.dsp.window.close())            -- close active window
 hl.bind(key("L"),           exec("sh -c 'pidof hyprlock || hyprlock'")) -- lock screen (only one lock, even if pressed twice)
 hl.bind(key("Escape"),      exec("~/.config/waybar/scripts/power-menu.sh")) -- power menu (same as the bar's power button)
 hl.bind(key("slash"),       exec("~/.config/rofi/scripts/keybinds.sh"))     -- shortcut cheat sheet
@@ -27,19 +34,29 @@ hl.bind(key("SHIFT + F"),   hl.dsp.window.fullscreen({ mode = "fullscreen" })) -
 -- Clipboard manager: history + preview/edit. It runs resident (clipboard-manager.service);
 -- Super+V just asks it over D-Bus to show/hide (instant). Falls back to starting it if it isn't running.
 hl.bind(key("V"), exec([[sh -c 'gdbus call --session --dest dev.ameyo.ClipboardManager --object-path /dev/ameyo/ClipboardManager --method org.freedesktop.Application.Activate "{}" >/dev/null 2>&1 || ~/.config/hypr/scripts/clipboard-manager.py']])) -- clipboard manager
-hl.window_rule({ match = { class = "^dev\\.ameyo\\.ClipboardManager$" }, float = true, size = "900 560", center = true,
+hl.window_rule({ match = { class = "^dev\\.ameyo\\.ClipboardManager$" }, float = true, size = "950 560", center = true,
     border_size = 1, border_color = "rgba(ffffff33)", rounding = 18 }) -- same frame as rofi: faint 1px outline, 18px corners
+hl.window_rule({ match = { class = "^dev\\.ameyo\\.ManulSettings$" }, float = true, size = "920 620", center = true,
+    border_size = 1, border_color = "rgba(ffffff33)", rounding = 18 }) -- Pallas cat settings (right-click the cat)
+hl.bind(key("SHIFT + V"),   exec("~/.config/hypr/scripts/clip-actions.py --menu")) -- do something with the clipboard (Ask Claude, phone, QR, ...)
+hl.bind(key("A"),           exec("~/.config/hypr/scripts/ask-claude.py"))  -- Ask Claude about the selected text
+hl.window_rule({ match = { class = "^dev\\.ameyo\\.AskClaude$" }, float = true, size = "680 520", center = true,
+    border_size = 1, border_color = "rgba(ffffff33)", rounding = 18 })
+-- Voice commands: hold Super+G, speak, let go (hypr/scripts/voice.sh; Hex transcribes)
+hl.bind(key("G"),           exec("~/.config/hypr/scripts/voice.sh start"))                     -- voice command (hold and speak)
+hl.bind(key("G"),           exec("~/.config/hypr/scripts/voice.sh stop"), { release = true }) -- voice command (hold and speak)
 hl.bind(key("SPACE"),       exec("~/.config/rofi/scripts/spotlight.sh")) -- Spotlight-style launcher: apps, calculator, files, emoji, web (was: rofi -show drun)
+hl.bind(key("SHIFT + SPACE"), exec("~/.config/rofi/scripts/palette.py")) -- command palette: every action and toggle, searchable
 hl.bind(key("P"),           hl.dsp.window.pseudo())           -- pseudo-tile (keep the window's own size in its tile)
 hl.bind(key("J"),           hl.dsp.window.float({ action = "toggle" })) -- float / tile the window
 hl.bind(key("SHIFT + S"),   exec("~/.config/hypr/scripts/screenshot-region.sh full")) -- screenshot of the whole monitor (clipboard + Pictures)
 hl.bind(key("S"),           exec("~/.config/hypr/scripts/screenshot-region.sh")) -- screenshot of a region (clipboard + Pictures)
 hl.bind("Print",            exec("~/.config/hypr/scripts/screenshot-region.sh")) -- screenshot of a region (Print key)
 hl.bind("SHIFT + Print",    exec("~/.config/hypr/scripts/screenshot-region.sh full")) -- screenshot of the whole monitor (Shift+Print)
-hl.bind(key("SHIFT + C"),   exec("~/.config/hypr/scripts/colorpick.sh"))  -- color picker (hex to clipboard)
-hl.bind(key("SHIFT + T"),   exec("~/.config/hypr/scripts/ocr.sh"))        -- copy text from screen (OCR)
-hl.bind(key("SHIFT + R"),   exec("~/.config/hypr/scripts/screenrec.sh"))  -- screen recording (start / stop)
-hl.bind(key("SHIFT + N"),   exec("~/.config/hypr/scripts/quicknote.sh"))  -- quick note to ~/Notes/inbox.md
+hl.bind(key("C"),           exec("~/.config/hypr/scripts/colorpick.sh"))  -- color picker (hex to clipboard)
+hl.bind(key("X"),           exec("~/.config/hypr/scripts/ocr.sh"))        -- copy text from screen (OCR)
+hl.bind(key("R"),           exec("~/.config/hypr/scripts/screenrec.sh"))  -- screen recording (start / stop)
+hl.bind(key("I"),           exec("~/.config/hypr/scripts/quicknote.sh"))  -- quick note to ~/Notes/inbox.md
 hl.bind(key("T"),           exec("~/.config/rofi/scripts/ssh.sh"))        -- SSH hosts: connect, files, port forwards, keys
 hl.bind(key("O"),           exec("systemctl --user kill -s USR1 projects-widget.service")) -- open a project (launcher)
 hl.bind(key("H"),           exec("~/.config/hypr/scripts/stash.sh hide")) -- hide the window (minimize)
@@ -55,15 +72,15 @@ hl.bind("ALT + Tab",         exec("snappy-switcher next"))     -- switch windows
 hl.bind("ALT + SHIFT + Tab", exec("snappy-switcher prev"))     -- switch windows backwards
 hl.bind(key("M"),           exec("limusic-app"))              -- music (limusic)
 
--- Media / brightness keys, with an on-screen pop-up (swayosd service).
--- If swayosd isn't running they fall back to the plain commands.
-local function osd(args, fallback) return exec("sh -c 'swayosd-client " .. args .. " || " .. fallback .. "'") end
-hl.bind("XF86AudioMute",         osd("--output-volume mute-toggle", "pamixer -t"),                { locked = true })
-hl.bind("XF86AudioLowerVolume",  osd("--output-volume -5",          "pamixer -d 5"),              { locked = true, repeating = true })
-hl.bind("XF86AudioRaiseVolume",  osd("--output-volume +5",          "pamixer -i 5"),              { locked = true, repeating = true })
-hl.bind("XF86AudioPlay",         exec("playerctl play-pause"),                                    { locked = true })
-hl.bind("XF86MonBrightnessDown", osd("--brightness -5",             "brightnessctl set 5%-"),     { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessUp",   osd("--brightness +5",             "brightnessctl set 5%+"),     { locked = true, repeating = true })
+-- Media / brightness keys, with an on-screen pop-up: in the dynamic island when it runs,
+-- otherwise swayosd (scripts/osd.py picks), otherwise just the plain change.
+local function osd(args) return exec("~/.config/hypr/scripts/osd.py " .. args) end
+hl.bind("XF86AudioMute",         osd("volume mute"),        { locked = true })
+hl.bind("XF86AudioLowerVolume",  osd("volume -5"),          { locked = true, repeating = true })
+hl.bind("XF86AudioRaiseVolume",  osd("volume +5"),          { locked = true, repeating = true })
+hl.bind("XF86AudioPlay",         exec("playerctl play-pause"), { locked = true })
+hl.bind("XF86MonBrightnessDown", osd("brightness -5"),      { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessUp",   osd("brightness +5"),      { locked = true, repeating = true })
 -- Caps Lock / Num Lock pop-ups come from swayosd-libinput-backend (system service), no binds needed
 
 -- mainMod + arrows: move focus between windows

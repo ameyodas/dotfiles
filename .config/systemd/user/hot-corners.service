@@ -1,0 +1,12 @@
+[Unit]
+Description=Hot corners: overview, notifications and launcher from the screen corners
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/python3 %h/.config/hypr/scripts/hot-corners.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=graphical-session.target

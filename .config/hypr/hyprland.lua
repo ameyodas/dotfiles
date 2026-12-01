@@ -113,9 +113,21 @@ hl.window_rule({
     opacity = "0.88 0.82",
 })
 
+-- Same glass for the Herdr app. Its own `window_blur` needs the KDE blur protocol, which
+-- Hyprland doesn't have, so the window is opaque; window opacity lets Hyprland's blur through.
+-- (Herdr's colours follow the wallpaper: scripts/wal-herdr.py.)
+hl.window_rule({
+    name    = "glass-herdr",
+    match   = { class = "^(herdr-app)$" },
+    -- same tint as kitty's background_opacity 0.7 (but text fades too). Unfocused stays the
+    -- same, like kitty: any lower and the faded text gets hard to read.
+    opacity = "0.7 0.7",
+})
+
 -- Example window rules (old windowrulev2 examples)
 -- hl.window_rule({ match = { class = "^(kitty)$" }, float = true })
 -- hl.window_rule({ match = { class = "^(kitty)$" }, opacity = "0.8 0.8" })
 
 require("modules.workspaces") -- which app opens on which workspace
+require("modules.palette")    -- command palette; before binds, so it can run any keybind
 require("modules.binds")

@@ -1,0 +1,11 @@
+# Herdr keeps its own state, shipped files and caches here too. Only this machine's setup is
+# tracked: the glass layout, the preferences and the notes for agents. Everything else is
+# Herdr's (rewritten on updates) or generated:
+#   themes/wal.json  - written from the wallpaper by hypr/scripts/wal-herdr.py on every walset
+/*
+!/.gitignore
+!/AGENTS.local.md
+!/settings.json
+!/layouts/
+/layouts/*
+!/layouts/glass.json

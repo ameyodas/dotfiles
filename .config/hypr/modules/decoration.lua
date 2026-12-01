@@ -21,7 +21,7 @@ hl.config({
 })
 
 -- Same blur behind the bar, launcher and notifications (ignore_alpha = 0: only visible pixels)
-for _, ns in ipairs({ "waybar", "rofi", "swaync-notification-window", "swaync-control-center", "swayosd", "snappy-switcher", "sysmon", "^projects$" }) do
+for _, ns in ipairs({ "waybar", "rofi", "swaync-notification-window", "swaync-control-center", "swayosd", "snappy-switcher", "sysmon", "^projects$", "^island$" }) do
     hl.layer_rule({ match = { namespace = ns }, blur = true, ignore_alpha = 0 })
 end
 -- No blur on waybar's tooltips (blur_popups): Hyprland blurs a padded box around them, ~40px past
@@ -45,3 +45,7 @@ hl.layer_rule({ match = { namespace = "sysmon" }, animation = "fade" })
 -- Projects launcher (Super+O, projects-widget.py): no rule of its own, so it slides in and out
 -- like rofi and the Super+V window (layersIn/layersOut). Its invisible click-catcher doesn't animate.
 hl.layer_rule({ match = { namespace = "^projects-backdrop$" }, no_anim = true })
+-- Dynamic island (island.py) animates itself; its surface never opens or closes visibly
+hl.layer_rule({ match = { namespace = "^island$" }, no_anim = true })
+-- Pallas cat (the manul package): it, its hover card, the moth and the treat move every frame: never animate them
+hl.layer_rule({ match = { namespace = "^manul(-.*)?$" }, no_anim = true })

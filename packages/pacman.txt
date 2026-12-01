@@ -7,7 +7,7 @@ hyprland
 hypridle                  # idle -> dim, lock, suspend (hypridle.conf)
 hyprlock                  # lock screen
 hyprsunset                # night light (notification-centre toggle)
-hyprpicker                @capture    # colour picker (Super+Shift+C)
+hyprpicker                @capture    # colour picker (Super+C)
 hyprshot                  @capture    # full-screen screenshot (Super+Shift+S)
 xdg-desktop-portal-hyprland
 xdg-desktop-portal-gtk    # file pickers for GTK apps
@@ -52,13 +52,14 @@ wezterm                   @dev        # second terminal (config kept in .config/
 grim                      @capture
 slurp                     @capture
 swappy                    @capture    # screenshot annotation
-wf-recorder               @capture    # screen recording (Super+Shift+R)
+wf-recorder               @capture    # screen recording (Super+R)
 tesseract                 @capture
-tesseract-data-eng        @capture    # OCR language data (Super+Shift+T)
+tesseract-data-eng        @capture    # OCR language data (Super+X)
 imagemagick               @capture
 wl-clipboard
 cliphist                  # clipboard history
-wtype                     @clipboard  # clipboard manager pastes with it
+wtype                     @clipboard  # clipboard manager pastes with it; Ask Claude's Replace
+qrencode                  @clipboard  # clipboard actions: QR code of a copied link
 jq
 gawk
 
