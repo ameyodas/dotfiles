@@ -1,0 +1,330 @@
+#!/usr/bin/env bash
+# ─────────────────────────────────────────────────────────────────────────────
+#  tidy: an interactive deep clean of this Arch + Hyprland system
+#  Goes through one area at a time, shows what it would free and asks first.
+#  Nothing is removed without a yes; your configs, ~/.cache/wal and dotfiles
+#  are never touched.
+#
+#    tidy                    walk through every area
+#    tidy --dry-run          show sizes and commands, change nothing
+#    tidy --yes              take each question's default (the safe answer)
+#    tidy --only NAME        one area (see --list)
+# ─────────────────────────────────────────────────────────────────────────────
+set -uo pipefail
+
+DRY=0 YES=0 ONLY=""
+AREAS=(pacman orphans aur flatpak journal coredumps dev browsers thumbnails caches docker trash links big)
+declare -A TITLE=(
+    [pacman]="Package cache (pacman)"      [orphans]="Orphaned packages"
+    [aur]="AUR build cache (yay)"          [flatpak]="Unused Flatpak runtimes"
+    [journal]="System logs (journal)"      [coredumps]="Crash dumps"
+    [dev]="Developer caches"               [browsers]="Browser caches"
+    [thumbnails]="Thumbnails"              [caches]="Other app caches (~/.cache)"
+    [docker]="Docker"                      [trash]="Trash"
+    [links]="Broken symlinks"              [big]="Biggest files in your home (report only)"
+)
+declare -A ICON=(
+    [pacman]="󰏗" [orphans]="󰆴" [aur]="󰣇" [flatpak]="󰏖" [journal]="󰌱" [coredumps]="󰚌" [dev]="󰅩"
+    [browsers]="󰖟" [thumbnails]="󰋩" [caches]="󰃨" [docker]="󰡨" [trash]="󰩺" [links]="󰌸" [big]="󰋊"
+)
+# never offered for deletion in ~/.cache: the wallpaper colours every config imports, and
+# caches the other areas already handle
+PROTECT="wal yay uv pip go-build mozilla thumbnails"
+
+# ── output ───────────────────────────────────────────────────────────────────
+if [ -t 1 ]; then
+    B=$'\e[1m' D=$'\e[2m' R=$'\e[31m' G=$'\e[32m' Y=$'\e[33m' C=$'\e[36m' M=$'\e[35m' N=$'\e[0m'
+else B= D= R= G= Y= C= M= N=; fi
+W=60                                         # inner width of the boxes and rules
+say()  { printf '     %s\n' "$*"; }
+ok()   { printf '   %s✓%s  %s\n' "$G" "$N" "$*"; }
+warn() { printf '   %s!%s  %s\n' "$Y" "$N" "$*"; }
+note() { printf '     %s%s%s\n' "$D" "$*" "$N"; }
+have() { command -v "$1" >/dev/null 2>&1; }
+run()  {
+    if [ "$DRY" = 1 ]; then
+        local c="$*"; [ ${#c} -gt 74 ] && c="${c:0:73}…"
+        printf '     %s$ %s%s\n' "$D" "${c//$HOME/\~}" "$N"
+    else "$@"; fi
+}
+did()  { [ "$DRY" = 1 ] || ok "$@"; }   # after run: quiet in a dry run
+
+vis()    { local t; t=$(sed 's/\x1b\[[0-9;]*m//g' <<<"$1"); printf '%s' "${#t}"; }   # length on screen
+line()   { local i out=""; for ((i = 0; i < $2; i++)); do out+=$1; done; printf '%s' "$out"; }
+box_top()    { printf '  %s╭%s╮%s\n' "$D" "$(line ─ $W)" "$N"; }
+box_mid()    { printf '  %s├%s┤%s\n' "$D" "$(line ─ $W)" "$N"; }
+box_bottom() { printf '  %s╰%s╯%s\n' "$D" "$(line ─ $W)" "$N"; }
+box() {        # box LEFT [RIGHT]: one row, RIGHT pushed to the right edge
+    local l="$1" r="${2:-}" pad
+    pad=$(( W - 2 - $(vis "$l") - $(vis "$r") )); [ $pad -lt 1 ] && pad=1
+    printf '  %s│%s %s%*s%s %s│%s\n' "$D" "$N" "$l" "$pad" "" "$r" "$D" "$N"
+}
+leader() {     # leader LABEL VALUE: "Label ........ value" across the box
+    local n=$(( W - 6 - $(vis "$1") - $(vis "$2") )); [ $n -lt 2 ] && n=2
+    box "$1 $D$(line . $n)$N $2"
+}
+bar() {        # bar PERCENT: 20 cells, green / yellow / red as the disk fills
+    local p=$1 f=$(( $1 / 5 )) c=$G
+    [ "$p" -ge 75 ] && c=$Y; [ "$p" -ge 90 ] && c=$R
+    printf '%s%s%s%s%s' "$c" "$(line █ $f)" "$D" "$(line ░ $((20 - f)))" "$N"
+}
+disks() {      # one row per disk (/ and your home, once each)
+    df -k --output=source,target,size,avail "$HOME" / | tail -n +2 | sort -u -k1,1 |
+        while read -r _ mnt size avail; do
+            local pct=$(( (size - avail) * 100 / size ))
+            box "$(printf '%-6s' "$mnt") $(bar "$pct") $(printf '%3d%%' "$pct")" "$B$(human "$avail")$N free of $(human "$size")"
+        done
+}
+
+# ask "question" [Y|N]: 0 for yes. --yes takes the default.
+# Every "no" is remembered for the summary (what's still taking space).
+SKIPPED=() AREA=""
+ask() {
+    local def="${2:-N}" hint="[y/N]" a
+    [ "$def" = Y ] && hint="[Y/n]"
+    if [ "$YES" = 1 ]; then a=$def
+    else read -rp "   $M❯$N  $1 $D$hint$N " a </dev/tty; a="${a:-$def}"; fi
+    [[ $a =~ ^[Yy] ]] && return 0
+    local q=${1%\?}; q=${q%. *}                     # "uv cache: 7.9G. Clear it?" -> "uv cache: 7.9G"
+    SKIPPED+=("${TITLE[$AREA]}: $q")
+    return 1
+}
+
+# size of paths (human), and in KiB for the summary
+size()  { printf '%s%s%s' "$B$C" "$(du -sch "$@" 2>/dev/null | tail -1 | cut -f1)" "$N"; }
+kib()   { du -sck "$@" 2>/dev/null | tail -1 | cut -f1; }
+# 1536 -> "1.5 MB", 3145728 -> "3.0 GB" (input in KiB)
+human() { awk -v k="$1" 'BEGIN { if (k >= 1048576) printf "%.1f GB", k / 1048576; else if (k >= 1024) printf "%.0f MB", k / 1024; else printf "%d KB", k }'; }
+free_kib() { df -k --output=source,avail "$HOME" / | tail -n +2 | sort -u | awk '{s+=$2} END {print s}'; }   # each disk once
+
+header() {     # header ICON TITLE [n/total]
+    local pad=$(( W - 3 - $(vis "$2") - $(vis "${3:-}") ))
+    printf '\n  %s%s%s  %s%s%s%*s%s%s%s\n' "$C" "$1" "$N" "$B" "$2" "$N" "$pad" "" "$D" "${3:-}" "$N"
+    printf '  %s%s%s\n' "$D" "$(line ─ $((W + 2)))" "$N"
+}
+
+# ── areas ────────────────────────────────────────────────────────────────────
+area_pacman() {
+    have paccache || { warn "paccache isn't installed (pacman-contrib): sudo pacman -S pacman-contrib"; return; }
+    say "Every package version you ever installed is kept in /var/cache/pacman/pkg ($(size /var/cache/pacman/pkg))."
+    say "Keeping the last 2 versions of installed packages still lets you downgrade one."
+    local old gone
+    old=$(paccache -dk2 2>/dev/null | grep -oE 'disk space saved: .*' | sed 's/disk space saved: //; s/)//')
+    gone=$(paccache -duk0 2>/dev/null | grep -oE 'disk space saved: .*' | sed 's/disk space saved: //; s/)//')
+    note "older versions: ${old:-nothing}   ·   packages no longer installed: ${gone:-nothing}"
+    [ -z "$old$gone" ] && { ok "nothing to clean"; return; }
+    ask "Remove them?" Y || return
+    run sudo paccache -rk2 && run sudo paccache -ruk0 && did "package cache trimmed"
+}
+
+area_orphans() {
+    local orphans; orphans=$(pacman -Qdtq 2>/dev/null)
+    [ -z "$orphans" ] && { ok "no orphaned packages"; return; }
+    say "Installed as dependencies of something that's gone, and needed by nothing now:"
+    printf '%s\n' $orphans | paste -sd' ' | fold -s -w 88 | sed 's/^/    /'
+    note "Check the list: a tool you use directly but never installed on purpose can show up here."
+    ask "Remove these $(wc -w <<<"$orphans") packages (and their config files)?" N || return
+    run sudo pacman -Rns $orphans && did "orphans removed (run again: removing some can orphan others)"
+}
+
+area_aur() {
+    local dir="$HOME/.cache/yay"
+    [ -d "$dir" ] || { ok "no yay cache"; return; }
+    say "yay keeps the source and built package of every AUR package it built ($(size "$dir"))."
+    local gone=() d
+    for d in "$dir"/*/; do d=${d%/}; pacman -Qq "${d##*/}" >/dev/null 2>&1 || gone+=("$d"); done
+    if [ ${#gone[@]} -gt 0 ]; then
+        note "for packages you no longer have: ${#gone[@]} folders, $(size "${gone[@]}")"
+        ask "Remove those?" Y && run rm -rf "${gone[@]}" && did "removed"
+    fi
+    local built; mapfile -t built < <(find "$dir" -mindepth 2 -maxdepth 2 \( -name '*.pkg.tar.*' -o -name src -o -name pkg \) 2>/dev/null)
+    if [ ${#built[@]} -gt 0 ]; then
+        note "build leftovers of installed ones (packages, src/, pkg/): $(size "${built[@]}")"
+        ask "Remove those too? (the next update rebuilds from scratch)" Y && run rm -rf "${built[@]}" && did "removed"
+    fi
+}
+
+area_flatpak() {
+    have flatpak || { note "no flatpak"; return; }
+    say "Runtimes and extensions no installed Flatpak app needs any more (Flatpak lists them first)."
+    ask "Look for unused Flatpak runtimes?" Y || return
+    run flatpak uninstall --unused && did "done"
+}
+
+area_journal() {
+    say "The systemd journal: $(journalctl --disk-usage 2>/dev/null | grep -oE '[0-9.]+[KMGT]' | head -1) of logs."
+    say "Keeping the last 2 weeks (at most 300 MB) is plenty to debug a recent problem."
+    ask "Trim the journal?" Y || return
+    run sudo journalctl --vacuum-time=2weeks --vacuum-size=300M && did "journal trimmed"
+}
+
+area_coredumps() {
+    local dir=/var/lib/systemd/coredump
+    [ -d "$dir" ] && [ -n "$(ls -A "$dir" 2>/dev/null)" ] || { ok "no crash dumps"; return; }
+    say "Memory dumps from programs that crashed ($(size "$dir")); only useful when debugging those crashes."
+    ask "Delete them?" Y && run sudo find "$dir" -type f -delete && did "deleted"
+}
+
+area_dev() {
+    say "Download and build caches; tools fetch again whatever they need."
+    local name sz
+    dev_one() {   # dev_one NAME PATH... -- COMMAND...
+        name=$1; shift; local paths=()
+        while [ "$1" != -- ]; do paths+=("$1"); shift; done; shift
+        sz=$(kib "${paths[@]}"); [ "${sz:-0}" -lt 10240 ] && return   # skip under 10 MB
+        ask "$name: $(size "${paths[@]}"). Clear it?" N && run "$@" && did "$name cleared"
+    }
+    have uv    && dev_one "uv cache"          "$HOME/.cache/uv"            -- uv cache clean
+    have pip   && dev_one "pip cache"         "$HOME/.cache/pip"           -- pip cache purge
+    have npm   && dev_one "npm cache"         "$HOME/.npm/_cacache"        -- npm cache clean --force
+    have go    && dev_one "Go build cache"    "$HOME/.cache/go-build"      -- go clean -cache
+    have go    && dev_one "Go module cache"   "$HOME/go/pkg/mod"           -- go clean -modcache
+    have cargo && dev_one "Cargo downloads"   "$HOME/.cargo/registry/cache" "$HOME/.cargo/git/db" -- \
+                          rm -rf "$HOME/.cargo/registry/cache" "$HOME/.cargo/git/db"
+    have yarn  && dev_one "yarn cache"        "$HOME/.cache/yarn"          -- yarn cache clean
+    have pnpm  && dev_one "pnpm store"        "$HOME/.local/share/pnpm/store" -- pnpm store prune
+    have bun   && dev_one "bun cache"         "$HOME/.bun/install/cache"   -- bun pm cache rm
+    note "Not touched: model downloads (~/.cache/huggingface, ~/.ollama), they are big but costly to fetch again."
+}
+
+area_browsers() {
+    local paths=() p
+    for p in "$HOME/.cache/mozilla" "$HOME/.cache/chromium" "$HOME/.cache/google-chrome" \
+             "$HOME"/.var/app/*/cache; do [ -d "$p" ] && paths+=("$p"); done
+    [ ${#paths[@]} -eq 0 ] && { ok "no browser caches"; return; }
+    say "Web caches (Firefox, Zen and other Flatpak apps): $(size "${paths[@]}"). Logins and history aren't in here."
+    note "Close the browsers first; pages load a little slower until the cache refills."
+    ask "Clear them?" N || return
+    for p in "${paths[@]}"; do run find "$p" -mindepth 1 -delete; done; did "cleared"
+}
+
+area_thumbnails() {
+    local dir="$HOME/.cache/thumbnails"
+    [ -d "$dir" ] || { ok "no thumbnails"; return; }
+    say "Image previews for file managers and pickers ($(size "$dir")); they're made again when needed."
+    ask "Clear them?" Y && run rm -rf "$dir"/* && did "cleared"
+}
+
+area_caches() {
+    say "The biggest other folders in ~/.cache. Apps rebuild these, but a few hold downloads"
+    say "(models, browsers for testing) that take a while to fetch again. ~/.cache/wal is never offered."
+    local list=() d n
+    while IFS=$'\t' read -r _ d; do
+        d=${d%/}; n=${d##*/}; [[ " $PROTECT " == *" $n "* ]] && continue
+        list+=("$d"); [ ${#list[@]} -ge 12 ] && break
+    done < <(du -sk "$HOME"/.cache/*/ 2>/dev/null | sort -rn)
+    [ ${#list[@]} -eq 0 ] && { ok "nothing big"; return; }
+    local i; for i in "${!list[@]}"; do printf '    %2d  %6s  %s\n' $((i + 1)) "$(size "${list[$i]}")" "${list[$i]##*/}"; done
+    [ "$YES" = 1 ] && return
+    local pick; read -rp "  ${B}?${N} Numbers to clear (e.g. 1 3 5), Enter for none: " pick </dev/tty
+    for i in $pick; do
+        [[ $i =~ ^[0-9]+$ ]] && (( i >= 1 && i <= ${#list[@]} )) || continue
+        run rm -rf "${list[$((i - 1))]}" && did "cleared ${list[$((i - 1))]##*/}"
+    done
+}
+
+area_docker() {
+    have docker && docker info >/dev/null 2>&1 || { note "docker isn't running: skipped"; return; }
+    docker system df 2>/dev/null | sed 's/^/    /'
+    say "Stopped containers, unused networks, dangling images and the build cache:"
+    ask "Prune them?" Y && run docker system prune -f && did "pruned"
+    ask "Also every image no container uses (they'll be pulled again)?" N && run docker image prune -af && did "images pruned"
+    ask "And unused volumes? This deletes their data (databases and such)." N && run docker volume prune -f && did "volumes pruned"
+}
+
+area_trash() {
+    local dir="$HOME/.local/share/Trash"
+    [ -n "$(ls -A "$dir/files" 2>/dev/null)" ] || { ok "trash is empty"; return; }
+    say "Trash: $(ls -A "$dir/files" | wc -l) items, $(size "$dir"). Emptying it is permanent."
+    ask "Empty the trash?" N && run rm -rf "$dir/files"/* "$dir/info"/* && did "emptied"
+}
+
+area_links() {
+    local broken; # Skips lock files: apps (Firefox, Electron, KDE) keep those as deliberately dangling links.
+    mapfile -t broken < <(find "$HOME/.config" "$HOME/.local" -path "$HOME/.local/share/Trash" -prune -o -xtype l \
+        ! -iname '*lock*' ! -name 'Singleton*' ! -iname '*socket*' -print 2>/dev/null)
+    [ ${#broken[@]} -eq 0 ] && { ok "no broken symlinks in ~/.config or ~/.local"; return; }
+    say "Links pointing at something that no longer exists:"
+    printf '    %s\n' "${broken[@]/#$HOME/\~}" | head -25
+    [ ${#broken[@]} -gt 25 ] && note "… and $(( ${#broken[@]} - 25 )) more"
+    ask "Delete these links (not their targets, which are gone)?" N && run rm -f "${broken[@]}" && did "deleted"
+}
+
+area_big() {
+    say "Scanning your home once (a minute or two on a big one); nothing is deleted here."
+    find "$HOME" -xdev -type f -printf '%s\t%p\n' 2>/dev/null | awk -F'\t' -v home="$HOME/" '
+        { sub(home, "", $2); split($2, part, "/"); top[part[1]] += $1
+          if ($1 > 524288000) big[$2] = $1 }
+        END {
+            n = 0; for (d in top) dirs[++n] = sprintf("%015d\t%s", top[d], d)
+            asort(dirs); print "  Biggest folders:"
+            for (i = n; i > 0 && i > n - 8; i--) { split(dirs[i], f, "\t"); printf "    %6.1f GB  ~/%s\n", f[1] / 1073741824, f[2] }
+            m = 0; for (p in big) files[++m] = sprintf("%015d\t%s", big[p], p)
+            asort(files); if (m) print "  Files over 500 MB:"
+            for (i = m; i > 0 && i > m - 12; i--) { split(files[i], f, "\t"); printf "    %6.1f GB  ~/%s\n", f[1] / 1073741824, f[2] }
+        }'
+}
+
+# ── main ─────────────────────────────────────────────────────────────────────
+usage() { sed -n '3,11p' "$0" | sed 's/^# \{0,1\}//'; }
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --dry-run) DRY=1 ;;
+        --yes)     YES=1 ;;
+        --only)    ONLY="${2:-}"; shift ;;
+        --list)    for a in "${AREAS[@]}"; do printf '  %-11s %s\n' "$a" "${TITLE[$a]}"; done; exit 0 ;;
+        -h|--help) usage; exit 0 ;;
+        *)         usage; exit 2 ;;
+    esac
+    shift
+done
+[ -n "$ONLY" ] && [ -z "${TITLE[$ONLY]:-}" ] && { echo "no area '$ONLY' (see --list)"; exit 2; }
+[ "$(id -u)" = 0 ] && { echo "Run it as yourself; it asks for sudo only where it needs it."; exit 1; }
+
+before=$(free_kib); started=$SECONDS
+declare -A FREED=()
+todo=("${AREAS[@]}"); [ -n "$ONLY" ] && todo=("$ONLY")
+
+echo
+box_top
+box "$C󰃢$N  ${B}tidy$N  ${D}a deep clean, one area at a time$N" "$([ "$DRY" = 1 ] && echo "${Y}dry run$N")"
+box "${D}Each step shows what it frees and asks first.$N"
+box_mid
+disks
+box_bottom
+
+i=0
+for a in "${todo[@]}"; do
+    i=$((i + 1)); AREA=$a
+    header "${ICON[$a]}" "${TITLE[$a]}" "$i/${#todo[@]}"
+    f0=$(free_kib)
+    "area_$a"
+    FREED[$a]=$(( $(free_kib) - f0 ))
+done
+after=$(free_kib)
+
+# ── summary ──────────────────────────────────────────────────────────────────
+echo
+box_top
+if [ "$DRY" = 1 ]; then
+    box "$Y󰈈$N  ${B}Dry run$N: nothing was changed" "${D}run ${N}${B}tidy$N${D} to do it$N"
+else
+    total=$(( after - before )); [ "$total" -lt 0 ] && total=0
+    took=$(( SECONDS - started ))
+    box "$G󰄬$N  ${B}Freed $G$(human "$total")$N" "${D}in $((took / 60)) min $((took % 60)) s$N"
+    rows=0
+    for a in "${todo[@]}"; do
+        k=${FREED[$a]:-0}; [ "$k" -lt 1024 ] && continue     # under 1 MB: noise
+        [ $rows = 0 ] && box_mid; rows=$((rows + 1))
+        leader "${TITLE[$a]}" "$B$(human "$k")$N"
+    done
+fi
+box_mid
+disks
+box_bottom
+
+if [ ${#SKIPPED[@]} -gt 0 ]; then
+    printf '\n  %sLeft as is%s %s(you said no, or it was the safe default)%s\n' "$B" "$N" "$D" "$N"
+    for x in "${SKIPPED[@]}"; do printf '   %s·%s  %s%s ›%s %s\n' "$D" "$N" "${x%%: *}" "$D" "$N" "${x#*: }"; done
+fi
+printf '\n  %sNext: %stidy --only big%s%s shows where the rest of your space is. Monthly keeps caches in check.%s\n\n' "$D" "$N$B" "$N" "$D" "$N"
