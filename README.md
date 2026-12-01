@@ -6,6 +6,8 @@ plus an interactive script that takes a fresh Arch install to this exact setup.
 **Stack:** Hyprland (Lua config) · waybar · swaync · swayosd · rofi · kitty · fish + starship ·
 hyprlock / hypridle · pywal colours from the wallpaper · Breeze-Dark + kora + GoogleDot cursor · SF Pro
 
+![Desktop](screenshots/desktop.png)
+
 ## Install
 
 On a fresh Arch install (base system, a user with sudo, working network):
