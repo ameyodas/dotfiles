@@ -21,6 +21,7 @@ stop() {
     kill -INT "$p"
     for _ in $(seq 50); do kill -0 "$p" 2>/dev/null || break; sleep 0.1; done
     signal
+    "$HOME/.config/hypr/scripts/sound.sh" record-stop
     f=$(cat "$last" 2>/dev/null)
     (
         act=$(notify-send -a "Screen recorder" -i video-x-generic -A play=Play -A folder="Show in folder" \
@@ -44,8 +45,10 @@ start() {
     sleep 0.4
     signal
     if [ -n "$(pid)" ]; then
+        "$HOME/.config/hypr/scripts/sound.sh" record-start   # not in the video: wf-recorder records no audio
         notify-send -a "Screen recorder" -i media-record -t 2500 "Recording…" "Click the red REC pill or press Super+R to stop"
     else
+        "$HOME/.config/hypr/scripts/sound.sh" error
         notify-send -a "Screen recorder" -i dialog-error "Couldn't start recording"
     fi
 }

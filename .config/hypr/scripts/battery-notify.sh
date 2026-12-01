@@ -16,11 +16,13 @@ while :; do
     if [ -n "$cap" ]; then
         if [ "$st" = "Discharging" ]; then
             if [ "$cap" -le 15 ] && [ $warned15 = 0 ]; then
+                "$HOME/.config/hypr/scripts/sound.sh" battery-critical
                 notify-send -u critical -a Battery -i battery-caution-symbolic \
                     -h string:x-canonical-private-synchronous:battery-low \
                     "Battery critically low · ${cap}%" "Plug in now to avoid shutting down."
                 warned15=1; warned30=1
             elif [ "$cap" -le 30 ] && [ $warned30 = 0 ]; then
+                "$HOME/.config/hypr/scripts/sound.sh" battery-low
                 notify-send -u normal -a Battery -i battery-low-symbolic \
                     -h string:x-canonical-private-synchronous:battery-low \
                     "Battery low · ${cap}%" "Consider plugging in your charger."

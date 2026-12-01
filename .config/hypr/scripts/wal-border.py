@@ -42,3 +42,5 @@ print("border:", hexa(active, 0.70))
 # btop follows the wallpaper too (its theme is generated from the same palette)
 import subprocess as _sp  # noqa: E402
 _sp.run([os.path.join(os.path.dirname(os.path.abspath(__file__)), "wal-btop.py")])
+# and the Herdr app (themes/wal.json, used by its `glass` layout; Herdr reloads it live)
+_sp.run([os.path.join(os.path.dirname(os.path.abspath(__file__)), "wal-herdr.py")])

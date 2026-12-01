@@ -366,9 +366,16 @@
   padding: 0 12px 12px 12px;
 }
 
+/* swaync makes every button as wide as the widest one and wraps what doesn't fit, so keep the
+   side padding small (labels are centred anyway): three buttons like "Show in folder" fit on one row */
+.notification-row .notification-background .notification .notification-alt-actions > flowboxchild {
+  padding: 0;
+}
+
 .notification-row .notification-background .notification .notification-action > button {
   margin: 0 3px;
-  padding: 8px;
+  padding: 8px 2px;
+  min-width: 0;
   border: 1px solid @outline;
   border-radius: 10px;
   background: @card;

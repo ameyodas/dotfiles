@@ -36,10 +36,9 @@ hl.define_submap = function(name, ...)
     return define_submap(name, table.unpack(args, 1, args.n))
 end
 
+-- short on-screen message: the dynamic island if it runs, else swayosd, else a notification
 local function popup(msg, icon)
-    hl.exec_cmd(string.format(
-        "sh -c 'swayosd-client --custom-message \"%s\" --custom-icon %s >/dev/null 2>&1 || notify-send -a Palette \"%s\"'",
-        msg, icon, msg))
+    hl.exec_cmd(string.format("~/.config/hypr/scripts/osd.py message \"%s\" %s", msg, icon))
 end
 
 -- The keybind's own action (a dispatcher or a function), for hl.dispatch.

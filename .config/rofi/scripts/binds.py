@@ -22,7 +22,8 @@ dsp = [("window.close", "Close window"), ("hl.dsp.exit", "Exit Hyprland"), ("ful
        ('direction = "down"', "Focus window below"), ("hl.dsp.global", "Hex dictation"),
        ("nav(\"Left\")", "Back (Alt+Left)"), ("nav(\"Right\")", "Forward (Alt+Right)")]
 # binds that only make sense on the real key: mouse drags/buttons/scroll, hold-to-talk dictation
-not_runnable = re.compile(r"mouse|hl\.dsp\.global|nav\(")
+# and voice commands
+not_runnable = re.compile(r"mouse|hl\.dsp\.global|nav\(|voice\.sh")
 
 
 def key_label(raw):

@@ -35,18 +35,27 @@ FEATURES=(
     "music|on|limusic|music player, Super+M (AUR)"
     "windsurf|on|Windsurf editor|the projects launcher opens it (AUR)"
     "overview|on|Workspace overview|Super+Ctrl+Up: all workspaces with live previews (Hyprspace plugin via hyprpm)"
+    "sounds|on|System sounds|notifications, volume, screenshots, charger, USB, login (Ocean sound theme)"
+    "corners|on|Hot corners|pointer into a corner: overview (top-left), notifications (top-right), launcher (bottom-left)"
+    "manul|on|Pallas cat|a small fat pixel cat that lives on workspace 5: walks on your windows, grooms, naps"
     "sddm|on|SDDM login screen|Glass theme like the lock screen; untick if you use another login manager"
     "splash|on|Boot splash|Plymouth: Arch logo while booting (edits GRUB + initramfs, asks first)"
     "gdrive|off|Google Drive mount|rclone at ~/drive (needs 'rclone config' first)"
 )
 # user services that come with a feature (the rest of the desktop's services are always on)
 declare -A FEATURE_SERVICES=(
-    [clipboard]="clipboard-manager.service"
+    [clipboard]="clipboard-manager.service clip-actions.service"
     [wallpicker]="wallpaper-picker.service"
     [widget]="sysmon-widget.service"
     [projects]="projects-widget.service"
+    [corners]="hot-corners.service"
+    [sounds]="sound-events.service"
+    [manul]="manul.service"
     [gdrive]="rclone.service"
 )
+# the Pallas cat is its own package (code, launchers, its user service); this repo only wires it in
+MANUL_DIR="${MANUL_DIR:-$HOME/dev/personal/manul}"
+MANUL_GIT="https://github.com/ameyodas/manul.git"
 CORE_SERVICES="waybar.service swaync.service swayosd.service hypridle.service battery-notify.service snappy-switcher.service"
 SELECTED="" PREVIOUS=""   # PREVIOUS = the ticks saved by an earlier run (empty on a first run)
 
@@ -289,6 +298,7 @@ step_7() {
     say "  .config/systemd/…  -> ~/.config/systemd/… (one link per unit, so enablement links stay put)"
     say "  .local/bin/*       -> ~/.local/bin/*      (walset, wallpaper-picker, …)"
     say "  wallpapers/        -> ~/wallpapers"
+    on manul && say "  Pallas cat         -> its own repo (${MANUL_DIR/#$HOME/\~}), linked by its install.sh"
     say "Anything already there is moved to the backup folder, not deleted."
     ask "Create the links?" Y || return 0
 
@@ -321,6 +331,18 @@ step_7() {
             fi
         fi
     fi
+    if on manul; then setup_manul; fi
+}
+
+# The Pallas cat: clone its repo if needed, then its install.sh links ~/.local/bin/manul,
+# manul-settings and manul.service back into that checkout (step 11 enables the service).
+setup_manul() {
+    if [ ! -d "$MANUL_DIR/.git" ]; then
+        say "The Pallas cat lives in its own repo: $MANUL_GIT"
+        ask "Clone it to ${MANUL_DIR/#$HOME/\~}?" Y || return 0
+        run git clone "$MANUL_GIT" "$MANUL_DIR" || { warn "couldn't clone it; skipped the cat"; return 0; }
+    fi
+    run "$MANUL_DIR/install.sh" && ok "Pallas cat installed from ${MANUL_DIR/#$HOME/\~}"
 }
 
 step_8() {
