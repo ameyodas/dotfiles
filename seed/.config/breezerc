@@ -1,0 +1,4 @@
+[Style]
+# Glass right-click menus in KDE apps (Dolphin, Kate, Okular, ...): 0 clear, 100 solid.
+# Hyprland blurs what's behind (decoration.blur.popups). Kept in dotfiles: seed/.config/breezerc
+MenuOpacity=70

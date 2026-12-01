@@ -1,0 +1,12 @@
+[Unit]
+Description=Docker tray icon (only while containers run)
+PartOf=graphical-session.target
+After=graphical-session.target waybar.service
+
+[Service]
+ExecStart=%h/.config/hypr/scripts/docker-tray.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

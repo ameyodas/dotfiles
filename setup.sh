@@ -36,6 +36,7 @@ FEATURES=(
     "overview|on|Workspace overview|Super+Ctrl+Up: all workspaces with live previews (Hyprspace plugin via hyprpm)"
     "sounds|on|System sounds|notifications, volume, screenshots, charger, USB, login (Ocean sound theme)"
     "corners|on|Hot corners|pointer into a corner: overview (top-left), notifications (top-right), launcher (bottom-left)"
+    "dockertray|on|Docker tray icon|shows in the tray only while containers run; right-click to manage them"
     "manul|on|Pallas cat|a small fat pixel cat that lives on workspace 5: walks on your windows, grooms, naps"
     "sddm|on|SDDM login screen|Glass theme like the lock screen; untick if you use another login manager"
     "splash|on|Boot splash|Plymouth: Arch logo while booting (edits GRUB + initramfs, asks first)"
@@ -49,6 +50,7 @@ declare -A FEATURE_SERVICES=(
     [projects]="projects-widget.service"
     [corners]="hot-corners.service"
     [sounds]="sound-events.service"
+    [dockertray]="docker-tray.service"
     [manul]="manul.service"
     [gdrive]="rclone.service"
 )
@@ -296,6 +298,7 @@ step_7() {
     say "  .config/*          -> ~/.config/*         (Hyprland, waybar, rofi, swaync, kitty, fish, …)"
     say "  .config/systemd/…  -> ~/.config/systemd/… (one link per unit, so enablement links stay put)"
     say "  .local/bin/*       -> ~/.local/bin/*      (walset, wallpaper-picker, …)"
+    say "  .local/share/icons/* -> ~/.local/share/icons/* (tray icons the bar uses by name)"
     say "  wallpapers/        -> ~/wallpapers"
     on manul && say "  Pallas cat         -> its own repo (${MANUL_DIR/#$HOME/\~}), linked by its install.sh"
     say "Anything already there is moved to the backup folder, not deleted."
@@ -312,6 +315,7 @@ step_7() {
         link "$item" "$HOME/${item#$REPO/}"
     done < <(find "$REPO/.config/systemd" -type f -print0)
     for item in "$REPO"/.local/bin/*; do link "$item" "$HOME/.local/bin/$(basename "$item")"; done
+    for item in "$REPO"/.local/share/icons/*; do link "$item" "$HOME/.local/share/icons/$(basename "$item")"; done
 
     if [ -d "$HOME/wallpapers" ] && [ ! -L "$HOME/wallpapers" ]; then
         warn "~/wallpapers already exists as a folder; leaving it (the picker reads from it)."

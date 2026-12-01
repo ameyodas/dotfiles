@@ -134,7 +134,11 @@
 
     "tray": {
         "icon-size": 13,   // same visual size as the other bar icons (was 12)
-        "spacing": 8
+        "spacing": 8,
+        // monochrome icons for apps whose own tray icon is a full-colour picture (keys are tray item ids)
+        "icons": {
+            "limusic": "tray-music"   // ~/.local/share/icons/tray-music.svg (from dotfiles)
+        }
     },
 
     "clock": {

@@ -25,6 +25,7 @@ waybar
 swaync                    # notification centre
 swayosd                   # volume / brightness / caps-lock pop-ups
 libnotify                 # notify-send
+libappindicator           @dockertray # the Docker tray icon (StatusNotifierItem + menu)
 rofi                      # launcher + every rofi menu
 rofi-calc                 # calculator in Spotlight (Super+Space)
 rofi-emoji                # emoji in Spotlight
