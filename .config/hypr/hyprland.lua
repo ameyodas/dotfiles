@@ -17,6 +17,9 @@ hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
 ---- ENVIRONMENT VARIABLES ----
 -------------------------------
 hl.env("QT_QPA_PLATFORMTHEME", "kde")
+-- KDE apps (Dolphin's "Open with" and double-click defaults) need an applications menu, and
+-- there is no hyprland-applications.menu: use the one archlinux-xdg-menu ships
+hl.env("XDG_MENU_PREFIX", "arch-")
 hl.env("XCURSOR_THEME", "GoogleDot-Black") -- same cursor in every app (GTK, Qt and X11 too)
 hl.env("XCURSOR_SIZE", "22")
 hl.env("PATH", os.getenv("HOME") .. "/.local/bin:" .. (os.getenv("PATH") or ""))
