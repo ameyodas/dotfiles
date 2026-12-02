@@ -2,7 +2,7 @@
 # Command palette (Super+Shift+Space): one searchable list of everything this setup can do.
 #   - toggles and actions that have no key (night light, do not disturb, blur, gaps, random
 #     wallpaper, power profile, restart the bar, ...), showing their current state
-#   - every keybind from binds.lua, with its key, run exactly as pressing the key would
+#   - every keybind (live from Hyprland, via binds.py), with its key, run exactly as pressing the key would
 #     (through hypr/modules/palette.lua)
 # Things you run often float to the top (history in ~/.cache/palette/history.json).
 # Fuzzy search: "nl" finds Night light, "rw" Random wallpaper.

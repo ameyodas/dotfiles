@@ -6,7 +6,7 @@
   bottom-left   launcher                (Super+Space)
   bottom-right  nothing
 
-Change the table below to move them; each corner runs a keybind from binds.lua exactly as
+Change the table below to move them; each corner runs a keybind (keybinds.json or binds.lua) exactly as
 pressing it would (through hypr/modules/palette.lua), so a corner and its key never drift apart.
 
 Each corner is an invisible 2x2 px layer surface, so nothing runs until the pointer touches it.
@@ -33,7 +33,7 @@ gi.require_version("Gtk4LayerShell", "1.0")
 from gi.repository import Gdk, GLib, Gtk  # noqa: E402
 from gi.repository import Gtk4LayerShell as LayerShell  # noqa: E402
 
-CORNERS = {                       # corner -> keybind (as written in binds.lua), None = off
+CORNERS = {                       # corner -> keybind (any spelling: "SUPER + N" = "super + n"), None = off
     "top-left": "SUPER + CTRL + up",
     "top-right": "SUPER + N",
     "bottom-left": "SUPER + SPACE",

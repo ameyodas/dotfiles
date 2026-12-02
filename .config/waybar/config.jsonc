@@ -9,7 +9,7 @@
     "height": 28,
     "modules-left": ["clock", "hyprland/workspaces", "custom/stash"],
     "modules-center": ["hyprland/window"],
-    "modules-right": ["custom/sysload", "custom/recording", "network", "bluetooth", "battery", "custom/power_profile", "backlight", "pulseaudio", "tray", "custom/caffeine", "custom/notification", "custom/power"],
+    "modules-right": ["custom/sysload", "custom/recording", "custom/net", "bluetooth", "battery", "custom/power_profile", "backlight", "pulseaudio", "tray", "custom/caffeine", "custom/notification", "custom/power"],
 
     // Screen recording pill: only visible while recording (Super+R). Click to stop.
     "custom/recording": {
@@ -177,11 +177,11 @@
         "min-length": 6
     },
 
+    // Battery: icon + charge. Amber below 10% (#battery.critical in style.css).
     "battery": {
         "states": {
-            "good": 95,
             "warning": 30,
-            "critical": 20
+            "critical": 10
         },
         "format": "{icon} {capacity}%",
         "format-charging": " {capacity}%",
@@ -219,20 +219,14 @@
     //     "scroll-step": 5
     // },
     
-    "network": {
-        // "interface": "wlp2*", // (Optional) To force the use of this interface
-        // signal-strength versions of the same Wi-Fi icon (WifiLevels font, scripts/build-wifi-font.py):
-        // the full icon faded, with the arcs you have drawn on top. 0-33%: dot, 34-66%: + inner arc, 67%+: all
-        "format-wifi": "{icon}  {essid}",
-        "format-icons": [
-            "<span font_family='WifiLevels' alpha='35%'>\ue000</span><span font_family='WifiLevels'>\ue001</span>",
-            "<span font_family='WifiLevels' alpha='35%'>\ue000</span><span font_family='WifiLevels'>\ue002</span>",
-            "<span font_family='WifiLevels'>\ue000</span>"
-        ],
-        "format-ethernet": "{ipaddr}/{cidr}",
-        "tooltip-format": "{essid} - {ifname} via {gwaddr}",
-        "format-linked": "{ifname} (No IP)",
-        "format-disconnected": "Disconnected ⚠",
+    // Network: icon + SSID (scripts/net-quiet.py). Still while all is well; dims and shows the
+    // ping when slow, a tiny dot on packet loss (amber when the internet is unreachable), the "off"
+    // icon offline, a 1px underline while a VPN carries the traffic. Hover for details.
+    "custom/net": {
+        "exec": "~/.config/waybar/scripts/net-quiet.py",
+        "return-type": "json",
+        "restart-interval": 5,
+        "tooltip": true,
         // click: Wi-Fi menu (networks, connect, disconnect, Wi-Fi off, hidden network, settings),
         // in place of nm-applet's tray icon. Right-click: network settings.
         "on-click": "~/.config/rofi/scripts/wifi.sh",

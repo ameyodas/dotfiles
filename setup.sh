@@ -37,6 +37,7 @@ FEATURES=(
     "sounds|on|System sounds|notifications, volume, screenshots, charger, USB, login (Ocean sound theme)"
     "corners|on|Hot corners|pointer into a corner: overview (top-left), notifications (top-right), launcher (bottom-left)"
     "dockertray|on|Docker tray icon|shows in the tray only while containers run; right-click to manage them"
+    "shelf|on|Shelf|drag files to the right screen edge to park them, drag them out into any app (Super+K)"
     "manul|on|Pallas cat|a small fat pixel cat that lives on workspace 5: walks on your windows, grooms, naps"
     "sddm|on|SDDM login screen|Glass theme like the lock screen; untick if you use another login manager"
     "splash|on|Boot splash|Plymouth: Arch logo while booting (edits GRUB + initramfs, asks first)"
@@ -51,6 +52,7 @@ declare -A FEATURE_SERVICES=(
     [corners]="hot-corners.service"
     [sounds]="sound-events.service"
     [dockertray]="docker-tray.service"
+    [shelf]="shelf.service"
     [manul]="manul.service"
     [gdrive]="rclone.service"
 )

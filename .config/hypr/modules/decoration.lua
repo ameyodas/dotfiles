@@ -21,7 +21,7 @@ hl.config({
 })
 
 -- Same blur behind the bar, launcher and notifications (ignore_alpha = 0: only visible pixels)
-for _, ns in ipairs({ "waybar", "rofi", "swaync-notification-window", "swaync-control-center", "swayosd", "snappy-switcher", "sysmon", "^projects$", "^island$" }) do
+for _, ns in ipairs({ "waybar", "rofi", "swaync-notification-window", "swaync-control-center", "swayosd", "snappy-switcher", "sysmon", "^projects$", "^island$", "^shelf$" }) do
     hl.layer_rule({ match = { namespace = ns }, blur = true, ignore_alpha = 0 })
 end
 -- No blur on waybar's tooltips (blur_popups): Hyprland blurs a padded box around them, ~40px past
@@ -42,6 +42,8 @@ hl.layer_rule({ match = { namespace = "snappy-switcher" }, animation = "fade" })
 
 -- Desktop system-usage widget (sysmon-widget.py): fade in, no slide
 hl.layer_rule({ match = { namespace = "sysmon" }, animation = "fade" })
+-- Shelf (hypr/scripts/shelf.py) slides in from the right edge
+hl.layer_rule({ match = { namespace = "^shelf$" }, animation = "slide right" })
 -- Projects launcher (Super+O, projects-widget.py): no rule of its own, so it slides in and out
 -- like rofi and the Super+V window (layersIn/layersOut). Its invisible click-catcher doesn't animate.
 hl.layer_rule({ match = { namespace = "^projects-backdrop$" }, no_anim = true })

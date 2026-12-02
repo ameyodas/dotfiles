@@ -69,6 +69,7 @@ python
 python-gobject
 python-cairo              @widget     # drawing in the desktop widget (sysmon-widget.py)
 gtk4
+libadwaita                # wrapping row of mouse/media keys in the keyboard window (Super+/)
 gtk4-layer-shell          # puts the desktop widget on the desktop layer and the Super+O launcher on top
 python-fonttools          # builds the bar's Wi-Fi signal icons (waybar/scripts/build-wifi-font.py)
 

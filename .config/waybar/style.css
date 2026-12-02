@@ -112,6 +112,7 @@ window#waybar.empty #window,
 #battery,
 #pulseaudio,
 #network,
+#custom-net,
 #bluetooth,
 #temperature,
 #tray,
@@ -135,6 +136,7 @@ window#waybar.empty #window,
 #battery,
 #pulseaudio,
 #network,
+#custom-net,
 #bluetooth,
 #temperature,
 #tray,
@@ -189,4 +191,14 @@ window#waybar.empty #window,
 /* hidden-windows count next to the workspaces */
 #custom-stash {
     color: alpha(@foreground, 0.85);
+}
+
+/* quiet network icon (scripts/net-quiet.py): a 1px underline while a VPN carries the traffic */
+#custom-net.vpn {
+    box-shadow: inset 0 -1px alpha(@foreground, 0.55);
+}
+
+/* battery: amber when very low (below 10%) */
+#battery.critical {
+    color: #f0aa50;
 }

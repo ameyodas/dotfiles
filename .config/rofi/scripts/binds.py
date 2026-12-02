@@ -1,105 +1,168 @@
 #!/usr/bin/env python3
-# Reads the Hyprland keybinds from binds.lua and describes each one. Shared by the
-# shortcut cheat sheet (keybinds.sh, Super+/) and the command palette (palette.py).
-# Descriptions come from the "-- comment" after each bind, or from its command.
-#   binds.py [binds.lua]          cheat-sheet rows (Pango markup)
-#   binds.py --tsv [binds.lua]    key \t label \t description \t runnable (1/0), one per bind
-import html, os, re, sys
+# The Hyprland keybinds, for the shortcut cheat sheet (keybinds.sh, Super+/), the command
+# palette (palette.py) and the keyboard window (hypr/scripts/keybinds-ui.py).
+#
+# Where binds come from:
+#   ~/.config/hypr/keybinds.json      the plain ones (a command or a dispatcher): editable data,
+#                                     read by hypr/modules/binds.lua, written by the keyboard window
+#   ~/.config/hypr/modules/binds.lua  the few that are code (Lua functions, the workspace loop, Hex)
+# Every bind carries a description, so `hyprctl binds -j` (live, both kinds) is what's read here;
+# keybinds.json is the fallback when Hyprland isn't answering.
+#
+#   binds.py                cheat-sheet rows (Pango markup)
+#   binds.py --tsv          key \t label \t description \t runnable (1/0), one per bind
+import html
+import json
+import os
+import re
+import subprocess
+import sys
 
-BINDS = os.path.expanduser("~/.config/hypr/modules/binds.lua")
+DATA = os.path.expanduser("~/.config/hypr/keybinds.json")
+CODE = os.path.expanduser("~/.config/hypr/modules/binds.lua")
 
-names = {"RETURN": "Enter", "SPACE": "Space", "Escape": "Esc", "left": "←", "right": "→", "up": "↑",
+# modifier order used everywhere a key combination is written out (palette.lua's canon() matches)
+MODS = [("SUPER", 64), ("CTRL", 4), ("ALT", 8), ("SHIFT", 1)]
+ALIASES = {"CONTROL": "CTRL", "WIN": "SUPER", "LOGO": "SUPER", "MOD4": "SUPER", "META": "SUPER", "MOD1": "ALT"}
+
+NAMES = {"return": "Enter", "space": "Space", "escape": "Esc", "left": "←", "right": "→", "up": "↑",
          "down": "↓", "mouse:272": "Left drag", "mouse:273": "Right drag", "mouse_down": "Scroll down",
          "mouse_up": "Scroll up", "mouse:278": "Mouse back", "mouse:277": "Mouse forward",
-         "period": ".", "comma": ",", "slash": "/", "grave": "`", "Print": "Print"}
-media = {"XF86AudioMute": "Mute", "XF86AudioLowerVolume": "Volume down", "XF86AudioRaiseVolume": "Volume up",
-         "XF86AudioPlay": "Play / pause", "XF86MonBrightnessDown": "Brightness down",
-         "XF86MonBrightnessUp": "Brightness up", "Caps_Lock": "Caps Lock", "Num_Lock": "Num Lock"}
-dsp = [("window.close", "Close window"), ("hl.dsp.exit", "Exit Hyprland"), ("fullscreen", "Fullscreen"),
-       ("window.pseudo", "Pseudo-tile"), ("window.float", "Toggle floating"), ("window.drag", "Move window"),
-       ("window.resize", "Resize window"), ('"r-1"', "Previous workspace"), ('"r+1"', "Next workspace"),
-       ('"e+1"', "Next workspace"), ('"e-1"', "Previous workspace"), ('direction = "up"', "Focus window above"),
-       ('direction = "down"', "Focus window below"), ("hl.dsp.global", "Hex dictation"),
-       ("nav(\"Left\")", "Back (Alt+Left)"), ("nav(\"Right\")", "Forward (Alt+Right)")]
-# binds that only make sense on the real key: mouse drags/buttons/scroll, hold-to-talk dictation
-# and voice commands
-not_runnable = re.compile(r"mouse|hl\.dsp\.global|nav\(|voice\.sh")
+         "period": ".", "comma": ",", "slash": "/", "grave": "`", "print": "Print", "tab": "Tab",
+         "backspace": "Backspace", "delete": "Delete", "minus": "-", "equal": "=", "semicolon": ";",
+         "apostrophe": "'", "bracketleft": "[", "bracketright": "]", "backslash": "\\",
+         "xf86audiomute": "Mute key", "xf86audiolowervolume": "Volume down key",
+         "xf86audioraisevolume": "Volume up key", "xf86audioplay": "Play key",
+         "xf86monbrightnessdown": "Brightness down key", "xf86monbrightnessup": "Brightness up key"}
 
 
-def key_label(raw):
-    parts = [p.strip() for p in raw.split("+")]
-    return " + ".join(names.get(p, media.get(p, p.capitalize() if p.isupper() and len(p) > 1 else p)) for p in parts)
+def parse(keys):
+    """'SUPER + SHIFT + F' -> ({'SUPER', 'SHIFT'}, 'F')"""
+    parts = [p.strip() for p in str(keys).split("+")]
+    # "SUPER + +" style (the plus key) isn't used; an empty last part means a trailing '+'
+    mods, key = set(), ""
+    for p in parts:
+        u = ALIASES.get(p.upper(), p.upper())
+        if u in dict(MODS):
+            mods.add(u)
+        elif p:
+            key = p
+    return mods, key
 
 
-def binds(path=BINDS):
-    """[(raw key, label, description, runnable)] in file order, without duplicates."""
+def join(mods, key):
+    return " + ".join([m for m, _ in MODS if m in mods] + [key])
+
+
+def canonical(keys):
+    """One spelling per combination, for matching: 'SUPER + SHIFT + f'."""
+    mods, key = parse(keys)
+    return join(mods, key.lower())
+
+
+def from_mask(mask, key):
+    return join({m for m, bit in MODS if mask & bit}, key)
+
+
+def key_label(keys):
+    mods, key = parse(keys)
+    k = NAMES.get(key.lower(), key.upper() if len(key) == 1 else key)
+    return " + ".join([m.capitalize() if m != "CTRL" else "Ctrl" for m, _ in MODS if m in mods] + [k])
+
+
+# --- keybinds.json ------------------------------------------------------------------------------
+
+def load(path=DATA):
+    with open(path) as f:
+        return json.load(f)
+
+
+def save(data, path=DATA):
+    """One bind per line, a blank line between groups: readable and diff-friendly."""
+    order = ["keys", "desc", "group", "exec", "dsp", "arg", "opts", "enabled"]
+    lines, last = [], None
+    for b in data["binds"]:
+        b = {k: b[k] for k in order if k in b} | {k: v for k, v in b.items() if k not in order}
+        if last is not None and b.get("group") != last:
+            lines.append("")
+        last = b.get("group")
+        lines.append("    " + json.dumps(b, ensure_ascii=False) + ",")
+    if lines:
+        lines[-1] = lines[-1].rstrip(",")
+    head = {k: v for k, v in data.items() if k != "binds"}
+    out = "{\n"
+    for k, v in head.items():
+        out += f"  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)},\n"
+    out += '  "binds": [\n' + "\n".join(l if l else "" for l in lines) + "\n  ]\n}\n"
+    tmp = path + ".tmp"
+    with open(tmp, "w") as f:
+        f.write(out)
+    os.replace(tmp, path)
+
+
+# --- live binds -----------------------------------------------------------------------------------
+
+def live(submap=""):
+    """Binds Hyprland has right now: [{keys, canon, desc, mouse, release, locked, repeat, dispatcher}]."""
+    out = subprocess.run(["hyprctl", "binds", "-j"], capture_output=True, text=True, timeout=2).stdout
     rows = []
-    lines = open(path).read().splitlines()
-    for i, line in enumerate(lines):
-        m = re.match(r'\s*hl\.bind\((key\("([^"]+)"\)|"([^"]+)"),\s*(.*)', line)
-        if not m:
+    for b in json.loads(out):
+        if b.get("submap", "") != submap:
             continue
-        raw = ("SUPER + " + m.group(2)) if m.group(2) else m.group(3)
-        rest = m.group(4)
-        c = re.search(r'\)\s+--\s+(.*)$', line)          # a real Lua comment after the call, not "--option"
-        comment = c.group(1).strip() if c else ""
-        if not c and rest.rstrip().endswith("function()"):    # multi-line bind: the comment is on its "end)"
-            for nxt in lines[i + 1:]:
-                e = re.match(r'end\)\s+--\s+(.*)$', nxt)
-                if e or re.match(r'\s*hl\.bind\(', nxt):
-                    comment = e.group(1).strip() if e else ""
-                    break
-        comment = re.split(r"\s*\((?:was|same as)\b|:\s", comment)[0].strip()   # drop notes / long explanations
-        fixes = {"dwindle": "Pseudo-tile", "region -> clipboard": "Screenshot (region)",
-                 "hold to dictate": "Hex dictation (hold)", "Spotlight-style launcher": "Launcher (apps, calc, files, emoji, web)"}
-        for k, v in fixes.items():
-            if comment.startswith(k):
-                comment = v
-        desc = comment[:1].upper() + comment[1:]
-        if not desc and raw.split(" + ")[-1] in media:
-            desc = media[raw.split(" + ")[-1]]
-        if raw == "ALT + SHIFT + Tab":
-            desc = "Switch windows (reverse)"
-        if not desc:
-            for needle, lbl in dsp:
-                if needle in rest:
-                    desc = lbl
-                    break
-        if not desc:
-            e = re.search(r'exec\((?:\[\[|")([^"\]]+)', rest) or re.search(r'osd\("([^"]+)"', rest)
-            if e:
-                cmd = e.group(1).split()[0].split("/")[-1]
-                desc = {"kitty": "Terminal", "dolphin": "Files (Dolphin)", "hyprlock": "Lock screen",
-                        "wallpaper-picker": "Wallpaper picker", "limusic-app": "Music (Limusic)",
-                        "flatpak": "Zen Browser", "hyprshot": "Screenshot (full screen)",
-                        "snappy-switcher": "Switch windows", "swaync-client": "Notification center"}.get(cmd, cmd)
-        label = key_label(raw.replace("SUPER + ", "Super + ", 1))
-        if raw.startswith("XF86"):
-            label = "Media key"
-        elif raw in ("Caps_Lock", "Num_Lock"):
-            desc = "Shows on/off pop-up"
-        runnable = not (not_runnable.search(raw) or not_runnable.search(rest))
-        rows.append((raw, label, desc or "—", runnable))
+        key = b["key"] or (f"code:{b['keycode']}" if b.get("keycode") else "")
+        keys = from_mask(b["modmask"], key)
+        rows.append({"keys": keys, "canon": canonical(keys), "desc": b.get("description") or "",
+                     "mouse": b.get("mouse", False), "release": b.get("release", False),
+                     "locked": b.get("locked", False), "repeat": b.get("repeat", False),
+                     "dispatcher": b.get("dispatcher", "")})
+    return rows
 
+
+def _from_file():
+    rows = []
+    for b in load().get("binds", []):
+        if b.get("enabled", True):
+            rows.append({"keys": b["keys"], "canon": canonical(b["keys"]), "desc": b.get("desc", ""),
+                         "mouse": bool(b.get("opts", {}).get("mouse")), "release": False, "locked": False,
+                         "repeat": False, "dispatcher": b.get("dsp") or "exec_cmd"})
+    return rows
+
+
+def binds():
+    """[(canonical key, label, description, runnable)] in bind order, one per key combination.
+    Not runnable from the palette: mouse binds, hold-to-talk (a release bind on the same key)
+    and Hex's global shortcuts."""
+    try:
+        rows = live()
+    except Exception:
+        rows = _from_file()
+    held = {r["canon"] for r in rows if r["release"]}
     seen, out = set(), []
     for r in rows:
-        if (r[1], r[2]) in seen:
+        if r["release"] or r["canon"] in seen:
             continue
-        seen.add((r[1], r[2]))
-        out.append(r)
+        seen.add(r["canon"])
+        runnable = not (r["mouse"] or "mouse" in r["canon"] or "global" in r["dispatcher"]
+                        or r["canon"] in held)
+        out.append((r["canon"], key_label(r["keys"]), r["desc"] or r["dispatcher"], runnable))
     return out
 
 
 if __name__ == "__main__":
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    rows = binds(args[0] if args else BINDS)
+    rows = binds()
     if "--tsv" in sys.argv:
         for raw, label, desc, run in rows:
             print(f"{raw}\t{label}\t{desc}\t{int(run)}")
         sys.exit()
-    rows = [(l, d) for _, l, d, _ in rows]
-    rows.append(("Super + 1 … 0", "Go to workspace 1–10"))
-    rows.append(("Super + Shift + 1 … 0", "Move window to workspace 1–10"))
-    for k, d in rows:
+    shown, ws = [], False
+    for raw, label, desc, _ in rows:
+        if re.fullmatch(r"SUPER( \+ SHIFT)? \+ \d", raw):   # workspace keys: one row each for 1 … 0
+            if not ws:
+                ws = True
+                shown.append(("Super + 1 … 0", "Go to workspace 1–10"))
+                shown.append(("Super + Shift + 1 … 0", "Move window to workspace 1–10"))
+            continue
+        shown.append((label, desc))
+    for k, d in shown:
         print(f'<span font_family="JetBrainsMono Nerd Font Propo" size="small">{html.escape(k)}</span>'
               f'   <span alpha="70%">{html.escape(d)}</span>')

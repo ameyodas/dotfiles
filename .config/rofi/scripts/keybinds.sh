@@ -1,9 +1,19 @@
 #!/bin/bash
-# Shortcut cheat sheet (Super+/): a searchable list of the Hyprland binds, read from
-# binds.lua every time it opens so it never goes stale. Descriptions come from the
-# "-- comment" after each bind, or from its command when there is no comment (binds.py).
+# Shortcut viewer (Super+/). Two ways to show the Hyprland binds:
+#   ui    the keyboard window: a keyboard in your layout with each shortcut on its key, where
+#         shortcuts can also be added, changed, turned off and deleted (hypr/scripts/keybinds-ui.py)
+#   rofi  a searchable list (read-only)
+# Pick one here, or pass it once:  keybinds.sh rofi
+VIEWER="ui"
 
-python3 -I "$(dirname "$0")/binds.py" "$HOME/.config/hypr/modules/binds.lua" |
+mode="${1:-$VIEWER}"
+
+if [ "$mode" = "ui" ] && [ -x ~/.config/hypr/scripts/keybinds-ui.py ]; then
+    exec ~/.config/hypr/scripts/keybinds-ui.py
+fi
+
+# rofi: one row per bind, read live from Hyprland (binds.py); descriptions come from each bind
+python3 -I "$(dirname "$0")/binds.py" |
 rofi -dmenu -i -markup-rows -no-custom -p "" -matching fuzzy \
     -theme ~/.config/rofi/theme.rasi \
     -theme-str '

@@ -140,7 +140,7 @@ hl.define_submap("overview", function()
     hl.bind("SUPER + CTRL + up", close)
 end)
 
--- Super+Ctrl+Up (bound in binds.lua so the cheat sheet lists it)
+-- Super+Ctrl+Up (bound in binds.lua, with a description, so the cheat sheet lists it)
 local M = {}
 function M.toggle()
     if loaded() then

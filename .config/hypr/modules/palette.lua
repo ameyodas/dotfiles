@@ -3,18 +3,47 @@
 --
 -- So the palette can run a keybind exactly as pressing it would (dispatchers and Lua functions
 -- included, not only commands), hl.bind is wrapped here to remember each bind's action by its
--- key. The palette then runs:  hyprctl dispatch 'require("modules.palette").run("SUPER + V")'
+-- key. The palette then runs:  hyprctl dispatch 'require("modules.palette").run("SUPER + v")'
+-- Keys are matched in one spelling (canon below; rofi/scripts/binds.py writes the same), so
+-- "SHIFT + SUPER + V" and "SUPER + SHIFT + v" are the same bind.
 -- Binds inside submaps (e.g. the overview's arrow keys) are left out.
 -- Must be required before modules.binds.
 
 local M = { actions = {} }
+
+local MODS = { "SUPER", "CTRL", "ALT", "SHIFT" }
+local ALIASES = { CONTROL = "CTRL", WIN = "SUPER", LOGO = "SUPER", MOD4 = "SUPER", META = "SUPER", MOD1 = "ALT" }
+
+-- "SHIFT + super + V" -> "SUPER + SHIFT + v"
+function M.canon(keys)
+    local have, key = {}, ""
+    for part in tostring(keys):gmatch("[^+]+") do
+        local p = part:match("^%s*(.-)%s*$")
+        local u = p:upper()
+        u = ALIASES[u] or u
+        if u == "SUPER" or u == "CTRL" or u == "ALT" or u == "SHIFT" then
+            have[u] = true
+        elseif p ~= "" then
+            key = p
+        end
+    end
+    local out = {}
+    for _, m in ipairs(MODS) do
+        if have[m] then out[#out + 1] = m end
+    end
+    out[#out + 1] = key:lower()
+    return table.concat(out, " + ")
+end
 
 local bind, define_submap = hl.bind, hl.define_submap
 local depth = 0 -- > 0 while a submap's binds are being defined
 
 hl.bind = function(keys, action, ...)
     if depth == 0 and type(keys) == "string" then
-        M.actions[(keys:gsub("%s+", " "))] = action
+        local opts = ...
+        if not (type(opts) == "table" and opts.release) then -- the press, not a hold-to-talk release
+            M.actions[M.canon(keys)] = action
+        end
     end
     return bind(keys, action, ...)
 end
@@ -43,7 +72,7 @@ end
 
 -- The keybind's own action (a dispatcher or a function), for hl.dispatch.
 function M.run(keys)
-    return M.actions[keys] or function()
+    return M.actions[M.canon(keys)] or function()
         popup("No keybind " .. keys, "dialog-warning-symbolic")
     end
 end
