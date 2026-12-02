@@ -24,8 +24,6 @@ hl.config({
 for _, ns in ipairs({ "waybar", "rofi", "swaync-notification-window", "swaync-control-center", "swayosd", "snappy-switcher", "sysmon", "^projects$", "^island$" }) do
     hl.layer_rule({ match = { namespace = ns }, blur = true, ignore_alpha = 0 })
 end
--- Waybar's tray menus are popups of the bar: blur them too (they only show their visible pixels)
-hl.layer_rule({ match = { namespace = "waybar" }, blur_popups = true })
 -- No blur on waybar's tooltips (blur_popups): Hyprland blurs a padded box around them, ~40px past
 -- the card, whatever ignore_alpha says. The tooltip is a solid card instead (waybar/style.css).
 

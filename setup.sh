@@ -209,7 +209,6 @@ step_1() {
     say ""
     say "Repo:    ${REPO/#$HOME/\~}"
     say "Backups: anything this replaces goes to ${BACKUP/#$HOME/\~}"
-    [ "$REPO" = "$HOME/dotfiles" ] || warn "The repo isn't at ~/dotfiles. That works; links will point at ${REPO/#$HOME/\~}."
 }
 
 step_2() {
@@ -299,7 +298,6 @@ step_7() {
     say "  .config/systemd/…  -> ~/.config/systemd/… (one link per unit, so enablement links stay put)"
     say "  .local/bin/*       -> ~/.local/bin/*      (walset, wallpaper-picker, …)"
     say "  .local/share/icons/* -> ~/.local/share/icons/* (tray icons the bar uses by name)"
-    say "  wallpapers/        -> ~/wallpapers"
     on manul && say "  Pallas cat         -> its own repo (${MANUL_DIR/#$HOME/\~}), linked by its install.sh"
     say "Anything already there is moved to the backup folder, not deleted."
     ask "Create the links?" Y || return 0
@@ -317,11 +315,7 @@ step_7() {
     for item in "$REPO"/.local/bin/*; do link "$item" "$HOME/.local/bin/$(basename "$item")"; done
     for item in "$REPO"/.local/share/icons/*; do link "$item" "$HOME/.local/share/icons/$(basename "$item")"; done
 
-    if [ -d "$HOME/wallpapers" ] && [ ! -L "$HOME/wallpapers" ]; then
-        warn "~/wallpapers already exists as a folder; leaving it (the picker reads from it)."
-    else
-        link "$REPO/wallpapers" "$HOME/wallpapers"
-    fi
+    # wallpapers stay in the repo (wallpapers/): the picker and walset read them from there
 
     if on manul; then setup_manul; fi
 }
@@ -380,7 +374,7 @@ step_9() {
     for i in "${!walls[@]}"; do printf '    %2d) %s\n' $((i + 1)) "$(basename "${walls[$i]}")"; done
     choice=$(prompt "Which wallpaper? (1-${#walls[@]})" 1)
     [[ $choice =~ ^[0-9]+$ ]] && (( choice >= 1 && choice <= ${#walls[@]} )) || choice=1
-    wp="$HOME/wallpapers/$(basename "${walls[$((choice - 1))]}")"
+    wp="${walls[$((choice - 1))]}"
     [ -e "$wp" ] || wp="${walls[$((choice - 1))]}"
 
     qrun mkdir -p "$HOME/.cache/wallpaper"
@@ -518,7 +512,7 @@ step_12() {
     local pics vids
     pics=$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Pictures")
     vids=$(xdg-user-dir VIDEOS 2>/dev/null || echo "$HOME/Videos")
-    qrun mkdir -p "$pics/Screenshots" "$vids/Recordings" "$HOME/Notes" "$HOME/.local/bin" "$HOME/wallpapers"
+    qrun mkdir -p "$pics/Screenshots" "$vids/Recordings" "$HOME/Notes" "$HOME/.local/bin"
     ok "folders ready: Screenshots, Recordings, Notes"
 }
 

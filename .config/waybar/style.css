@@ -30,6 +30,11 @@ tooltip {
 tooltip label {
     padding: 8px 12px;
 }
+/* tray menus: the same solid card (the glass menus in ~/.config/gtk-3.0/gtk.css need blur behind them,
+   and the bar's popups can't have it) */
+menu {
+    background: alpha(@background, 0.94);
+}
 
 /* workspaces */
 

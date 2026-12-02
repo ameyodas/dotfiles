@@ -14,8 +14,8 @@ On a fresh Arch install (base system, a user with sudo, working network):
 
 ```bash
 sudo pacman -S --needed git
-git clone https://github.com/ameyodas/dotfiles.git ~/dotfiles
-cd ~/dotfiles
+git clone https://github.com/ameyodas/dotfiles.git ~/dev/personal/dotfiles
+cd ~/dev/personal/dotfiles
 ./setup.sh
 ```
 
@@ -62,7 +62,7 @@ checklist; type numbers to toggle them, Enter to continue:
 | System sounds | notifications, volume ticks, screenshot shutter, recording, charger, USB devices, low battery, login; Ocean theme; quiet in do-not-disturb; on/off and theme in the command palette (`hypr/scripts/sound.sh`) |
 | Deep clean | `tidy` in a terminal: one area at a time (package cache, orphans, AUR builds, unused Flatpaks, journal, crash dumps, dev caches like uv/pip/npm/Go/Cargo, browser caches, thumbnails, the biggest other caches, Docker, trash, broken links), shows the size, asks first; `--dry-run` changes nothing, ends with where your space goes (`.local/bin/tidy`) |
 | Docker tray | a monochrome Docker whale in the tray, only while containers run (orange dot: one is unhealthy or restarting). Right-click: containers grouped by Compose project, each with its ports to open, logs, shell, live stats, pause, restart, stop, copy name/ID; whole-project logs, restart, stop; stopped containers to start or remove; stop all, lazydocker, Docker clean-up (`hypr/scripts/docker-tray.py`) |
-| Glass menus | right-click and tray menus are translucent and blurred like the panels: GTK 3 apps and waybar's tray (`seed/.config/gtk-3.0/gtk.css`), KDE apps via Breeze's menu transparency (`seed/.config/breezerc`); Hyprland blurs popups (`hypr/modules/decoration.lua`) |
+| Glass look for KDE apps | Qt / KDE apps (Dolphin, Kate, Okular, …) use the **Darkly** style (`seed/.config/darklyrc`): 10px corners like the windows, translucent menus, toolbars and tab bars, a glass Dolphin sidebar and view with solid text, no blue (neutral grey highlight in `seed/.config/kdeglobals`); pictures and video stay solid. Tweak it in Darkly Settings (`darkly-settings6`). GTK 3 and the tray's menus get the same glass from `seed/.config/gtk-3.0/gtk.css`; Hyprland blurs behind them all |
 | Hot corners | rest the pointer in a corner: overview (top-left), notification centre (top-right), launcher (bottom-left); never in fullscreen; switch off in the command palette |
 | Pallas cat | its own package, [manul](https://github.com/ameyodas/manul): setup.sh clones it to `~/dev/personal/manul` and runs its `install.sh` (links `~/.local/bin/manul` and `manul.service`); this repo only wires it in (hypridle, Hyprland rules, palette and voice). A small, fat pixel Pallas cat that lives on workspace 5, on top of your windows: walks their top edges, hops between them, falls when its window closes, sits and washes its face, yawns, loafs, naps with its tail as a scarf when you're away (hypridle) and wakes with a stretch; perks up at notifications, bobs to music, its eyes follow the pointer around the screen. Hover to make it happy and see a little card with its name, mood and the weather; click to pet (three quick pets: belly up); drag to carry it, fling it and it flies, bonks off the screen edges and lands dizzy. It rides a window you move (bracing itself) and falls with a "!" when its window closes. Now and then a moth flutters in: it stalks, wiggles, pounces, and usually misses. Weather (Open-Meteo, your timezone's city or one you set): puffs up in the cold, goes under a window in rain or snow, flops flat in the heat. Say "(its name), come here" by voice: come, treat, play, nap, wake up, pet, moth. Hidden in fullscreen and while screen sharing; on/off in the command palette (`MANUL_WORKSPACE` to move a test cat). Right-click it (or "Pallas cat settings" in the palette) for its settings: live preview and moods, pet / come here / treat / nap / hide, which workspaces or follow you, energy, sleep, reactions, quiet hours, hiding in calls, size, coats (classic, winter, seasonal, wallpaper), collar, Santa hat, play chase and tricks, its name, stats and diary (`manul settings`) |
 | SDDM login screen | Glass theme: same blurred wallpaper, clock and password pill as the lock screen. Untick if you use another login manager |
@@ -99,7 +99,7 @@ dotfiles/
 ├── seed/               theme files that are copied, not linked (see below)
 ├── packages/           pacman.txt, aur.txt, flatpak.txt: everything the desktop needs
 ├── system/             installed outside your home by step 10: SDDM theme + config, Plymouth theme
-├── wallpapers/         the wallpapers (linked to ~/wallpapers)
+├── wallpapers/         the wallpapers (the picker and walset read them right here)
 └── setup.sh
 ```
 

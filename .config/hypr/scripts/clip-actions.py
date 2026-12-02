@@ -5,7 +5,7 @@ Copy something it recognises and a small notification offers what fits:
   link            Open · Send to phone · QR code
   colour          swatch, Copy as RGB · Copy as HSL (or as hex)
   file / folder   Open · Show in folder · Edit
-  git commit      Show it (looks in ~/dotfiles and the git repos under ~/dev)
+  git commit      Show it (looks in the dotfiles repo and the git repos under ~/dev)
   error message   Explain · Fix (Ask Claude)
   email address   Write an email
 Anything else copied stays silent, and so does text copied again within 30 minutes or replaced
@@ -98,7 +98,8 @@ def repos():
             return json.load(open(f))
     except (OSError, ValueError):
         pass
-    found = [f"{HOME}/dotfiles"] if os.path.isdir(f"{HOME}/dotfiles/.git") else []
+    dots = os.path.realpath(os.path.join(os.path.dirname(os.path.realpath(__file__)), "../../.."))   # this repo
+    found = [dots] if os.path.isdir(f"{dots}/.git") else []
     for root, dirs, _ in os.walk(f"{HOME}/dev"):
         if ".git" in dirs:
             found.append(root)

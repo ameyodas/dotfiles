@@ -1,6 +1,6 @@
 # This machine's Herdr setup
 
-Desktop: Hyprland (Lua config in ~/dotfiles/.config/hypr), pywal colours from the wallpaper,
+Desktop: Hyprland (Lua config in ~/dev/personal/dotfiles/.config/hypr), pywal colours from the wallpaper,
 global blur (size 5, 3 passes), 10px rounding, faint `#ffffff33` outlines on rofi/panels,
 kitty at 0.7 background opacity with Hack Nerd Font 11pt. Herdr should look like part of it.
 
@@ -27,7 +27,7 @@ Herdr's `window_blur` only works through the KDE blur protocol (`org_kde_kwin_bl
 Hyprland doesn't implement, so on Hyprland the window stays opaque even after a restart, and
 the alpha in the theme never reaches the desktop (checked with `grim`: solid `#0a0d10`). The glass is a
 Hyprland window rule `glass-herdr` (opacity `0.7 0.65`, kitty's tint) in
-~/dotfiles/.config/hypr/hyprland.lua. That fades the whole window, text included; change
+~/dev/personal/dotfiles/.config/hypr/hyprland.lua. That fades the whole window, text included; change
 the strength there. `window_blur` and the theme's alpha are left in place in case a later
 Herdr makes the window itself transparent on Hyprland (then lower or drop that rule).
 
@@ -39,7 +39,7 @@ Herdr makes the window itself transparent on Hyprland (then lower or drop that r
 
 ## In the dotfiles repo
 
-`~/.config/herdr-app` and `~/.config/herdr-core` are symlinks into `~/dotfiles/.config/`.
+`~/.config/herdr-app` and `~/.config/herdr-core` are symlinks into `~/dev/personal/dotfiles/.config/`.
 Only `layouts/glass.json`, `settings.json` and this file are tracked (plus herdr-core's
 `config.toml`); `herdr-app/.gitignore` lists them and ignores everything else (Herdr's state,
 shipped files, and the generated `themes/wal.json`). To track another file, add a `!/path`

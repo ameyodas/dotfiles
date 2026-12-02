@@ -22,7 +22,7 @@ import threading
 import time
 
 HOME = os.path.expanduser("~")
-WALLS = os.path.join(HOME, "wallpapers")
+WALLS = os.path.realpath(os.path.join(os.path.dirname(os.path.realpath(__file__)), "../../../wallpapers"))   # the repo's wallpapers/
 CURRENT = os.path.join(HOME, ".cache", "wallpaper", "current_path.txt")
 CACHE = os.path.join(os.environ.get("XDG_CACHE_HOME", f"{HOME}/.cache"), "wallpaper-picker")
 STATE = os.path.join(os.environ.get("XDG_STATE_HOME", f"{HOME}/.local/state"), "wallpaper-picker.json")
@@ -411,7 +411,7 @@ class Window(Gtk.ApplicationWindow):
                 self.flow.insert(card, i)
         self.update_badges()
         self.flow.invalidate_filter()
-        self.count.set_text(f"{len(names)} wallpapers · ~/wallpapers")
+        self.count.set_text(f"{len(names)} wallpapers · dotfiles/wallpapers")
         threading.Thread(target=self.make_thumbs, args=(names,), daemon=True).start()
         target = select or os.path.basename(current_path())
         if target in self.cards:

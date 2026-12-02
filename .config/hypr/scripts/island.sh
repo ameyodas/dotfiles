@@ -10,7 +10,8 @@ dropin="$dropin_dir/island.conf"
 status() { systemctl --user is-active --quiet island.service && echo on || echo off; }
 
 on() {
-    ln -sfn "$HOME/dotfiles/.config/systemd/user/island.service" "$HOME/.config/systemd/user/island.service"
+    # the unit lives in the dotfiles repo, three levels up from this script (wherever the repo is)
+    ln -sfn "$(readlink -f "$(dirname "$(readlink -f "$0")")/../../systemd/user/island.service")" "$HOME/.config/systemd/user/island.service"
     mkdir -p "$dropin_dir"
     printf '%s\n' "# written by ~/.config/hypr/scripts/island.sh on; 'island.sh off' removes it" \
         '[Service]' 'ExecStart=' 'ExecStart=/usr/bin/waybar -c %h/.config/waybar/config-island.jsonc' > "$dropin"
@@ -23,7 +24,7 @@ off() {
     rm -f "$dropin"
     rmdir "$dropin_dir" 2>/dev/null
     systemctl --user stop island.service
-    # not `systemctl disable`: that would also delete the unit's symlink into ~/dotfiles
+    # not `systemctl disable`: that would also delete the unit's symlink into the dotfiles repo
     rm -f "$HOME/.config/systemd/user/graphical-session.target.wants/island.service"
     systemctl --user daemon-reload
     swaync-client -Ir island >/dev/null 2>&1

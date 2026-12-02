@@ -108,11 +108,12 @@ for _, m in ipairs({
     })
 end
 
--- Glass look for file browsers: slight transparency so the existing blur
--- shows through, matching kitty/rofi. Values are "active inactive".
+-- Glass look for the GTK file picker: slight transparency so the blur shows through, matching
+-- kitty/rofi. Values are "active inactive". Dolphin and the KDE file picker get their glass from
+-- the Darkly style instead (translucent sidebar and view, solid text: seed/.config/darklyrc).
 hl.window_rule({
     name    = "glass-file-browsers",
-    match   = { class = "^(org.kde.dolphin|dolphin|xdg-desktop-portal-gtk|org.freedesktop.impl.portal.desktop.kde)$" },
+    match   = { class = "^(xdg-desktop-portal-gtk)$" },
     opacity = "0.88 0.82",
 })
 

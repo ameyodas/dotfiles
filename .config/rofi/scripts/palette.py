@@ -108,7 +108,7 @@ def entries():
          lua('require("modules.palette").toggle("dim")')),
         ("island", "󰍹", "Dynamic island", on_off(st["island"]), f"{HYPR}/island.sh toggle"),
         # off stays off after a restart. Not `systemctl disable`: that also deletes the unit's
-        # symlink into ~/dotfiles, so only the autostart link is removed.
+        # symlink into the dotfiles repo, so only the autostart link is removed.
         ("corners", "󰆾", "Hot corners", on_off(st["corners"]),
          "sh -c 'if systemctl --user is-active -q hot-corners.service; then systemctl --user stop hot-corners.service;"
          " rm -f ~/.config/systemd/user/graphical-session.target.wants/hot-corners.service;"
@@ -126,7 +126,7 @@ def entries():
         ("sounds", "󰕾", "System sounds", on_off(st["sounds"]), f"{HYPR}/sound.sh toggle"),
         ("sound-theme", "󰝚", "Sound theme (next)", st["sound_theme"], f"{HYPR}/sound.sh theme next"),
         ("phone", "󰄜", "Phone (KDE Connect)", "", f"{ROFI}/phone.sh"),
-        ("dotfiles", "󰏘", "Edit dotfiles", "", f"kitty --directory {HOME}/dotfiles nvim ."),
+        ("dotfiles", "󰏘", "Edit dotfiles", "", f"kitty --directory {os.path.realpath(os.path.join(os.path.dirname(os.path.realpath(__file__)), '../../..'))} nvim ."),
         ("reload", "󰑓", "Reload Hyprland", "", "hyprctl reload"),
         ("waybar", "󰜉", "Restart the bar", "", "systemctl --user restart waybar.service"),
         ("suspend", "󰤄", "Suspend", "", "systemctl suspend"),
