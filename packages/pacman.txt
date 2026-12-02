@@ -102,6 +102,8 @@ stow
 ## Look: themes, fonts, cursor tooling
 breeze                    # Qt widget style + colours (kdeglobals)
 breeze-gtk                # GTK theme Breeze-Dark
+plasma-workspace          # plasma-apply-colorscheme: Qt colours from the wallpaper (hypr/scripts/wal-qt.py)
+kde-gtk-config            # kded's gtkconfig: copies those colours to GTK (gtk-3.0/4.0 colors.css)
 nwg-look                  # GTK settings tool (writes the seed/ files)
 xsettingsd
 ttf-jetbrains-mono-nerd   # icons in rofi menus, bar, terminal

@@ -386,8 +386,8 @@ step_9() {
         printf '$wallpaper = %s\n' "$wp" > "$HOME/.cache/wallpaper/hyprlock.conf"
     fi
     run wal -q -n -i "$wp" && ok "palette generated from $(basename "$wp")"
-    # wal-border.py writes the window-border tint and also the btop theme (wal-btop.py)
-    run python3 "$REPO/.config/hypr/scripts/wal-border.py" >/dev/null && ok "border tint + btop theme generated"
+    # wal-border.py writes the window-border tint, the btop theme (wal-btop.py) and the Qt / GTK colours (wal-qt.py)
+    run python3 "$REPO/.config/hypr/scripts/wal-border.py" >/dev/null && ok "border tint, btop theme, Qt / GTK colours generated"
     on wallpicker && note "Change it any time with Super+W (wallpaper picker)."
 }
 

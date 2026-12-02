@@ -4,6 +4,8 @@
 ## Look
 python-pywal                        # colours from the wallpaper (walset)
 darkly                              # Qt / KDE app style: rounded, glass menus and Dolphin (seed/.config/darklyrc)
+mpv-uosc                            # mpv's on-screen controls (.config/mpv/script-opts/uosc.conf)
+mpv-thumbfast-git                   # seek-bar thumbnails in mpv (uosc shows them)
 apple-fonts                         # SF Pro, the UI font everywhere
 ttf-material-symbols-variable-git   # icons in the notification centre + clipboard manager
 googledot-cursor-theme              # GoogleDot-Black cursor

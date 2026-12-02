@@ -44,3 +44,7 @@ import subprocess as _sp  # noqa: E402
 _sp.run([os.path.join(os.path.dirname(os.path.abspath(__file__)), "wal-btop.py")])
 # and the Herdr app (themes/wal.json, used by its `glass` layout; Herdr reloads it live)
 _sp.run([os.path.join(os.path.dirname(os.path.abspath(__file__)), "wal-herdr.py")])
+# and Qt / KDE apps, and through them GTK (a KDE colour scheme; grey accent, or the border tint: ACCENT)
+_sp.run([os.path.join(os.path.dirname(os.path.abspath(__file__)), "wal-qt.py")])
+# and mpv's controls (uosc), for each newly opened mpv
+_sp.run([os.path.join(os.path.dirname(os.path.abspath(__file__)), "wal-mpv.py")])

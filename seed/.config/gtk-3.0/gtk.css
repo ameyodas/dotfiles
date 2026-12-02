@@ -32,3 +32,12 @@ menu menuitem accelerator { color: rgba(255, 255, 255, 0.45); }
 menu menuitem arrow { min-width: 14px; color: rgba(255, 255, 255, 0.55); }
 menu separator, .menu separator { background-color: rgba(255, 255, 255, 0.10); min-height: 1px; margin: 4px 8px; }
 menu check, menu radio { color: #ffffff; }
+
+/* ── Selected rows: a soft tint, like Darkly's in Qt apps ────────────────────
+   The selection colour is the wallpaper accent (hypr/scripts/wal-qt.py -> colors.css). Breeze GTK
+   fills selected rows with it solid; blend it into the list instead, and keep the text colour. */
+list row:selected, row:selected, treeview.view:selected, iconview:selected, flowboxchild:selected {
+    background-color: mix(@theme_selected_bg_color_breeze, @theme_base_color_breeze, 0.42);
+    color: @theme_text_color_breeze;
+}
+list row:selected label, row:selected label { color: @theme_text_color_breeze; }

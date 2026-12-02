@@ -62,7 +62,7 @@ checklist; type numbers to toggle them, Enter to continue:
 | System sounds | notifications, volume ticks, screenshot shutter, recording, charger, USB devices, low battery, login; Ocean theme; quiet in do-not-disturb; on/off and theme in the command palette (`hypr/scripts/sound.sh`) |
 | Deep clean | `tidy` in a terminal: one area at a time (package cache, orphans, AUR builds, unused Flatpaks, journal, crash dumps, dev caches like uv/pip/npm/Go/Cargo, browser caches, thumbnails, the biggest other caches, Docker, trash, broken links), shows the size, asks first; `--dry-run` changes nothing, ends with where your space goes (`.local/bin/tidy`) |
 | Docker tray | a monochrome Docker whale in the tray, only while containers run (orange dot: one is unhealthy or restarting). Right-click: containers grouped by Compose project, each with its ports to open, logs, shell, live stats, pause, restart, stop, copy name/ID; whole-project logs, restart, stop; stopped containers to start or remove; stop all, lazydocker, Docker clean-up (`hypr/scripts/docker-tray.py`) |
-| Glass look for KDE apps | Qt / KDE apps (Dolphin, Kate, Okular, …) use the **Darkly** style (`seed/.config/darklyrc`): 10px corners like the windows, translucent menus, toolbars and tab bars, a glass Dolphin sidebar and view with solid text, no blue (neutral grey highlight in `seed/.config/kdeglobals`); pictures and video stay solid. Tweak it in Darkly Settings (`darkly-settings6`). GTK 3 and the tray's menus get the same glass from `seed/.config/gtk-3.0/gtk.css`; Hyprland blurs behind them all |
+| Glass look for KDE apps | Qt / KDE apps (Dolphin, Kate, Okular, …) use the **Darkly** style (`seed/.config/darklyrc`): 10px corners like the windows, translucent menus, toolbars and tab bars, a glass Dolphin sidebar and view with solid text; pictures and video stay solid. Their colours follow the wallpaper (`hypr/scripts/wal-qt.py`, see Notes): neutral greys, and a grey accent (selection, focus rings, checkboxes, links). Tweak it in Darkly Settings (`darkly-settings6`). GTK 3 and the tray's menus get the same glass from `seed/.config/gtk-3.0/gtk.css`; Hyprland blurs behind them all |
 | Hot corners | rest the pointer in a corner: overview (top-left), notification centre (top-right), launcher (bottom-left); never in fullscreen; switch off in the command palette |
 | Pallas cat | its own package, [manul](https://github.com/ameyodas/manul): setup.sh clones it to `~/dev/personal/manul` and runs its `install.sh` (links `~/.local/bin/manul` and `manul.service`); this repo only wires it in (hypridle, Hyprland rules, palette and voice). A small, fat pixel Pallas cat that lives on workspace 5, on top of your windows: walks their top edges, hops between them, falls when its window closes, sits and washes its face, yawns, loafs, naps with its tail as a scarf when you're away (hypridle) and wakes with a stretch; perks up at notifications, bobs to music, its eyes follow the pointer around the screen. Hover to make it happy and see a little card with its name, mood and the weather; click to pet (three quick pets: belly up); drag to carry it, fling it and it flies, bonks off the screen edges and lands dizzy. It rides a window you move (bracing itself) and falls with a "!" when its window closes. Now and then a moth flutters in: it stalks, wiggles, pounces, and usually misses. Weather (Open-Meteo, your timezone's city or one you set): puffs up in the cold, goes under a window in rain or snow, flops flat in the heat. Say "(its name), come here" by voice: come, treat, play, nap, wake up, pet, moth. Hidden in fullscreen and while screen sharing; on/off in the command palette (`MANUL_WORKSPACE` to move a test cat). Right-click it (or "Pallas cat settings" in the palette) for its settings: live preview and moods, pet / come here / treat / nap / hide, which workspaces or follow you, energy, sleep, reactions, quiet hours, hiding in calls, size, coats (classic, winter, seasonal, wallpaper), collar, Santa hat, play chase and tricks, its name, stats and diary (`manul settings`) |
 | SDDM login screen | Glass theme: same blurred wallpaper, clock and password pill as the lock screen. Untick if you use another login manager |
@@ -112,7 +112,8 @@ into a plain file. Change the theme with nwg-look, then copy the files back into
 
 **Generated, not stored.** Colours live in `~/.cache/wal/` and are regenerated from the
 wallpaper by `walset` (Super+W), which also writes the window-border tint
-(`hypr/scripts/wal-border.py`) and the lock-screen wallpaper. Step 8 of the setup creates them
+(`hypr/scripts/wal-border.py`), the Qt / GTK colour scheme (`hypr/scripts/wal-qt.py`) and the
+lock-screen wallpaper. Step 8 of the setup creates them
 the first time. The bar's Wi-Fi signal icons are a small font (`~/.local/share/fonts/WifiLevels.ttf`)
 built from the Nerd Font's Wi-Fi icon by `waybar/scripts/build-wifi-font.py`; step 7 builds it.
 
@@ -162,6 +163,20 @@ terminal commands, mouse back/forward buttons in every app, battery and media on
 - `hypr/hyprland.conf` and `hypr/modules/*.conf` are the pre-0.57 hyprlang config, kept for
   reference. Hyprland reads `hyprland.lua`.
 - tmux plugins aren't stored here; step 12 installs TPM, which fetches them.
+- Qt / KDE and GTK colours follow the wallpaper: `hypr/scripts/wal-qt.py` (run by `walset` through
+  `wal-border.py`) writes the colour scheme `~/.local/share/color-schemes/Wal.colors` and applies it with
+  `plasma-apply-colorscheme`, which updates `~/.config/kdeglobals` and repaints open Qt apps; KDE's
+  `gtkconfig` (kded6) then rewrites `gtk-3.0/colors.css` and `gtk-4.0/colors.css` from it (GTK 3 apps
+  update live, GTK 4 apps on restart). Surfaces are dark greys faintly tinted by the wallpaper, text is
+  the wallpaper's foreground; the accent (selection, focus rings, checkboxes, sliders, links) is a
+  neutral grey. `ACCENT = "border"` in the script switches it to the window-border tint instead.
+  GTK 3's selected rows are blended into the list like Darkly's instead of filled solid
+  (`seed/.config/gtk-3.0/gtk.css`). The colours in `seed/` are only the fallback before it runs.
+- **mpv** (`.config/mpv`): uosc controls that appear only near the pointer (thin seek line, seek
+  thumbnails from thumbfast, right-click menu, Tab hides/shows them), the desktop's font for on-screen
+  text and subtitles, no window border of its own, and it resumes where you stopped. The controls'
+  colours follow the wallpaper: `hypr/scripts/wal-mpv.py` (run through `wal-border.py`) writes
+  `~/.cache/wal/colors-mpv.conf`, which `mpv.conf` includes, so each newly opened mpv uses them.
 - btop's colours follow the wallpaper: `hypr/scripts/wal-btop.py` (run by `walset` through
   `wal-border.py`) writes `btop/themes/wal.theme`, which is git-ignored because it's generated.
 - Apps open on fixed workspaces (music 10, Discord 9, Slack 8, Zen 7, Firefox 6, Claude 2): one line per
