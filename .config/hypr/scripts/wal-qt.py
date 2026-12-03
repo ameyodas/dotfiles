@@ -171,6 +171,11 @@ def main():
     r = subprocess.run(["plasma-apply-colorscheme", name], capture_output=True, text=True, timeout=20)
     if r.returncode == 0 and os.path.exists(other):
         os.remove(other)                      # keep just the one in the colour-scheme list
+    # kded's GTK sync also writes KWin's window buttons and its font spelling into GTK's settings:
+    # gtk-keep.py puts the rice's back once it's done (in the background, so walset doesn't wait)
+    subprocess.Popen([os.path.join(os.path.dirname(os.path.realpath(__file__)), "gtk-keep.py")],
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                     start_new_session=True)
     print("qt:", name, kde(acc), "" if r.returncode == 0 else (r.stdout + r.stderr).strip())
 
 

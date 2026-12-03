@@ -359,10 +359,10 @@ step_8() {
         run gsettings set org.gnome.desktop.wm.preferences button-layout ':'   # no min/max/close buttons
         ok "gsettings updated"
     fi
-    # The bar's Wi-Fi icon in signal-strength versions (WifiLevels font), built from the Nerd Font
+    # The bar's Wi-Fi signal and volume-level icons (WifiLevels font), built from the Nerd Font
     if python3 -c "import fontTools" 2>/dev/null && [ -f /usr/share/fonts/TTF/JetBrainsMonoNerdFontPropo-Regular.ttf ]; then
-        run python3 "$REPO/.config/waybar/scripts/build-wifi-font.py" >/dev/null && ok "Wi-Fi signal icons built (WifiLevels font)"
-    else warn "python-fonttools or the JetBrainsMono Nerd Font is missing (step 4); the Wi-Fi pill shows no icon until you re-run step 8."; fi
+        run python3 "$REPO/.config/waybar/scripts/build-wifi-font.py" >/dev/null && ok "bar icons built (WifiLevels font: Wi-Fi signal, volume levels)"
+    else warn "python-fonttools or the JetBrainsMono Nerd Font is missing (step 4); the Wi-Fi and volume icons are missing until you re-run step 8."; fi
     if have fc-cache; then run fc-cache -f >/dev/null && ok "font cache refreshed"; fi
 }
 

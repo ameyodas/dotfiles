@@ -13,11 +13,11 @@ row() { # row <glyph> <label> [icon colour]
     printf '<span font_family="%s" size="15pt" rise="-1pt"%s>%s</span>   %s\n' "$ICON_FONT" "$color" "$1" "$2"
 }
 
-entries="$(row 󰍁 'Lock')
-$(row 󰤄 'Suspend')
-$(row 󰍃 'Log Out')
+entries="$(row 󰐥 'Shut Down' '#ed5f6e')
 $(row 󰜉 'Restart')
-$(row 󰐥 'Shut Down' '#ed5f6e')"
+$(row 󰍃 'Log Out')
+$(row 󰤄 'Suspend')
+$(row 󰍁 'Lock')"
 
 # "Up 3h 12m"
 uptime_text=$(awk '{ s=int($1); d=int(s/86400); h=int(s%86400/3600); m=int(s%3600/60);
@@ -40,9 +40,9 @@ choice=$(printf '%s\n' "$entries" | rofi -dmenu -i -no-custom -markup-rows -form
 run() { if [ -n "$POWER_MENU_DRY" ]; then echo "would run: $*"; else "$@"; fi; }
 
 case "$choice" in
-0) run sh -c 'pidof hyprlock || hyprlock' ;;
-1) run systemctl suspend ;;
+0) run systemctl poweroff ;;
+1) run systemctl reboot ;;
 2) run hyprctl dispatch 'hl.dsp.exit()' ;; # Lua-config syntax ("dispatch exit" no longer works)
-3) run systemctl reboot ;;
-4) run systemctl poweroff ;;
+3) run systemctl suspend ;;
+4) run sh -c 'pidof hyprlock || hyprlock' ;;
 esac

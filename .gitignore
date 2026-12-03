@@ -24,9 +24,10 @@ spotify/
 slack/
 teams/
 
-# Compiled schemas / bytecode
+# Compiled schemas / bytecode, linter caches
 *.pyc
 __pycache__/
+.ruff_cache/
 
 # Avoid credential files
 **/credentials.json

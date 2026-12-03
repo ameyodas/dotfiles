@@ -26,6 +26,8 @@ swaync                    # notification centre
 swayosd                   # volume / brightness / caps-lock pop-ups
 libnotify                 # notify-send
 libappindicator           @dockertray # the Docker tray icon (StatusNotifierItem + menu)
+zenity                    @dockertray # its "are you sure?" questions
+lazydocker                @dockertray # "Open lazydocker" in its menu
 rofi                      # launcher + every rofi menu
 rofi-calc                 # calculator in Spotlight (Super+Space)
 rofi-emoji                # emoji in Spotlight
@@ -71,13 +73,15 @@ python-cairo              @widget     # drawing in the desktop widget (sysmon-wi
 gtk4
 libadwaita                # wrapping row of mouse/media keys in the keyboard window (Super+/)
 gtk4-layer-shell          # puts the desktop widget on the desktop layer and the Super+O launcher on top
-python-fonttools          # builds the bar's Wi-Fi signal icons (waybar/scripts/build-wifi-font.py)
+python-fonttools          # builds the bar's Wi-Fi and volume icons (waybar/scripts/build-wifi-font.py)
 
 ## System: network, bluetooth, power, audio, devices
 networkmanager
 network-manager-applet    # nm-connection-editor ("Network settings" in the Wi-Fi menu); its tray icon is hidden
 bluez
 bluez-utils
+bluedevil                 # KDE's Bluetooth settings: click the bar's Bluetooth item
+systemsettings            # …which opens in System Settings
 power-profiles-daemon
 brightnessctl
 pamixer
@@ -85,10 +89,15 @@ playerctl
 pipewire
 pipewire-pulse
 wireplumber
+pipewire-audio            @sounds     # pw-play, which plays the system sounds
+ocean-sound-theme         @sounds     # the sounds themselves (KDE's Ocean theme)
 upower
 kdeconnect                @phone      # "send to phone" (clipboard manager, phone menu)
+qt6-tools                 @phone      # qdbus6: the phone's battery in the phone menu
 openssh                   # SSH menu (Super+T)
 plymouth                  @splash     # boot splash (system/plymouth/glass)
+rclone                    @gdrive     # Google Drive at ~/drive (rclone.service)
+pacman-contrib            # paccache: tidy clears old package versions
 
 ## Files and apps
 dolphin

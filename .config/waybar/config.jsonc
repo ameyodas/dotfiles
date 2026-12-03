@@ -9,7 +9,23 @@
     "height": 28,
     "modules-left": ["clock", "hyprland/workspaces", "custom/stash"],
     "modules-center": ["hyprland/window"],
-    "modules-right": ["custom/sysload", "custom/recording", "custom/net", "bluetooth", "battery", "custom/power_profile", "backlight", "pulseaudio", "tray", "custom/caffeine", "custom/notification", "custom/power"],
+    // Right side: the alert pills (only shown when something's up), then four islands grouped by
+    // what they're about, then the power button on its own. Revert to one pill per module:
+    // ~/.config/rice-backup-2026-12-04/waybar-before-islands/ (or git tag v1.5.0).
+    "modules-right": ["custom/sysload", "custom/recording", "group/connect", "group/energy", "group/levels", "group/system", "custom/power"],
+
+    "group/connect": { "orientation": "inherit", "modules": ["custom/net", "bluetooth"] },                       // connections
+    "group/energy":  { "orientation": "inherit", "modules": ["battery", "custom/power_profile", "custom/caffeine"] }, // power and sleep
+    "group/levels":  { "orientation": "inherit", "modules": ["backlight", "pulseaudio"] },                       // scroll to adjust
+    "group/system":  { "orientation": "inherit", "modules": ["group/traydrawer", "custom/notification"] },       // apps and messages
+
+    // Tray icons hide behind a small chevron and slide out to its left while the mouse is over it
+    "group/traydrawer": {
+        "orientation": "inherit",
+        "drawer": { "transition-duration": 250, "children-class": "tray-child", "transition-left-to-right": false },
+        "modules": ["custom/trayhandle", "tray"]
+    },
+    "custom/trayhandle": { "format": "\uf104", "tooltip": false },
 
     // Screen recording pill: only visible while recording (Super+R). Click to stop.
     "custom/recording": {
@@ -92,14 +108,14 @@
         "tooltip": false,
         "format": "{icon}",
         "format-icons": {
-            "notification": "<span foreground='red'><sup></sup></span>",
-            "none": "",
-            "dnd-notification": "<span foreground='red'><sup></sup></span>",
-            "dnd-none": "",
-            "inhibited-notification": "<span foreground='red'><sup></sup></span>",
-            "inhibited-none": "",
-            "dnd-inhibited-notification": "<span foreground='red'><sup></sup></span>",
-            "dnd-inhibited-none": ""
+            "notification": "<span foreground='red'><sup></sup></span>",
+            "none": "",
+            "dnd-notification": "<span foreground='red'><sup></sup></span>",
+            "dnd-none": "",
+            "inhibited-notification": "<span foreground='red'><sup></sup></span>",
+            "inhibited-none": "",
+            "dnd-inhibited-notification": "<span foreground='red'><sup></sup></span>",
+            "dnd-inhibited-none": ""
         },
         "return-type": "json",
         "exec-if": "which swaync-client",
@@ -109,26 +125,21 @@
         "escape": true
     },
 
-    "custom/locks": {
-        "exec": "~/.config/waybar/scripts/lock-status.sh",
-        "interval": 0.1,
-        "format": "{}",
-        "tooltip": true,
-        "tooltip-format": "Numlock: ON"
-    },
-
+    // On its own, without a pill: it's a different kind of button from the rest
     "custom/power": {
-        "format": "⏻",
+        "format": "\uf011",
         "on-click": "~/.config/waybar/scripts/power-menu.sh",
         "tooltip": false
     },
     
+    // Power mode: leaf (Eco) / half-filled circle (Bal) / rocket (Perf), picked by the script's "alt"
     "custom/power_profile": {
         "exec": "~/.config/waybar/scripts/power-profile-icon.sh",
-        "format": "󰈐  {}",
+        "return-type": "json",
+        "format": "{icon}  {text}",
+        "format-icons": { "power-saver": "\uf06c", "balanced": "\uf042", "performance": "\uf135" },
         "interval": 5,
         "tooltip": true,
-        "tooltip-format": "Power mode: {}",
         "on-click": "~/.config/waybar/scripts/power-profile.sh"
     },
 
@@ -142,7 +153,7 @@
     },
 
     "clock": {
-        "format": "{:%I:%M %p}",
+        "format": "{:%a  %I:%M %p}",
         // tooltip: weekday, date · week, then the month (SF Mono keeps the columns straight).
         // Every date field is {0:...}: waybar passes one date, and a bare {:...} asks for the next value
         // Scroll over the pill: previous / next month · right-click: the whole year · middle-click: back to today
@@ -170,42 +181,45 @@
 
     "backlight": {
         "device": "intel_backlight",
-        "format": "{icon}  {percent}%",
-        "format-icons": ["󰃞", "󰃟", "󰃠"],
+        "format": "\uf185  {percent}%",
         "on-scroll-up": "brightnessctl set 1%+",
-        "on-scroll-down": "brightnessctl set 1%-",
-        "min-length": 6
+        "on-scroll-down": "brightnessctl set 1%-"
     },
 
-    // Battery: icon + charge. Amber below 10% (#battery.critical in style.css).
+    // Battery: sideways battery + charge; a bolt while charging, a plug when full on the charger.
+    // Amber below 10% (#battery.critical in style.css). Click: time left.
     "battery": {
         "states": {
             "warning": 30,
             "critical": 10
         },
-        "format": "{icon} {capacity}%",
-        "format-charging": " {capacity}%",
-        "format-plugged": " {capacity}%",
-        "format-alt": "{time} {icon}",
-        "format-icons": ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
+        "format": "{icon}  {capacity}%",
+        "format-charging": "\uf0e7  {capacity}%",
+        "format-plugged": "\uf1e6  {capacity}%",
+        "format-alt": "{icon}  {time}",
+        "format-icons": ["\uf244", "\uf243", "\uf242", "\uf241", "\uf240"]
     },
 
+    // Volume: the speaker with its waves lit by level, the rest dimmed (like the Wi-Fi arcs; the
+    // WifiLevels font from scripts/build-wifi-font.py). Muted: all of it dimmed.
     "pulseaudio": {
-        "format": "{icon} {volume}%",
+        "format": "{icon}  {volume}%",
         "tooltip": false,
-        "format-muted": " Muted",
+        "format-muted": "<span font_family='WifiLevels' alpha='35%'>\ue010</span>  <span alpha='60%'>Muted</span>",
         "on-click": "pamixer -t",
         "on-scroll-up": "pamixer -i 5",
         "on-scroll-down": "pamixer -d 5",
         "scroll-step": 5,
         "format-icons": {
-            "headphone": "",
-            "hands-free": "",
-            "headset": "",
-            "phone": "",
-            "portable": "",
-            "car": "",
-            "default": ["", "", ""]
+            "headphone": "\uf025",
+            "hands-free": "\uf025",
+            "headset": "\uf025",
+            "default": [
+                "<span font_family='WifiLevels' alpha='35%'>\ue010</span><span font_family='WifiLevels'>\ue011</span>",
+                "<span font_family='WifiLevels' alpha='35%'>\ue010</span><span font_family='WifiLevels'>\ue012</span>",
+                "<span font_family='WifiLevels' alpha='35%'>\ue010</span><span font_family='WifiLevels'>\ue013</span>",
+                "<span font_family='WifiLevels' alpha='35%'>\ue010</span><span font_family='WifiLevels'>\ue014</span>"
+            ]
         }
     },
 
@@ -234,11 +248,12 @@
     },
 
     "bluetooth": {
-	    "format": " {status}",
-	    "format-disabled": "", // an empty format will hide the module
-	    "format-connected": " {num_connections}",
-	    "tooltip-format": "{device_alias}",
-	    "tooltip-format-connected": " {device_enumerate}",
-	    "tooltip-format-enumerate-connected": "{device_alias}"
+        "format": "\uf294",   // with nothing connected: just the icon, dimmed (style.css)
+        "format-disabled": "", // an empty format will hide the module
+        "format-connected": "\uf294  {num_connections}",
+        "on-click": "systemsettings kcm_bluetooth",   // KDE's Bluetooth settings: pair, connect, turn off
+        "tooltip-format": "Bluetooth {status}",
+        "tooltip-format-connected": "{device_enumerate}",
+        "tooltip-format-enumerate-connected": "{device_alias}"
     }
 }

@@ -1,10 +1,18 @@
 @import url("../../.cache/wal/colors-waybar.css");  /* ~/.cache/wal, relative to ~/.config/<app>/ */
 
+/* The same few values as the notification centre (swaync/style.css), so every pill matches */
+@define-color pill    alpha(@background, 0.35);  /* every pill and island */
+@define-color outline alpha(@foreground, 0.08);  /* the faint 1px edge round each one */
+@define-color hover   alpha(@foreground, 0.08);  /* an item under the mouse */
+@define-color muted   alpha(@foreground, 0.55);  /* quiet things: the tray chevron */
+@define-color divider alpha(@foreground, 0.14);  /* the short lines between items in an island */
+
 * {
     border-radius: 10px;
     font-family: "SF Pro Text", "JetBrainsMono Nerd Font Propo";
     font-weight: 500;
     font-size: 13px;
+    font-feature-settings: "tnum";   /* equal-width digits: 9% → 100% doesn't jiggle the bar */
     min-height: 0;
 }
 
@@ -13,7 +21,6 @@ window#waybar {
     color: @foreground;
 }
 
-/* spacing */
 .modules-left,
 .modules-center,
 .modules-right {
@@ -36,56 +43,34 @@ menu {
     background: alpha(@background, 0.94);
 }
 
-/* workspaces */
+/* ---- pills: single modules and the islands on the right ---- */
 
-#workspaces {
-    margin: 0px 6px;
-    padding: 0px;
-    background: alpha(@background, 0.15);
-}
-
-#workspaces button {
-    padding: 0 6px;
-    margin: 0;
-    color: alpha(@foreground, 0.4);
-}
-
-/* current workspace: a soft light pill, clearly visible but not loud */
-#workspaces button.active {
+#clock,
+#workspaces,
+#window,
+#custom-stash,
+#connect,
+#energy,
+#levels,
+#system {
     color: @foreground;
-    background: alpha(@foreground, 0.08);
-    border: 1px solid alpha(#ffffff, 0.06);
+    background: @pill;
+    border: 1px solid @outline;
+    margin: 0 4px;
 }
 
-#workspaces button.focused {
-    color: @foreground;
-    background: alpha(@background, 0.3);
-}
-
-#workspaces button.urgent {
-    color: @background;
-    background: @color1;
-}
-
-#workspaces button:hover {
-    background: alpha(@foreground, 0.08);
-    color: alpha(@foreground, 0.85);
-    border: none;
-}
-
-/* modules */
-
-#custom-power {
-    color: @foreground;
-    font-size: 16px;
-    padding: 0 10px;
-}
-
-#window {
-    font-family: "SF Pro Text";
-    color: white;
-    background: alpha(@background, 0.35);
+#clock,
+#window,
+#custom-stash {
     padding: 4px 10px;
+}
+
+/* islands sit a little further apart than the items inside them, so they read as groups */
+#connect,
+#energy,
+#levels,
+#system {
+    margin: 0 7px;
 }
 
 /* empty workspace: waybar puts .empty on the bar itself, not on #window */
@@ -97,76 +82,138 @@ window#waybar.empty #window,
     background: transparent;
 }
 
-#clock {
-    color: @foreground;
-    background: alpha(@background, 0.35);
-    padding: 4px 10px;
+#window {
+    color: white;
 }
 
-#custom-notification,
-#custom-stash,
-#custom-caffeine,
-#custom-power_profile,
-#custom-weather,
-#custom-locks,
-#battery,
-#pulseaudio,
-#network,
-#custom-net,
-#bluetooth,
-#temperature,
-#tray,
-#backlight {
-    color: @foreground;
-    background: alpha(@background, 0.35);
-    padding: 4px 10px;
-    margin: 0 4px;
+#custom-stash {
+    color: alpha(@foreground, 0.85);
 }
 
-/* very subtle outline on every pill */
-#workspaces,
-#window,
+/* Hover rule for the whole bar: anything you can click or scroll lights up under the mouse;
+   things you can't don't. Single pills keep their fill and get the tint laid over it. */
 #clock,
-#custom-stash,
-#custom-notification,
-#custom-caffeine,
-#custom-power_profile,
-#custom-weather,
-#custom-locks,
-#battery,
-#pulseaudio,
-#network,
+#window,
+#custom-stash {
+    transition: background-image 150ms ease;
+}
+#clock:hover,
+#window:hover,
+#custom-stash:hover {
+    background-image: linear-gradient(@hover, @hover);
+}
+
+/* ---- islands: the items inside share one pill, with a short line between them; each lights up
+   under the mouse (all of them can be clicked or scrolled) ---- */
+
 #custom-net,
 #bluetooth,
-#temperature,
+#battery,
+#custom-power_profile,
+#custom-caffeine,
+#backlight,
+#pulseaudio,
+#custom-trayhandle,
 #tray,
-#backlight {
-    border: 1px solid alpha(@foreground, 0.08);
+#custom-notification {
+    color: @foreground;
+    background: transparent;
+    padding: 4px 9px;
+    transition: background-color 150ms ease;
 }
 
-#custom-locks {
-    font-size: 18px;
-    padding-right: 14px;
-    padding-top: 0;
-    padding-bottom: 0;
+#custom-net:hover,
+#bluetooth:hover,
+#battery:hover,
+#custom-power_profile:hover,
+#custom-caffeine:hover,
+#backlight:hover,
+#pulseaudio:hover,
+#custom-notification:hover {
+    background-color: @hover;
 }
 
-/* critical states */
-
-#temperature.critical {
-    color: @color1;
+/* the line: on the left of every item but each island's first */
+#bluetooth,
+#custom-power_profile,
+#custom-caffeine,
+#pulseaudio,
+#custom-notification {
+    background-image: linear-gradient(@divider, @divider);
+    background-size: 1px 12px;
+    background-position: left center;
+    background-repeat: no-repeat;
 }
 
-/* caffeine pill: dim when off, accent tint while keeping the laptop awake */
-#custom-caffeine.off {
+/* Bluetooth: a dimmed icon until a device is connected, then lit with the count */
+#bluetooth {
+    color: @muted;
+}
+#bluetooth.connected {
     color: @foreground;
 }
 
-#custom-caffeine.awake,
-#custom-caffeine.always-on {
-    background: alpha(@color4, 0.45);
-    border-color: alpha(@foreground, 0.16);
+/* tray drawer: the chevron is quiet and brightens on hover (it opens the drawer, nothing to click);
+   the icons slide out to its left */
+#custom-trayhandle {
+    color: @muted;
+    padding: 4px 8px;
 }
+#traydrawer:hover #custom-trayhandle {
+    color: @foreground;
+}
+#tray {
+    padding: 4px 4px 4px 9px;
+}
+
+/* ---- workspaces: the active one's pill fades in and widens, the old one fades out and shrinks ---- */
+
+#workspaces {
+    padding: 0;
+}
+
+#workspaces button {
+    padding: 0 6px;
+    margin: 0;
+    color: alpha(@foreground, 0.4);
+    border: 1px solid transparent;
+    transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease, padding 220ms ease;
+}
+
+#workspaces button.active {
+    padding: 0 10px;
+    color: @foreground;
+    background: alpha(@foreground, 0.08);
+    border-color: alpha(#ffffff, 0.06);
+}
+
+#workspaces button.urgent {
+    color: @background;
+    background: @color1;
+}
+
+#workspaces button:hover {
+    background: @hover;
+    color: alpha(@foreground, 0.85);
+    box-shadow: none;
+}
+
+/* ---- power button: on its own, no pill; quiet until the mouse is on it ---- */
+
+#custom-power {
+    color: alpha(@foreground, 0.8);
+    font-size: 14px;
+    padding: 0 8px 0 10px;
+    margin-left: 6px;
+    transition: color 150ms ease;
+}
+#custom-power:hover {
+    color: @foreground;
+}
+
+/* ---- states ---- */
+
+/* caffeine: an empty cup when off; a full one, with its mode beside it, while keeping the laptop awake */
 
 /* screen recording pill (only shown while recording) */
 #custom-recording {
@@ -186,11 +233,6 @@ window#waybar.empty #window,
     padding: 4px 10px;
     margin: 0 4px;
     font-weight: 600;
-}
-
-/* hidden-windows count next to the workspaces */
-#custom-stash {
-    color: alpha(@foreground, 0.85);
 }
 
 /* quiet network icon (scripts/net-quiet.py): a 1px underline while a VPN carries the traffic */
