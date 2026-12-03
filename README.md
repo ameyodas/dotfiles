@@ -192,9 +192,12 @@ terminal commands, mouse back/forward buttons in every app, battery and media on
   `~/.config/autostart/nm-applet.desktop`. Networks that need more than a password (802.1X)
   are set up in network settings.
 - **Login screen** (`system/sddm/glass`): SDDM can't read your home, so `walset` runs
-  `hypr/scripts/wal-login.sh`, which copies the wallpaper and border accent to `/var/lib/dotfiles-login/`
-  (made yours by step 10); the theme reads it through `theme.conf.user`. Preview it without logging out:
-  `sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/glass`.
+  `hypr/scripts/wal-login.sh`, which copies the wallpaper and the apps' accent (grey, from wal-qt.py) to
+  `/var/lib/dotfiles-login/` (made yours by step 10); the theme reads it through `theme.conf.user`. It fades
+  in from black, keeps the password field on the primary monitor, and shows the session picker only
+  when the mouse is in the bottom-left corner. After editing `Main.qml`, reinstall it with
+  `sudo install -m 644 system/sddm/glass/Main.qml /usr/share/sddm/themes/glass/`. Preview it without
+  logging out: `sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/glass`.
 - **Boot splash** (`system/plymouth/glass`): baked into the initramfs, so after editing it re-run
   `sudo cp -r system/plymouth/glass /usr/share/plymouth/themes/ && sudo plymouth-set-default-theme -R glass`.
 - **Workspace overview** (`hypr/modules/overview.lua`): Hyprspace is compiled against your Hyprland; after a

@@ -1,6 +1,8 @@
 // Glass: SDDM login screen that matches the hyprlock lock screen (~/.config/hypr/hyprlock.conf).
 // Blurred, dimmed wallpaper; date and big clock above, a pill password field below; the session
-// picker bottom-left and power buttons bottom-right. Enter logs in, Esc clears the field.
+// picker bottom-left (shown on hover) and power buttons bottom-right. Enter logs in, Esc clears the
+// field. With more than one monitor, the field and the buttons are on the primary one only; the
+// others show the wallpaper and the clock. Fades in from black (the boot splash's) and out on login.
 import QtQuick
 import QtQuick.Effects
 
@@ -20,6 +22,8 @@ Rectangle {
     property int sessionIndex: sessionModel.lastIndex >= 0 ? sessionModel.lastIndex : 0
     property bool failed: false
     property bool busy: false
+    // SDDM draws this file once per monitor; primaryScreen is false on all but one ("undefined" in test mode)
+    readonly property bool primary: typeof primaryScreen === "undefined" || primaryScreen
 
     // Model rows, read through hidden delegates (SDDM's models only expose roles to delegates)
     Repeater { id: users; model: userModel
@@ -46,7 +50,7 @@ Rectangle {
             shake.restart()
             password.forceActiveFocus()
         }
-        function onLoginSucceeded() { root.busy = false }
+        function onLoginSucceeded() { root.busy = false; fadeOut.start() }
     }
 
     // ---- background: the desktop wallpaper, blurred and dimmed like hyprlock ----
@@ -105,6 +109,7 @@ Rectangle {
     // ---- who's logging in (click to switch when there's more than one user) ----
     Text {
         id: who
+        visible: root.primary
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: field.top
         anchors.bottomMargin: 14 * root.u
@@ -123,6 +128,7 @@ Rectangle {
     // ---- password pill ----
     Rectangle {
         id: field
+        visible: root.primary
         width: 220 * root.u; height: 38 * root.u
         radius: height / 2
         anchors.horizontalCenter: parent.horizontalCenter
@@ -160,8 +166,8 @@ Rectangle {
             selectionColor: Qt.alpha(root.accent, 0.4)
             clip: true
             focus: true
-            enabled: !root.busy
-            Component.onCompleted: forceActiveFocus()
+            enabled: !root.busy && root.primary
+            Component.onCompleted: if (root.primary) forceActiveFocus()
             onTextChanged: if (text.length) root.failed = false
             Keys.onReturnPressed: root.login()
             Keys.onEnterPressed: root.login()
@@ -183,45 +189,54 @@ Rectangle {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: field.bottom
         anchors.topMargin: 10 * root.u
-        visible: keyboard.capsLock
+        visible: keyboard.capsLock && root.primary
         font.family: root.uiFont
         font.pixelSize: 11 * root.u
         color: "#f0aa50"
         text: "Caps Lock is on"
     }
 
-    // ---- bottom-left: session (click to cycle) ----
-    Item {
+    // ---- bottom-left: session (click to cycle); hidden until the mouse is in that corner ----
+    MouseArea {
+        id: sessionCorner
+        visible: root.primary && sessions.count > 1
         anchors.left: parent.left; anchors.bottom: parent.bottom
-        anchors.leftMargin: 40 * root.u; anchors.bottomMargin: 36 * root.u
-        width: sessionRow.width; height: sessionRow.height
-        opacity: sessionMouse.containsMouse ? 1 : 0.75
-        Row {
-            id: sessionRow
-            spacing: 8 * root.u
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                font.family: root.iconFont; font.pixelSize: 15 * root.u
-                color: "white"; text: "󰍹"
+        width: Math.max(320 * root.u, sessionRow.width + 80 * root.u); height: 110 * root.u
+        hoverEnabled: true
+        cursorShape: sessionMouse.containsMouse ? Qt.PointingHandCursor : Qt.ArrowCursor
+        Item {
+            anchors.left: parent.left; anchors.bottom: parent.bottom
+            anchors.leftMargin: 40 * root.u; anchors.bottomMargin: 36 * root.u
+            width: sessionRow.width; height: sessionRow.height
+            opacity: sessionMouse.containsMouse ? 1 : sessionCorner.containsMouse ? 0.75 : 0
+            Behavior on opacity { NumberAnimation { duration: 180 } }
+            Row {
+                id: sessionRow
+                spacing: 8 * root.u
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    font.family: root.iconFont; font.pixelSize: 15 * root.u
+                    color: "white"; text: "󰍹"
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    font.family: root.uiFont; font.pixelSize: 14 * root.u
+                    color: "white"
+                    text: (sessions.count >= 0 ? root.sessionName() : "")
+                }
             }
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                font.family: root.uiFont; font.pixelSize: 14 * root.u
-                color: "white"
-                text: (sessions.count >= 0 ? root.sessionName() : "") + (sessions.count > 1 ? "  " : "")
+            MouseArea {
+                id: sessionMouse
+                anchors.fill: parent; anchors.margins: -8
+                hoverEnabled: true
+                onClicked: { root.sessionIndex = (root.sessionIndex + 1) % sessions.count; password.forceActiveFocus() }
             }
-        }
-        MouseArea {
-            id: sessionMouse
-            anchors.fill: parent; anchors.margins: -8
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: { root.sessionIndex = (root.sessionIndex + 1) % sessions.count; password.forceActiveFocus() }
         }
     }
 
     // ---- bottom-right: suspend, restart, shut down ----
     Row {
+        visible: root.primary
         anchors.right: parent.right; anchors.bottom: parent.bottom
         anchors.rightMargin: 40 * root.u; anchors.bottomMargin: 32 * root.u
         spacing: 22 * root.u
@@ -247,5 +262,16 @@ Rectangle {
                 }
             }
         }
+    }
+
+    // ---- fade: in from black (where the boot splash leaves off), out to black on login ----
+    Rectangle {
+        id: veil
+        anchors.fill: parent
+        color: "black"
+        opacity: 1
+        Component.onCompleted: fadeIn.start()
+        NumberAnimation { id: fadeIn; target: veil; property: "opacity"; to: 0; duration: 450; easing.type: Easing.OutCubic }
+        NumberAnimation { id: fadeOut; target: veil; property: "opacity"; to: 1; duration: 220; easing.type: Easing.InCubic }
     }
 }
