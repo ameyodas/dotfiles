@@ -79,7 +79,7 @@ Rectangle {
 
     // ---- date + clock ----
     Text {
-        id: date
+        id: dateLine         // not "date": that would shadow the timer's date property below, and the clock would stop
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: clock.top
         anchors.bottomMargin: -4 * root.u

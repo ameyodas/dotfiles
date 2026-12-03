@@ -7,14 +7,21 @@ Window.SetBackgroundBottomColor(0, 0, 0);
 cx = Window.GetX() + Window.GetWidth() / 2;
 cy = Window.GetY() + Window.GetHeight() / 2;
 
+// Layout. The logo (128 px) is a triangle, so its weight sits low: its centre of mass is 10 px
+// below the middle of its box. The box is centred 30 px above the screen's middle, which puts that
+// weight a little above centre, where the eye expects it. The spinner (16 px) hangs below with a
+// wide gap, small enough that the logo stays the one thing you see.
 logo.image = Image("logo.png");
 logo.sprite = Sprite(logo.image);
-logo.sprite.SetPosition(cx - logo.image.GetWidth() / 2, cy - logo.image.GetHeight() / 2 - 40, 10);
+logo_cy = cy - 30;
+logo_bottom = logo_cy + 64;
+logo.sprite.SetPosition(cx - logo.image.GetWidth() / 2, logo_cy - logo.image.GetHeight() / 2, 10);
 logo.sprite.SetOpacity(0);
 
 ring.image = Image("ring.png");
 ring.sprite = Sprite(ring.image);
-ring.sprite.SetPosition(cx - ring.image.GetWidth() / 2, cy + 70, 10);
+ring_cy = logo_bottom + 72;
+ring.sprite.SetPosition(cx - ring.image.GetWidth() / 2, ring_cy - ring.image.GetHeight() / 2, 10);
 ring.sprite.SetOpacity(0);
 
 frame = 0;
@@ -33,7 +40,8 @@ Plymouth.SetRefreshFunction(refresh_callback);
 // ---- password prompt (only shown for an encrypted disk) ----
 entry.image = Image("entry.png");
 entry.sprite = Sprite(entry.image);
-entry.sprite.SetPosition(cx - entry.image.GetWidth() / 2, cy + 60, 20);
+entry_y = logo_bottom + 58;
+entry.sprite.SetPosition(cx - entry.image.GetWidth() / 2, entry_y, 20);
 entry.sprite.SetOpacity(0);
 bullet.image = Image("bullet.png");
 label.sprite = Sprite();
@@ -51,14 +59,14 @@ fun display_password_callback(prompt, count) {
     entry.sprite.SetOpacity(1);
     label.image = Image.Text(prompt, 1, 1, 1, 0.7, "Sans 11");
     label.sprite.SetImage(label.image);
-    label.sprite.SetPosition(cx - label.image.GetWidth() / 2, cy + 30, 20);
+    label.sprite.SetPosition(cx - label.image.GetWidth() / 2, logo_bottom + 28, 20);
     label.sprite.SetOpacity(1);
     shown = Math.Min(count, 16);
     gap = 16;
     left = cx - (shown * gap) / 2 + (gap - bullet.image.GetWidth()) / 2;
     for (i = 0; i < 16; i++) {
         if (!global.bullets[i]) global.bullets[i] = Sprite(bullet.image);
-        global.bullets[i].SetPosition(left + i * gap, cy + 60 + entry.image.GetHeight() / 2 - bullet.image.GetHeight() / 2, 30);
+        global.bullets[i].SetPosition(left + i * gap, entry_y + entry.image.GetHeight() / 2 - bullet.image.GetHeight() / 2, 30);
         if (i < shown) global.bullets[i].SetOpacity(0.9); else global.bullets[i].SetOpacity(0);
     }
 }

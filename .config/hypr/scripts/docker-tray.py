@@ -14,6 +14,10 @@ Click it for:
 
 It follows `docker events`, so the menu changes the moment a container starts or stops; if the
 daemon goes away it hides and checks again every 10 s. Runs as docker-tray.service.
+
+Docker starts on demand (docker.socket: the first `docker` command starts it), so the tray never
+calls `docker` itself while the daemon is down: that alone would start it at every login. It asks
+systemd instead, which doesn't wake it, and picks Docker up within 10 s once something starts it.
 """
 import json
 import os
@@ -26,6 +30,11 @@ import gi
 gi.require_version("Gtk", "3.0")
 gi.require_version("AppIndicator3", "0.1")
 from gi.repository import AppIndicator3 as AI, Gio, GLib, Gtk  # noqa: E402
+
+def daemon_up():
+    """Is dockerd running? Asked of systemd, so it doesn't start Docker through its socket."""
+    return subprocess.run(["systemctl", "is-active", "--quiet", "docker.service"]).returncode == 0
+
 
 ICONS = os.path.join(os.path.dirname(os.path.realpath(__file__)), "icons")
 PROJECT = "com.docker.compose.project"
@@ -85,6 +94,8 @@ class Tray:
     def refresh(self):
         self.pending = None
         try:
+            if not daemon_up():
+                raise OSError("docker isn't running")
             out = subprocess.run(["docker", "ps", "-a", "--format", "{{json .}}"], capture_output=True,
                                  text=True, timeout=10).stdout
             self.containers = [json.loads(l) for l in out.splitlines() if l.strip()]
@@ -100,6 +111,9 @@ class Tray:
 
     def watch(self):
         """Follow container events; if the daemon isn't there, try again in 10 s."""
+        if not daemon_up():
+            GLib.timeout_add_seconds(10, lambda: (self.refresh(), self.watch()) and False)
+            return
         try:
             p = Gio.Subprocess.new(["docker", "events", "--filter", "type=container", "--format", "{{.Action}}"],
                                    Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE)
