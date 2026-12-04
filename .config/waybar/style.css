@@ -129,7 +129,12 @@ window#waybar.empty #window,
 #custom-caffeine:hover,
 #backlight:hover,
 #pulseaudio:hover,
-#custom-notification:hover {
+#custom-notification:hover,
+/* custom modules: waybar marks the box round the label as hovered, not the label itself */
+box:hover > #custom-net,
+box:hover > #custom-power_profile,
+box:hover > #custom-caffeine,
+box:hover > #custom-notification {
     background-color: @hover;
 }
 

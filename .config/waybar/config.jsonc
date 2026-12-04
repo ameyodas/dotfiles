@@ -71,6 +71,7 @@
     "hyprland/window": {
         "format": "{}",
         "on-click": "~/.config/hypr/scripts/window-menu.sh",   // window menu: float, pin, move, hide, close
+        "on-click-middle": "~/.config/hypr/scripts/window-menu.sh close",   // close it, like a browser tab
         "max-length": 60,
         "separate-outputs": true
     },
@@ -104,43 +105,50 @@
         }
     },
 
+    // Notification bell: empty when there's nothing, solid with a red dot when something's waiting,
+    // crossed out in Do Not Disturb. Click: the centre · right-click: Do Not Disturb · middle-click: clear all
     "custom/notification": {
-        "tooltip": false,
+        "tooltip": true,
         "format": "{icon}",
         "format-icons": {
             "notification": "<span foreground='red'><sup></sup></span>",
-            "none": "",
+            "none": "",
             "dnd-notification": "<span foreground='red'><sup></sup></span>",
             "dnd-none": "",
             "inhibited-notification": "<span foreground='red'><sup></sup></span>",
-            "inhibited-none": "",
+            "inhibited-none": "",
             "dnd-inhibited-notification": "<span foreground='red'><sup></sup></span>",
             "dnd-inhibited-none": ""
         },
         "return-type": "json",
         "exec-if": "which swaync-client",
-        "exec": "swaync-client -swb",
+        "exec": "~/.config/waybar/scripts/notifications.sh",   // swaync-client -swb, plus the tooltip
         "on-click": "swaync-client -t -sw",
         "on-click-right": "swaync-client -d -sw",
-        "escape": true
+        "on-click-middle": "swaync-client -C -sw"
     },
 
     // On its own, without a pill: it's a different kind of button from the rest
     "custom/power": {
         "format": "\uf011",
         "on-click": "~/.config/waybar/scripts/power-menu.sh",
-        "tooltip": false
+        "on-click-right": "sh -c 'pidof hyprlock || hyprlock'",   // lock now, skipping the menu
+        "tooltip-format": "<b>Power</b>\n<span size='small' alpha='45%'>click  menu   ·   right-click  lock</span>"
     },
     
-    // Power mode: leaf (Eco) / half-filled circle (Bal) / rocket (Perf), picked by the script's "alt"
+    // Power mode: leaf (Eco) / half-filled circle (Bal) / rocket (Perf), picked by the script's "alt".
+    // Click: next mode · scroll up: more power, down: less
     "custom/power_profile": {
         "exec": "~/.config/waybar/scripts/power-profile-icon.sh",
         "return-type": "json",
         "format": "{icon}  {text}",
         "format-icons": { "power-saver": "\uf06c", "balanced": "\uf042", "performance": "\uf135" },
         "interval": 5,
+        "signal": 11,
         "tooltip": true,
-        "on-click": "~/.config/waybar/scripts/power-profile.sh"
+        "on-click": "~/.config/waybar/scripts/power-profile.sh",
+        "on-scroll-up": "~/.config/waybar/scripts/power-profile.sh up",
+        "on-scroll-down": "~/.config/waybar/scripts/power-profile.sh down"
     },
 
     "tray": {
@@ -154,10 +162,12 @@
 
     "clock": {
         "format": "{:%a  %I:%M %p}",
+        "format-alt": "{:%a %d %b   %I:%M %p}",   // click: the date as well
         // tooltip: weekday, date · week, then the month (SF Mono keeps the columns straight).
         // Every date field is {0:...}: waybar passes one date, and a bare {:...} asks for the next value
-        // Scroll over the pill: previous / next month · right-click: the whole year · middle-click: back to today
-        "tooltip-format": "<span font_family='SF Pro Display' size='15pt' weight='bold'>{0:%A}</span>\n<span size='10.5pt' alpha='72%'>{0:%d %B %Y}</span><span size='10pt' alpha='40%'>   ·   week {0:%V}</span>\n\n<span font_family='SF Mono' size='10pt'>{calendar}</span>\n\n<span size='8.5pt' alpha='35%'>scroll  month   ·   right-click  year</span>",
+        // Click: the date in the bar · scroll over the pill: previous / next month · right-click: the
+        // whole year · middle-click: back to today
+        "tooltip-format": "<span font_family='SF Pro Display' size='15pt' weight='bold'>{0:%A}</span>\n<span size='10.5pt' alpha='72%'>{0:%d %B %Y}</span><span size='10pt' alpha='40%'>   ·   week {0:%V}</span>\n\n<span font_family='SF Mono' size='10pt'>{calendar}</span>\n\n<span size='small' alpha='45%'>click  date   ·   scroll  month   ·   right-click  year</span>",
         "calendar": {
             "mode": "month",
             "mode-mon-col": 3,
@@ -182,6 +192,8 @@
     "backlight": {
         "device": "intel_backlight",
         "format": "\uf185  {percent}%",
+        "tooltip-format": "<b>Brightness</b>  ·  {percent}%\n<span size='small' alpha='45%'>scroll  adjust   ·   click  night light</span>",
+        "on-click": "~/.config/hypr/scripts/nightlight.sh",   // warmer screen (hyprsunset), same as the swaync button
         "on-scroll-up": "brightnessctl set 1%+",
         "on-scroll-down": "brightnessctl set 1%-"
     },
@@ -197,16 +209,19 @@
         "format-charging": "\uf0e7  {capacity}%",
         "format-plugged": "\uf1e6  {capacity}%",
         "format-alt": "{icon}  {time}",
-        "format-icons": ["\uf244", "\uf243", "\uf242", "\uf241", "\uf240"]
+        "format-icons": ["\uf244", "\uf243", "\uf242", "\uf241", "\uf240"],
+        "tooltip-format": "<b>Battery</b>  ·  {capacity}%\n{timeTo}  ·  {power:.1f} W  ·  health {health}%\n<span size='small' alpha='45%'>click  time left</span>",
+        "tooltip-format-full": "<b>Battery</b>  ·  full\nhealth {health}%"
     },
 
     // Volume: the speaker with its waves lit by level, the rest dimmed (like the Wi-Fi arcs; the
     // WifiLevels font from scripts/build-wifi-font.py). Muted: all of it dimmed.
     "pulseaudio": {
         "format": "{icon}  {volume}%",
-        "tooltip": false,
+        "tooltip-format": "<b>{desc}</b>  ·  {volume}%\n<span size='small' alpha='45%'>scroll  adjust   ·   click  mute   ·   right-click  outputs</span>",
         "format-muted": "<span font_family='WifiLevels' alpha='35%'>\ue010</span>  <span alpha='60%'>Muted</span>",
         "on-click": "pamixer -t",
+        "on-click-right": "~/.config/rofi/scripts/audio.sh",   // pick the output / microphone, sound settings
         "on-scroll-up": "pamixer -i 5",
         "on-scroll-down": "pamixer -d 5",
         "scroll-step": 5,
@@ -251,9 +266,11 @@
         "format": "\uf294",   // with nothing connected: just the icon, dimmed (style.css)
         "format-disabled": "", // an empty format will hide the module
         "format-connected": "\uf294  {num_connections}",
-        "on-click": "systemsettings kcm_bluetooth",   // KDE's Bluetooth settings: pair, connect, turn off
-        "tooltip-format": "Bluetooth {status}",
-        "tooltip-format-connected": "{device_enumerate}",
-        "tooltip-format-enumerate-connected": "{device_alias}"
+        "on-click": "~/.config/rofi/scripts/bluetooth.sh",   // devices: connect, disconnect, turn off
+        "on-click-right": "systemsettings kcm_bluetooth",    // KDE's Bluetooth settings: pairing
+        "tooltip-format": "<b>Bluetooth</b>  ·  {status}\n<span size='small' alpha='45%'>click  devices   ·   right-click  settings</span>",
+        "tooltip-format-connected": "<b>Bluetooth</b>  ·  {num_connections} connected\n{device_enumerate}\n<span size='small' alpha='45%'>click  devices   ·   right-click  settings</span>",
+        "tooltip-format-enumerate-connected": "{device_alias}",
+        "tooltip-format-enumerate-connected-battery": "{device_alias}  ·  {device_battery_percentage}%"
     }
 }

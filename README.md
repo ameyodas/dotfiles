@@ -159,12 +159,28 @@ relative to its own file.
 
 The bar's right side is four islands: connections (Wi-Fi, Bluetooth), power (battery, power mode,
 caffeine), levels (brightness, volume) and apps (tray, notifications), then the power button. The
-tray icons hide behind a small `‹`; hover it and they slide out. Click Bluetooth for its settings, the power mode to
-cycle it, caffeine to keep the laptop awake. The old one-pill-per-module bar is in
+tray icons hide behind a small `‹`; hover it and they slide out. The old one-pill-per-module bar is in
 git tag `v1.5.0` (`git checkout v1.5.0 -- .config/waybar`).
 
-Also: click the window title on the bar for a window menu (float, pin, move, hide, close), an amber
-bar pill only when CPU / memory / temperature run hot, a calendar on the clock (scroll for other months, right-click for the whole year), low-battery alerts, volume/brightness/Caps Lock pop-ups, a "done" notification for long
+Every bar item follows one rule: click does the main thing or opens a quick menu, right-click opens
+the full settings, scroll changes a level; hover for a short tooltip that ends with a dim line of
+these hints.
+
+| Item | Click | Right-click | Scroll | Middle-click |
+|---|---|---|---|---|
+| Wi-Fi | networks menu | connections | | |
+| Bluetooth | devices menu (`rofi/scripts/bluetooth.sh`): connect / disconnect, battery, off | KDE Bluetooth settings | | |
+| Battery | time left | | | |
+| Power mode | next mode | | up: more power, down: less | |
+| Caffeine | next mode | off | | |
+| Brightness | night light | | brightness | |
+| Volume | mute | sound menu (`rofi/scripts/audio.sh`): output, microphone, settings | volume | |
+| Notifications | centre | Do Not Disturb | | clear all |
+| Clock | the date as well | the whole year | month | back to today |
+| Window title | window menu (float, pin, move, hide, close) | | | close the window |
+| Power button | power menu | lock | | |
+
+Also: an amber bar pill only when CPU / memory / temperature run hot, a calendar on the clock, low-battery alerts, volume/brightness/Caps Lock pop-ups, a "done" notification for long
 terminal commands, mouse back/forward buttons in every app, battery and media on the lock screen.
 
 ## Notes

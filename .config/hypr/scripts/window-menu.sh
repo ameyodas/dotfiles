@@ -1,5 +1,5 @@
 #!/bin/bash
-# Window menu: click the window title in the middle of the bar.
+# Window menu: click the window title in the middle of the bar (window-menu.sh close: middle-click, closes it).
 # Float/tile · pin on every workspace · fullscreen · center · move to a workspace · hide · close.
 source ~/.config/rofi/scripts/menu-lib.sh
 d() { hyprctl dispatch "$1" >/dev/null; }
@@ -7,6 +7,7 @@ d() { hyprctl dispatch "$1" >/dev/null; }
 w=$(hyprctl activewindow -j)
 addr=$(jq -r '.address // empty' <<<"$w"); [ -n "$addr" ] || exit 0
 W="window = \"address:$addr\""
+[ "$1" = close ] && { d "hl.dsp.window.close({ $W })"; exit 0; }   # middle-click on the title
 IFS=$'\t' read -r class title floating pinned fs ws < <(jq -r '[.class, .title, .floating, .pinned, .fullscreen, .workspace.id] | @tsv' <<<"$w")
 
 acts=(); ids=()

@@ -46,9 +46,9 @@ set_mode() {
 
 waybar_json() { # one line of JSON for the waybar custom module
     case "$(current)" in
-        awake)     printf '{"text":"  Awake","class":"awake","tooltip":"Caffeine: Awake\\nNo sleep; the screen still dims, locks and turns off\\nClick: next mode · Right-click: off"}\n' ;;
-        always-on) printf '{"text":"  Always On","class":"always-on","tooltip":"Caffeine: Always On\\nScreen stays on: no dim, lock, screen-off or sleep\\nClick: next mode · Right-click: off"}\n' ;;
-        *)         printf '{"text":"󰛊","class":"off","tooltip":"Caffeine: Off\\nNormal idle behaviour\\nClick: keep the laptop awake"}\n' ;;
+        awake)     printf '{"text":"  Awake","class":"awake","tooltip":"<b>Caffeine</b>  ·  Awake\\nNo sleep; the screen still dims and locks\\n<span size=\\"small\\" alpha=\\"45%%\\">click  next mode   ·   right-click  off</span>"}\n' ;;
+        always-on) printf '{"text":"  Always On","class":"always-on","tooltip":"<b>Caffeine</b>  ·  Always On\\nThe screen stays on, nothing sleeps\\n<span size=\\"small\\" alpha=\\"45%%\\">click  next mode   ·   right-click  off</span>"}\n' ;;
+        *)         printf '{"text":"󰛊","class":"off","tooltip":"<b>Caffeine</b>  ·  Off\\n<span size=\\"small\\" alpha=\\"45%%\\">click  keep the laptop awake</span>"}\n' ;;
     esac
 }
 

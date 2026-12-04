@@ -168,10 +168,10 @@ def main():
                 text += "<span alpha='55%' size='x-small' rise='3pt'> ●</span>"
                 classes.append("loss")
             if slow:
-                text += f"<span alpha='60%' size='small'> {latency:.0f}ms</span>"
+                text += f"<span alpha='60%' size='small'>  {latency:.0f}ms</span>"
                 classes.append("slow")
             if ACTIVITY and down_rate + up_rate > 50_000:
-                text += "<span alpha='45%' size='x-small'> ·</span>"
+                text += "<span alpha='45%' size='x-small'>  ·</span>"
             if vpn:
                 classes.append("vpn")
 
@@ -199,7 +199,7 @@ def main():
                 tip.append("Slow: the router itself is slow to answer (weak Wi-Fi?)")
             elif slow:
                 tip.append("Slow: the router is fine, the connection beyond it isn't")
-        tip.append("<span alpha='55%'>Click: Wi-Fi menu  ·  Right-click: connections</span>")
+        tip.append("<span size='small' alpha='45%'>click  networks   ·   right-click  connections</span>")
         print(json.dumps({"text": text, "tooltip": "\n".join(tip), "class": classes or ["ok"]}), flush=True)
         time.sleep(1)
 
