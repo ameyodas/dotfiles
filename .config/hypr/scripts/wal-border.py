@@ -48,3 +48,5 @@ _sp.run([os.path.join(os.path.dirname(os.path.abspath(__file__)), "wal-herdr.py"
 _sp.run([os.path.join(os.path.dirname(os.path.abspath(__file__)), "wal-qt.py")])
 # and mpv's controls (uosc), for each newly opened mpv
 _sp.run([os.path.join(os.path.dirname(os.path.abspath(__file__)), "wal-mpv.py")])
+# and Yazi (flavors/wal.yazi), for each newly opened Yazi
+_sp.run([os.path.join(os.path.dirname(os.path.abspath(__file__)), "wal-yazi.py")])

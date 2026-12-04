@@ -386,8 +386,8 @@ step_9() {
         printf '$wallpaper = %s\n' "$wp" > "$HOME/.cache/wallpaper/hyprlock.conf"
     fi
     run wal -q -n -i "$wp" && ok "palette generated from $(basename "$wp")"
-    # wal-border.py writes the window-border tint, the btop theme (wal-btop.py) and the Qt / GTK colours (wal-qt.py)
-    run python3 "$REPO/.config/hypr/scripts/wal-border.py" >/dev/null && ok "border tint, btop theme, Qt / GTK colours generated"
+    # wal-border.py writes the window-border tint, the btop and yazi themes (wal-btop.py, wal-yazi.py) and the Qt / GTK colours (wal-qt.py)
+    run python3 "$REPO/.config/hypr/scripts/wal-border.py" >/dev/null && ok "border tint, btop and yazi themes, Qt / GTK colours generated"
     on wallpicker && note "Change it any time with Super+W (wallpaper picker)."
 }
 
@@ -491,6 +491,9 @@ step_12() {
                 run "$HOME/.tmux/plugins/tpm/bin/install_plugins"
             fi
         else ok "tmux plugin manager present"; fi
+    fi
+    if on dev && have ya; then
+        run ya pkg install && ok "yazi plugins installed (.config/yazi/package.toml)"
     fi
     if on dev && have nvim && ask "Install Neovim plugins now (headless, takes a minute)?" N; then
         run nvim --headless "+Lazy! sync" +qa

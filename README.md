@@ -33,10 +33,10 @@ re-run: finished steps are skipped, and anything it replaces is moved to
 | 6 | Flatpak apps from [`packages/flatpak.txt`](packages/flatpak.txt) |
 | 7 | Symlinks every config, script, dotfile and the wallpapers into your home |
 | 8 | Theme: GTK / Qt / cursor settings, gsettings, the bar's Wi-Fi signal icons, font cache |
-| 9 | Pick a wallpaper; generates the pywal palette, window-border tint and btop theme |
+| 9 | Pick a wallpaper; generates the pywal palette, window-border tint and btop / yazi themes |
 | 10 | System services: NetworkManager, bluetooth, power-profiles-daemon, swayosd backend; SDDM + its Glass theme; the Plymouth boot splash |
 | 11 | Desktop services: waybar, swaync, swayosd, hypridle, battery alerts, Alt+Tab + your features' |
-| 12 | fish as login shell, your git name / email, tmux / Neovim plugins, the workspace overview plugin, Screenshots / Recordings / Notes folders |
+| 12 | fish as login shell, your git name / email, tmux / Neovim / yazi plugins, the workspace overview plugin, Screenshots / Recordings / Notes folders |
 
 ### Choosing features
 
@@ -207,6 +207,18 @@ terminal commands, mouse back/forward buttons in every app, battery and media on
   `~/.cache/wal/colors-mpv.conf`, which `mpv.conf` includes, so each newly opened mpv uses them.
 - btop's colours follow the wallpaper: `hypr/scripts/wal-btop.py` (run by `walset` through
   `wal-border.py`) writes `btop/themes/wal.theme`, which is git-ignored because it's generated.
+- **yazi** (`.config/yazi`; `y` in fish opens it, and quitting with `q` leaves the shell in the folder
+  you were in, `Q` doesn't): three panes in one thin rounded frame with a wide preview (`T` gives the
+  preview the full width), a small dot beside files git sees as changed and the branch on the status
+  line. Its colours follow the wallpaper: `hypr/scripts/wal-yazi.py` (run through `wal-border.py`) writes
+  the git-ignored `yazi/flavors/wal.yazi/flavor.toml`, with the window-border tint as the accent; each
+  newly opened yazi uses it. Plugins are listed in `yazi/package.toml` and fetched by `ya pkg install`
+  (step 12); `plugins/githead.yazi` is this repo's own. Keys beyond the defaults (`keymap.toml`):
+  `l` enters a folder or opens a file · `p` pastes into the folder under the cursor · `b b` bookmarks a
+  folder, `'` jumps to one · `C` compresses the selection (ouch) · `M` mounts / ejects drives ·
+  Ctrl+N drags the selection out to another app (ripdrag). Built in: `z` / `Z` fzf / zoxide jumps,
+  `gt` the trash (restore from there), `cc` copies the path, `J` / `K` scroll the preview, Markdown
+  previews through glow and audio / video details through mediainfo. F1 lists every key.
 - Apps open on fixed workspaces (music 10, Discord 9, Slack 8, Zen 7, Firefox 6, Claude 2): one line per
   app in `hypr/modules/workspaces.lua`, which also says how to make one open without switching to it.
 - Neovim's colours follow the wallpaper too: `nvim/lua/plugins/colorscheme.lua` gives tokyonight a

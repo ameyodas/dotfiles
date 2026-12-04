@@ -46,6 +46,9 @@ ripgrep
 tmux                      @dev
 neovim                    @dev
 yazi                      @dev
+ouch                      @dev        # yazi: compress the selection (C)
+glow                      @dev        # yazi: Markdown previews
+mediainfo                 @dev        # yazi: audio / video details in the preview
 btop
 fastfetch
 atuin                     @dev

@@ -1,14 +1,30 @@
-[status]
-separator_open = ""
-separator_close = ""
+# Yazi's colours come from the wallpaper: flavors/wal.yazi/flavor.toml, regenerated on every
+# walset by ~/.config/hypr/scripts/wal-yazi.py (run it by hand after editing it). Anything set
+# here wins over the flavor.
 
-[manager]
-cwd = { fg = "#a6adc8", bold = true }
+[flavor]
+dark  = "wal"
+light = "wal"
 
-hovered = { bg = "#313244" }
-selected = { fg = "#a6e3a1" }
+# Plugins' styles only work here, not in a flavor. Fixed colours: the bar's status ones, and
+# darkgray (the terminal's dim grey, which follows the wallpaper through kitty).
 
-preview_hovered = { underline = true }
+# git.yazi: a small dot beside changed files; nothing on clean or ignored ones
+[git]
+unstaged       = { fg = "#f0aa50" }
+updated        = { fg = "#f0aa50" }
+staged         = { fg = "#6ec882" }
+added          = { fg = "#6ec882" }
+untracked      = { fg = "darkgray" }
+deleted        = { fg = "#ed5f6e" }
+unstaged_sign  = "• "
+updated_sign   = "• "
+staged_sign    = "• "
+added_sign     = "• "
+untracked_sign = "◦ "
+deleted_sign   = "• "
+ignored_sign   = ""
 
-[border]
-fg = "#1e1e2e"
+# githead.yazi (this repo's): the branch on the right of the status line
+[githead]
+style = { fg = "darkgray" }

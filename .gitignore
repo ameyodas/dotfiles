@@ -47,11 +47,15 @@ kdeconnect/
 plasma-workspace/
 gnome-session/
 
-# Plugins fetched by their own managers (TPM installs these from tmux.conf)
+# Plugins fetched by their own managers (TPM installs these from tmux.conf; `ya pkg install` the
+# Yazi ones from package.toml, except githead, which lives here)
 .config/tmux/plugins/
+.config/yazi/plugins/*
+!.config/yazi/plugins/githead.yazi/
 
 # Personal state that lives next to configs
 .config/snip/snippets/
 
-# generated from the wallpaper by hypr/scripts/wal-btop.py
+# generated from the wallpaper by hypr/scripts/wal-btop.py and wal-yazi.py
 .config/btop/themes/wal.theme
+.config/yazi/flavors/wal.yazi/
