@@ -1,12 +1,18 @@
 # Text snippets (Super+; → pick one → it's typed into the app you were in).
-# Shift+Enter copies it to the clipboard instead. ~/.config/rofi/scripts/snippets.py reads this.
+# Shift+Enter copies it instead · Ctrl+E edits this file · Ctrl+Shift+E the private one.
+# Recently used ones come first. ~/.config/rofi/scripts/snippets.py reads this.
 #
 # Each snippet: a short key you search by, and its text. Text can span lines (""" ... """);
-# a new line is typed as Enter. Placeholders filled in when it's used:
+# a new line is typed as Enter. Optional: desc (shown instead of a multi-line text) and
+# icon (a Nerd Font glyph; otherwise one is picked from what it types). Placeholders, filled in
+# when the picker opens (the row shows exactly what will be typed):
 #   {date} 2026-12-03   {time} 14:05   {now} Thu 3 Dec 2026, 14:05   {iso} 2026-12-03T14:05:09+05:30
 #   {weekday} Thursday  {clip} the clipboard   {uuid} a new random UUID
 #   {cwd} the focused terminal's folder        {branch} its git branch
 # Write {{ and }} for literal braces.
+#
+# This file is in the public repo. Personal details (email, phone, address...) go in
+# snippets.local.toml beside it, which git ignores (Ctrl+Shift+E in the picker; shown with a lock).
 
 [[snippet]]
 key = "date"
@@ -27,37 +33,3 @@ text = "{iso}"
 [[snippet]]
 key = "uuid"
 text = "{uuid}"
-
-[[snippet]]
-key = "branch"
-text = "{branch}"
-
-[[snippet]]
-key = "cwd"
-text = "{cwd}"
-
-[[snippet]]
-key = "shrug"
-text = "¯\\_(ツ)_/¯"
-
-[[snippet]]
-key = "quote"
-desc = "the clipboard as a quote"
-text = "> {clip}"
-
-[[snippet]]
-key = "code"
-desc = "the clipboard in a code block"
-text = """```
-{clip}
-```"""
-
-[[snippet]]
-key = "todo"
-text = "TODO({date}): "
-
-[[snippet]]
-key = "sig"
-desc = "sign-off (edit me)"
-text = """Thanks,
-Your Name"""

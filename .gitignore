@@ -55,6 +55,7 @@ gnome-session/
 
 # Personal state that lives next to configs
 .config/snip/snippets/
+.config/hypr/snippets.local.toml
 
 # generated from the wallpaper by hypr/scripts/wal-btop.py and wal-yazi.py
 .config/btop/themes/wal.theme
