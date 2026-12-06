@@ -46,9 +46,9 @@ set_mode() {
 
 waybar_json() { # one line of JSON for the waybar custom module
     case "$(current)" in
-        awake)     printf '{"text":"<span size=\\"120%%\\" rise=\\"-1298\\"></span>  Awake","class":"awake","tooltip":"<b>Caffeine</b>  ·  Awake\\nNo sleep; the screen still dims and locks\\n<span size=\\"small\\" alpha=\\"45%%\\">click  next mode   ·   right-click  off</span>"}\n' ;;
-        always-on) printf '{"text":"<span size=\\"120%%\\" rise=\\"-1298\\"></span>  Always On","class":"always-on","tooltip":"<b>Caffeine</b>  ·  Always On\\nThe screen stays on, nothing sleeps\\n<span size=\\"small\\" alpha=\\"45%%\\">click  next mode   ·   right-click  off</span>"}\n' ;;
-        *)         printf '{"text":"<span size=\\"120%%\\" rise=\\"-1298\\"></span>","class":"off","tooltip":"<b>Caffeine</b>  ·  Off\\n<span size=\\"small\\" alpha=\\"45%%\\">click  keep the laptop awake</span>"}\n' ;;
+        awake)     printf '{"text":"<span font_family=\\"tabler-icons\\" size=\\"120%%\\" rise=\\"-1298\\"></span>  Awake","class":"awake","tooltip":"<b>Caffeine</b>  ·  Awake\\nNo sleep; the screen still dims and locks\\n<span size=\\"small\\" alpha=\\"45%%\\">click  next mode   ·   right-click  off</span>"}\n' ;;
+        always-on) printf '{"text":"<span font_family=\\"tabler-icons\\" size=\\"120%%\\" rise=\\"-1298\\"></span>  Always On","class":"always-on","tooltip":"<b>Caffeine</b>  ·  Always On\\nThe screen stays on, nothing sleeps\\n<span size=\\"small\\" alpha=\\"45%%\\">click  next mode   ·   right-click  off</span>"}\n' ;;
+        *)         printf '{"text":"<span font_family=\\"tabler-icons\\" size=\\"120%%\\" rise=\\"-1298\\"></span>","class":"off","tooltip":"<b>Caffeine</b>  ·  Off\\n<span size=\\"small\\" alpha=\\"45%%\\">click  keep the laptop awake</span>"}\n' ;;
     esac
 }
 

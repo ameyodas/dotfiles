@@ -25,7 +25,7 @@
         "drawer": { "transition-duration": 250, "children-class": "tray-child", "transition-left-to-right": false },
         "modules": ["custom/trayhandle", "tray"]
     },
-    "custom/trayhandle": { "format": "<span size='120%' rise='-1298'>\uea60</span>", "tooltip": false },
+    "custom/trayhandle": { "format": "<span font_family='tabler-icons' size='120%' rise='-1298'>\uea60</span>", "tooltip": false },
 
     // Screen recording pill: only visible while recording (Super+R). Click to stop.
     "custom/recording": {
@@ -80,12 +80,54 @@
         "tooltip": true
     },
 
+    // The focused window: [app icon, WhiteSur]  title  · app (dimmed). The title loses the app's own name
+    // ("Inbox — Zen Browser" -> Inbox · Zen) and is cut to seven words. Apps are the same table as the
+    // workspace buttons; others get a plain window icon and their app id. All done by the rules below
+    // (no script): waybar runs every rule that matches, in the sorted order of their text, each on the
+    // last one's result; the "(?:a){0}" ... "(?:f){0}" tags match nothing and only set that order.
     "hyprland/window": {
-        "format": "{}",
+        "format": "{class}|{title}",
         "on-click": "~/.config/hypr/scripts/window-menu.sh",   // window menu: float, pin, move, hide, close
         "on-click-middle": "~/.config/hypr/scripts/window-menu.sh close",   // close it, like a browser tab
-        "max-length": 60,
-        "separate-outputs": true
+        "max-length": 80,
+        "icon": true,          // the app's own icon from the icon theme (WhiteSur), drawn by waybar beside the text
+        "icon-size": 16,
+        "separate-outputs": true,
+        "rewrite": {
+            "(?:a){0}^\\|$": "",
+            "(?:b){0}(?:00){0}^(?:kitty|kitty-scratch|kitty-btop)\\|(?:\u25cf )?(.*?)$": "\u001f\uebef\u001fkitty\u001f$1",
+            "(?:b){0}(?:01){0}^(?:org\\.wezfurlong\\.wezterm)\\|(?:\u25cf )?(.*?)$": "\u001f\uebef\u001fWezTerm\u001f$1",
+            "(?:b){0}(?:02){0}^(?:com\\.mitchellh\\.ghostty)\\|(?:\u25cf )?(.*?)$": "\u001f\uebef\u001fGhostty\u001f$1",
+            "(?:b){0}(?:03){0}^(?:[^|\u001f]*zen[^|\u001f]*)\\|(?:\u25cf )?(.*?)(?: (?:\u2014|\u2013|-) (?:Zen(?: Browser)?))?$": "\u001f\ueb54\u001fZen\u001f$1",
+            "(?:b){0}(?:04){0}^(?:firefox|org\\.mozilla\\.firefox)\\|(?:\u25cf )?(.*?)(?: (?:\u2014|\u2013|-) (?:(?:Mozilla )?Firefox))?$": "\u001f\uecfd\u001fFirefox\u001f$1",
+            "(?:b){0}(?:05){0}^(?:chromium|google-chrome[^|\u001f]*)\\|(?:\u25cf )?(.*?)(?: (?:\u2014|\u2013|-) (?:Google Chrome|Chromium))?$": "\u001f\uec18\u001fChrome\u001f$1",
+            "(?:b){0}(?:06){0}^(?:org\\.kde\\.dolphin|dolphin)\\|(?:\u25cf )?(.*?)(?: (?:\u2014|\u2013|-) (?:Dolphin))?$": "\u001f\ueaad\u001fDolphin\u001f$1",
+            "(?:b){0}(?:07){0}^(?:thunar)\\|(?:\u25cf )?(.*?)(?: (?:\u2014|\u2013|-) (?:Thunar))?$": "\u001f\ueaad\u001fThunar\u001f$1",
+            "(?:b){0}(?:08){0}^(?:code|code-oss|code-url-handler)\\|(?:\u25cf )?(.*?)(?: (?:\u2014|\u2013|-) (?:Visual Studio Code|Code - OSS))?$": "\u001f\uf3a0\u001fVS Code\u001f$1",
+            "(?:b){0}(?:09){0}^(?:windsurf)\\|(?:\u25cf )?(.*?)(?: (?:\u2014|\u2013|-) (?:Windsurf))?$": "\u001f\uea77\u001fWindsurf\u001f$1",
+            "(?:b){0}(?:10){0}^(?:antigravity[^|\u001f]*)\\|(?:\u25cf )?(.*?)(?: (?:\u2014|\u2013|-) (?:Antigravity))?$": "\u001f\uea77\u001fAntigravity\u001f$1",
+            "(?:b){0}(?:11){0}^(?:com\\.anthropic\\.claude|claude[^|\u001f]*)\\|(?:\u25cf )?(.*?)$": "\u001f\uf6d7\u001fClaude\u001f$1",
+            "(?:b){0}(?:12){0}^(?:slack)\\|(?:\u25cf )?(.*?)(?: (?:\u2014|\u2013|-) (?:Slack))?$": "\u001f\uec72\u001fSlack\u001f$1",
+            "(?:b){0}(?:13){0}^(?:discord|vesktop|com\\.discordapp\\.discord)\\|(?:\u25cf )?(?:Discord \\| )?(.*?)(?: (?:\u2014|\u2013|-) (?:Discord))?$": "\u001f\uece3\u001fDiscord\u001f$1",
+            "(?:b){0}(?:14){0}^(?:spotify)\\|(?:\u25cf )?(.*?)$": "\u001f\ued03\u001fSpotify\u001f$1",
+            "(?:b){0}(?:15){0}^(?:[^|\u001f]*limusic[^|\u001f]*)\\|(?:\u25cf )?(.*?)$": "\u001f\ueafc\u001fMusic\u001f$1",
+            "(?:b){0}(?:16){0}^(?:org\\.kde\\.elisa|elisa)\\|(?:\u25cf )?(.*?)(?: (?:\u2014|\u2013|-) (?:Elisa))?$": "\u001f\ueafc\u001fElisa\u001f$1",
+            "(?:b){0}(?:17){0}^(?:org\\.kde\\.okular|okular)\\|(?:\u25cf )?(.*?)(?: (?:\u2014|\u2013|-) (?:Okular))?$": "\u001f\ufb10\u001fOkular\u001f$1",
+            "(?:b){0}(?:18){0}^(?:org\\.kde\\.gwenview|gwenview)\\|(?:\u25cf )?(.*?)(?: (?:\u2014|\u2013|-) (?:Gwenview))?$": "\u001f\ueb0a\u001fGwenview\u001f$1",
+            "(?:b){0}(?:19){0}^(?:imv|swappy)\\|(?:\u25cf )?(.*?)$": "\u001f\ueb0a\u001fImage\u001f$1",
+            "(?:b){0}(?:20){0}^(?:mpv)\\|(?:\u25cf )?(.*?)(?: (?:\u2014|\u2013|-) (?:mpv))?$": "\u001f\ueafa\u001fmpv\u001f$1",
+            "(?:b){0}(?:21){0}^(?:vlc)\\|(?:\u25cf )?(.*?)(?: (?:\u2014|\u2013|-) (?:VLC media player))?$": "\u001f\ufa78\u001fVLC\u001f$1",
+            "(?:b){0}(?:22){0}^(?:obsidian)\\|(?:\u25cf )?(.*?)(?: (?:\u2014|\u2013|-) (?:Obsidian.*))?$": "\u001f\ueb96\u001fObsidian\u001f$1",
+            "(?:b){0}(?:23){0}^(?:postman)\\|(?:\u25cf )?(.*?)$": "\u001f\ueffd\u001fPostman\u001f$1",
+            "(?:b){0}(?:24){0}^(?:pgadmin[^|\u001f]*)\\|(?:\u25cf )?(.*?)(?: (?:\u2014|\u2013|-) (?:pgAdmin.*))?$": "\u001f\uea88\u001fpgAdmin\u001f$1",
+            "(?:b){0}(?:25){0}^(?:org\\.pulseaudio\\.pavucontrol|pavucontrol)\\|(?:\u25cf )?(.*?)$": "\u001f\ueb51\u001fVolume\u001f$1",
+            "(?:b){0}(?:26){0}^(?:dev\\.ameyo\\.clipboardmanager)\\|(?:\u25cf )?(.*?)$": "\u001f\uea6f\u001fClipboard\u001f$1",
+            "(?:c){0}^(?:[^|\u001f]*\\.)?([^|.\u001f]+)\\|(.*?)(?: (?:\u2014|\u2013|-) \\1)?$": "\u001f\uefe6\u001f$1\u001f$2",
+            "(?:d){0}^(\u001f[^\u001f]*\u001f[^\u001f]*\u001f)((?:[^ ]+ ){6}[^ ]+) .+$": "$1$2 \u2026",
+            "(?:e){0}(?:1){0}^\u001f([^\u001f]*)\u001f([^\u001f]*)\u001f(\\2)$": "$3",
+            "(?:e){0}(?:2){0}^\u001f([^\u001f]*)\u001f([^\u001f]*)\u001f$": "$2",
+            "(?:f){0}^\u001f([^\u001f]*)\u001f([^\u001f]*)\u001f(.+)$": "$3<span alpha='45%'>  \u00b7  $2</span>"
+        }
     },
 
     "hyprland/workspaces": {
@@ -98,22 +140,35 @@
         // App icons after the number (Super+… opens them). Revert: ~/.config/rice-backup-2026-11-25/waybar-before-workspace-icons/
         "format": "{id}<span font_size='3.5pt'> </span>{windows}",   // small extra gap between number and icons
         "format-window-separator": "",
-        "window-rewrite-default": " <span size='120%' rise='-1298'></span>",
-        "window-rewrite": {
-            "class<kitty|kitty-scratch|kitty-btop|org.wezfurlong.wezterm|com.mitchellh.ghostty>": " <span size='120%' rise='-1298'></span>",
-            "class<.*zen.*|firefox|chromium|google-chrome.*>": " <span size='120%' rise='-1298'></span>",
-            "class<org.kde.dolphin|dolphin|thunar>": " <span size='120%' rise='-1298'></span>",
-            "class<Windsurf|windsurf|code-oss|Code|code|antigravity.*>": " <span size='120%' rise='-1298'></span>",
-            "class<com.anthropic.Claude|claude.*>": " <span size='120%' rise='-1298'></span>",
-            "class<Slack|slack>": " <span size='120%' rise='-1298'></span>",
-            "class<.*limusic.*|spotify|elisa>": " <span size='120%' rise='-1298'></span>",
-            "class<org.kde.okular|okular>": " ﬐",
-            "class<org.kde.gwenview|imv|swappy>": " <span size='120%' rise='-1298'></span>",
-            "class<mpv|vlc>": " <span size='120%' rise='-1298'></span>",
-            "class<obsidian>": " <span size='120%' rise='-1298'></span>",
-            "class<Postman|postman|pgadmin.*>": " <span size='120%' rise='-1298'></span>",
-            "class<org.pulseaudio.pavucontrol|pavucontrol>": " <span size='120%' rise='-1298'></span>",
-            "class<dev.ameyo.ClipboardManager>": " <span size='120%' rise='-1298'></span>"
+        "window-rewrite-default": " <span font_family='tabler-icons' size='120%' rise='-1298'>\uefe6</span>",
+        "window-rewrite": {   // app icons: the same table as the title pill (hyprland/window) and stash.sh
+            "class<kitty|kitty-scratch|kitty-btop>": " <span font_family='tabler-icons' size='120%' rise='-1298'>\uebef</span>",
+            "class<org.wezfurlong.wezterm>": " <span font_family='tabler-icons' size='120%' rise='-1298'>\uebef</span>",
+            "class<com.mitchellh.ghostty>": " <span font_family='tabler-icons' size='120%' rise='-1298'>\uebef</span>",
+            "class<.*zen.*>": " <span font_family='tabler-icons' size='120%' rise='-1298'>\ueb54</span>",
+            "class<firefox|org.mozilla.firefox>": " <span font_family='tabler-icons' size='120%' rise='-1298'>\uecfd</span>",
+            "class<chromium|google-chrome.*>": " <span font_family='tabler-icons' size='120%' rise='-1298'>\uec18</span>",
+            "class<org.kde.dolphin|dolphin>": " <span font_family='tabler-icons' size='120%' rise='-1298'>\ueaad</span>",
+            "class<thunar>": " <span font_family='tabler-icons' size='120%' rise='-1298'>\ueaad</span>",
+            "class<code|code-oss|code-url-handler>": " <span font_family='tabler-icons' size='120%' rise='-1298'>\uf3a0</span>",
+            "class<windsurf>": " <span font_family='tabler-icons' size='120%' rise='-1298'>\uea77</span>",
+            "class<antigravity.*>": " <span font_family='tabler-icons' size='120%' rise='-1298'>\uea77</span>",
+            "class<com.anthropic.claude|claude.*>": " <span font_family='tabler-icons' size='120%' rise='-1298'>\uf6d7</span>",
+            "class<slack>": " <span font_family='tabler-icons' size='120%' rise='-1298'>\uec72</span>",
+            "class<discord|vesktop|com.discordapp.discord>": " <span font_family='tabler-icons' size='120%' rise='-1298'>\uece3</span>",
+            "class<spotify>": " <span font_family='tabler-icons' size='120%' rise='-1298'>\ued03</span>",
+            "class<.*limusic.*>": " <span font_family='tabler-icons' size='120%' rise='-1298'>\ueafc</span>",
+            "class<org.kde.elisa|elisa>": " <span font_family='tabler-icons' size='120%' rise='-1298'>\ueafc</span>",
+            "class<org.kde.okular|okular>": " <span font_family='tabler-icons' size='120%' rise='-1298'>\ufb10</span>",
+            "class<org.kde.gwenview|gwenview>": " <span font_family='tabler-icons' size='120%' rise='-1298'>\ueb0a</span>",
+            "class<imv|swappy>": " <span font_family='tabler-icons' size='120%' rise='-1298'>\ueb0a</span>",
+            "class<mpv>": " <span font_family='tabler-icons' size='120%' rise='-1298'>\ueafa</span>",
+            "class<vlc>": " <span font_family='tabler-icons' size='120%' rise='-1298'>\ufa78</span>",
+            "class<obsidian>": " <span font_family='tabler-icons' size='120%' rise='-1298'>\ueb96</span>",
+            "class<postman>": " <span font_family='tabler-icons' size='120%' rise='-1298'>\ueffd</span>",
+            "class<pgadmin.*>": " <span font_family='tabler-icons' size='120%' rise='-1298'>\uea88</span>",
+            "class<org.pulseaudio.pavucontrol|pavucontrol>": " <span font_family='tabler-icons' size='120%' rise='-1298'>\ueb51</span>",
+            "class<dev.ameyo.clipboardmanager>": " <span font_family='tabler-icons' size='120%' rise='-1298'>\uea6f</span>"
         }
     },
 
@@ -123,14 +178,14 @@
         "tooltip": true,
         "format": "{icon}",
         "format-icons": {
-            "notification": "<span size='120%' rise='-1298'></span><span foreground='red'><sup><span size='120%' rise='-1298'></span></sup></span>",
-            "none": "<span size='120%' rise='-1298'></span>",
-            "dnd-notification": "<span size='120%' rise='-1298'></span><span foreground='red'><sup><span size='120%' rise='-1298'></span></sup></span>",
-            "dnd-none": "<span size='120%' rise='-1298'></span>",
-            "inhibited-notification": "<span size='120%' rise='-1298'></span><span foreground='red'><sup><span size='120%' rise='-1298'></span></sup></span>",
-            "inhibited-none": "<span size='120%' rise='-1298'></span>",
-            "dnd-inhibited-notification": "<span size='120%' rise='-1298'></span><span foreground='red'><sup><span size='120%' rise='-1298'></span></sup></span>",
-            "dnd-inhibited-none": "<span size='120%' rise='-1298'></span>"
+            "notification": "<span font_family='tabler-icons' size='120%' rise='-1298'></span><span foreground='red'><sup><span font_family='tabler-icons' size='120%' rise='-1298'></span></sup></span>",
+            "none": "<span font_family='tabler-icons' size='120%' rise='-1298'></span>",
+            "dnd-notification": "<span font_family='tabler-icons' size='120%' rise='-1298'></span><span foreground='red'><sup><span font_family='tabler-icons' size='120%' rise='-1298'></span></sup></span>",
+            "dnd-none": "<span font_family='tabler-icons' size='120%' rise='-1298'></span>",
+            "inhibited-notification": "<span font_family='tabler-icons' size='120%' rise='-1298'></span><span foreground='red'><sup><span font_family='tabler-icons' size='120%' rise='-1298'></span></sup></span>",
+            "inhibited-none": "<span font_family='tabler-icons' size='120%' rise='-1298'></span>",
+            "dnd-inhibited-notification": "<span font_family='tabler-icons' size='120%' rise='-1298'></span><span foreground='red'><sup><span font_family='tabler-icons' size='120%' rise='-1298'></span></sup></span>",
+            "dnd-inhibited-none": "<span font_family='tabler-icons' size='120%' rise='-1298'></span>"
         },
         "return-type": "json",
         "exec-if": "which swaync-client",
@@ -142,7 +197,7 @@
 
     // On its own, without a pill: it's a different kind of button from the rest
     "custom/power": {
-        "format": "<span size='120%' rise='-1298'>\ueb0d</span>",
+        "format": "<span font_family='tabler-icons' size='120%' rise='-1298'>\ueb0d</span>",
         "on-click": "~/.config/waybar/scripts/power-menu.sh",
         "on-click-right": "sh -c 'pidof hyprlock || hyprlock'",   // lock now, skipping the menu
         "tooltip-format": "<b>Power</b>\n<span size='small' alpha='45%'>click  menu   ·   right-click  lock</span>"
@@ -154,7 +209,7 @@
         "exec": "~/.config/waybar/scripts/power-profile-icon.sh",
         "return-type": "json",
         "format": "{icon}  {text}",
-        "format-icons": { "power-saver": "<span size='120%' rise='-1298'>\ued4f</span>", "balanced": "<span size='120%' rise='-1298'>\ueff3</span>", "performance": "<span size='120%' rise='-1298'>\uec45</span>" },
+        "format-icons": { "power-saver": "<span font_family='tabler-icons' size='120%' rise='-1298'>\ued4f</span>", "balanced": "<span font_family='tabler-icons' size='120%' rise='-1298'>\ueff3</span>", "performance": "<span font_family='tabler-icons' size='120%' rise='-1298'>\uec45</span>" },
         "interval": 5,
         "signal": 11,
         "tooltip": true,
@@ -203,7 +258,7 @@
 
     "backlight": {
         "device": "intel_backlight",
-        "format": "<span size='120%' rise='-1298'>\ueb30</span>  {percent}%",
+        "format": "<span font_family='tabler-icons' size='120%' rise='-1298'>\ueb30</span>  {percent}%",
         "tooltip-format": "<b>Brightness</b>  ·  {percent}%\n<span size='small' alpha='45%'>scroll  adjust   ·   click  night light</span>",
         "on-click": "~/.config/hypr/scripts/nightlight.sh",   // warmer screen (hyprsunset), same as the swaync button
         "on-scroll-up": "brightnessctl set 1%+",
@@ -218,10 +273,10 @@
             "critical": 10
         },
         "format": "{icon}  {capacity}%",
-        "format-charging": "<span size='120%' rise='-1298'>\uea38</span>  {capacity}%",
-        "format-plugged": "<span size='120%' rise='-1298'>\uebd9</span>  {capacity}%",
+        "format-charging": "<span font_family='tabler-icons' size='120%' rise='-1298'>\uea38</span>  {capacity}%",
+        "format-plugged": "<span font_family='tabler-icons' size='120%' rise='-1298'>\uebd9</span>  {capacity}%",
         "format-alt": "{icon}  {time}",
-        "format-icons": ["<span size='120%' rise='-1298'>\uea34</span>", "<span size='120%' rise='-1298'>\uea2f</span>", "<span size='120%' rise='-1298'>\uea30</span>", "<span size='120%' rise='-1298'>\uea31</span>", "<span size='120%' rise='-1298'>\uea32</span>"],
+        "format-icons": ["<span font_family='tabler-icons' size='120%' rise='-1298'>\uea34</span>", "<span font_family='tabler-icons' size='120%' rise='-1298'>\uea2f</span>", "<span font_family='tabler-icons' size='120%' rise='-1298'>\uea30</span>", "<span font_family='tabler-icons' size='120%' rise='-1298'>\uea31</span>", "<span font_family='tabler-icons' size='120%' rise='-1298'>\uea32</span>"],
         "tooltip-format": "<b>Battery</b>  ·  {capacity}%\n{timeTo}  ·  {power:.1f} W  ·  health {health}%\n<span size='small' alpha='45%'>click  time left</span>",
         "tooltip-format-full": "<b>Battery</b>  ·  full\nhealth {health}%"
     },
@@ -238,9 +293,9 @@
         "on-scroll-down": "pamixer -d 5",
         "scroll-step": 5,
         "format-icons": {
-            "headphone": "<span size='120%' rise='-1298'>\ueabd</span>",
-            "hands-free": "<span size='120%' rise='-1298'>\ueabd</span>",
-            "headset": "<span size='120%' rise='-1298'>\ueabd</span>",
+            "headphone": "<span font_family='tabler-icons' size='120%' rise='-1298'>\ueabd</span>",
+            "hands-free": "<span font_family='tabler-icons' size='120%' rise='-1298'>\ueabd</span>",
+            "headset": "<span font_family='tabler-icons' size='120%' rise='-1298'>\ueabd</span>",
             "default": [
                 "<span font_family='WifiLevels' size='120%' rise='-1298' alpha='35%'>\ue010</span><span font_family='WifiLevels' size='120%' rise='-1298'>\ue011</span>",
                 "<span font_family='WifiLevels' size='120%' rise='-1298' alpha='35%'>\ue010</span><span font_family='WifiLevels' size='120%' rise='-1298'>\ue012</span>",
@@ -252,8 +307,8 @@
 
     // "pulseaudio#microphone": {
     //     "format": "{format_source}",
-    //     "format-source": "<span size='120%' rise='-1298'></span> {volume}%",
-    //     "format-source-muted": "<span size='120%' rise='-1298'></span> Muted",
+    //     "format-source": "<span font_family='tabler-icons' size='120%' rise='-1298'></span> {volume}%",
+    //     "format-source-muted": "<span font_family='tabler-icons' size='120%' rise='-1298'></span> Muted",
     //     "on-click": "pamixer --default-source -t",
     //     "on-scroll-up": "pamixer --default-source -i 5",
     //     "on-scroll-down": "pamixer --default-source -d 5",
@@ -275,9 +330,9 @@
     },
 
     "bluetooth": {
-        "format": "<span size='120%' rise='-1298'>\uea37</span>",   // with nothing connected: just the icon, dimmed (style.css)
+        "format": "<span font_family='tabler-icons' size='120%' rise='-1298'>\uea37</span>",   // with nothing connected: just the icon, dimmed (style.css)
         "format-disabled": "", // an empty format will hide the module
-        "format-connected": "<span size='120%' rise='-1298'>\uea37</span>  {num_connections}",
+        "format-connected": "<span font_family='tabler-icons' size='120%' rise='-1298'>\uea37</span>  {num_connections}",
         "on-click": "~/.config/rofi/scripts/bluetooth.sh",   // devices: connect, disconnect, turn off
         "on-click-right": "systemsettings kcm_bluetooth",    // KDE's Bluetooth settings: pairing
         "tooltip-format": "<b>Bluetooth</b>  ·  {status}\n<span size='small' alpha='45%'>click  devices   ·   right-click  settings</span>",

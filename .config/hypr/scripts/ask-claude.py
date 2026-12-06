@@ -193,7 +193,7 @@ class Ask(Gtk.Application):
                       margin_top=16, margin_bottom=14, margin_start=18, margin_end=18)
         win.set_child(box)
 
-        head = Gtk.Label(xalign=0, use_markup=True, label='<span font_family="tabler-icons" size="120%" rise="-1198"></span>  Ask Claude' + GLib.markup_escape_text(
+        head = Gtk.Label(xalign=0, use_markup=True, label='<span font_family="tabler-icons" size="120%" rise="-1198"></span>  Ask Claude' + GLib.markup_escape_text(
             f"  ·  from {self.origin.get('class', '')}" if self.can_replace and self.origin.get("class")
             else "  ·  from the clipboard" if self.text else ""))
         head.add_css_class("head")

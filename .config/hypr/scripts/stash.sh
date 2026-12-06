@@ -12,9 +12,33 @@ stashed() { hyprctl clients -j | jq -c --arg ws "$WS" '[.[] | select(.workspace.
 
 icon_for() {   # class -> Tabler icon (same set as the workspace buttons)
     case "${1,,}" in
-        kitty*|*wezterm*|*ghostty*) echo  ;;  *zen*|firefox|chromium*) echo  ;;
-        *dolphin*) echo  ;;  *windsurf*|code*|*antigravity*) echo  ;;  *claude*) echo  ;;
-        *slack*) echo  ;;  *limusic*|spotify) echo  ;;  *okular*) echo ﬐ ;;  mpv|vlc) echo  ;;
+        kitty|kitty-scratch|kitty-btop) echo  ;;   # kitty
+        org.wezfurlong.wezterm) echo  ;;   # WezTerm
+        com.mitchellh.ghostty) echo  ;;   # Ghostty
+        *zen*) echo  ;;   # Zen
+        firefox|org.mozilla.firefox) echo  ;;   # Firefox
+        chromium|google-chrome*) echo  ;;   # Chrome
+        org.kde.dolphin|dolphin) echo  ;;   # Dolphin
+        thunar) echo  ;;   # Thunar
+        code|code-oss|code-url-handler) echo  ;;   # VS Code
+        windsurf) echo  ;;   # Windsurf
+        antigravity*) echo  ;;   # Antigravity
+        com.anthropic.claude|claude*) echo  ;;   # Claude
+        slack) echo  ;;   # Slack
+        discord|vesktop|com.discordapp.discord) echo  ;;   # Discord
+        spotify) echo  ;;   # Spotify
+        *limusic*) echo  ;;   # Music
+        org.kde.elisa|elisa) echo  ;;   # Elisa
+        org.kde.okular|okular) echo ﬐ ;;   # Okular
+        org.kde.gwenview|gwenview) echo  ;;   # Gwenview
+        imv|swappy) echo  ;;   # Image
+        mpv) echo  ;;   # mpv
+        vlc) echo 喝 ;;   # VLC
+        obsidian) echo  ;;   # Obsidian
+        postman) echo  ;;   # Postman
+        pgadmin*) echo  ;;   # pgAdmin
+        org.pulseaudio.pavucontrol|pavucontrol) echo  ;;   # Volume
+        dev.ameyo.clipboardmanager) echo  ;;   # Clipboard
         *) echo  ;;
     esac
 }
@@ -47,5 +71,5 @@ waybar)
     list=$(stashed); n=$(jq length <<<"$list")
     if [ "$n" -eq 0 ]; then echo '{"text":"","class":"empty"}'; exit 0; fi
     tip=$(jq -r '[.[] | .title // .class] | join("\\n")' <<<"$list" | sed 's/"/\\"/g')
-    printf '{"text":"<span size=\\"120%%\\" rise=\\"-1298\\"></span> %d","class":"stashed","tooltip":"Hidden windows (click to bring back):\\n%s"}\n' "$n" "$tip" ;;
+    printf '{"text":"<span font_family=\\"tabler-icons\\" size=\\"120%%\\" rise=\\"-1298\\"></span> %d","class":"stashed","tooltip":"Hidden windows (click to bring back):\\n%s"}\n' "$n" "$tip" ;;
 esac

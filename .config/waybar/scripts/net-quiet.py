@@ -37,9 +37,9 @@ VIRTUAL = re.compile(r"^(lo|tun|tap|wg|tailscale|ppp|vpn|proton|nordlynx|docker|
 WIFI = ["<span font_family='WifiLevels' size='120%' rise='-1298' alpha='{dim}'></span><span font_family='WifiLevels' size='120%' rise='-1298' alpha='{lit}'></span>",
         "<span font_family='WifiLevels' size='120%' rise='-1298' alpha='{dim}'></span><span font_family='WifiLevels' size='120%' rise='-1298' alpha='{lit}'></span>",
         "<span font_family='WifiLevels' size='120%' rise='-1298' alpha='{lit}'></span>"]
-ETHERNET = "<span alpha='{lit}'>\U0000f09f</span>"        # nf-md-ethernet
-WIFI_OFF = "<span alpha='55%'>\U0000ecfa</span>"          # nf-md-wifi_off
-ETHERNET_OFF = "<span alpha='55%'>\U0000f414</span>"      # nf-md-ethernet_off
+ETHERNET = "<span font_family='tabler-icons' size='120%' rise='-1298' alpha='{lit}'>\U0000f09f</span>"        # Tabler network
+WIFI_OFF = "<span font_family='tabler-icons' size='120%' rise='-1298' alpha='55%'>\U0000ecfa</span>"          # Tabler wifi-off
+ETHERNET_OFF = "<span font_family='tabler-icons' size='120%' rise='-1298' alpha='55%'>\U0000f414</span>"      # Tabler network-off
 
 lock = threading.Lock()
 pings = {"router": None, "internet": collections.deque(maxlen=10)}  # rtt in ms, or None = lost

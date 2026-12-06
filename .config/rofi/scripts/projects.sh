@@ -26,7 +26,7 @@ i=$(printf '%s\n' "${rows[@]}" | menu "Projects · ${#repos[@]} repos in ~/dev" 
 [ -n "$i" ] || exit 0
 p=${repos[$i]}; name=$(basename "$p")
 
-acts=("$(row  'Open in Windsurf')" "$(row  'Terminal here')" "$(row  'Windsurf + terminal')" "$(row  'Show in Files')" "$(row  'Copy path' "$p")")
+acts=("$(row  'Open in Windsurf')" "$(row  'Terminal here')" "$(row  'Windsurf + terminal')" "$(row  'Show in Files')" "$(row  'Copy path' "$p")")
 a=$(printf '%s\n' "${acts[@]}" | menu "$name · ${p/#$HOME/\~}" 400 5)
 term() { setsid kitty --directory "$p" --title "$name" >/dev/null 2>&1 < /dev/null & }
 case "$a" in

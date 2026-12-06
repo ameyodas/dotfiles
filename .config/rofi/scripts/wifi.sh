@@ -82,7 +82,7 @@ current_menu() {   # current_menu <ssid> <signal> <security>
 IP $ip · gateway ${gw:-–}
 DNS ${dns:-–} · $IFACE" ;;
         3) local yes
-           yes=$(printf '%s\n' "$(row "$I_FORGET" "Forget $ssid" '' "$RED")" "$(row '' 'Keep it')" |
+           yes=$(printf '%s\n' "$(row "$I_FORGET" "Forget $ssid" '' "$RED")" "$(row '' 'Keep it')" |
                  menu "Forget $ssid? Its saved password is deleted" 380 2)
            [ "$yes" = 0 ] && attempt "Forgetting $ssid" "Forgot $ssid" nmcli connection delete id "${SAVED[$ssid]:-$ssid}" ;;
     esac

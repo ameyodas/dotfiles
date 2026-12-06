@@ -173,16 +173,28 @@ Rectangle {
             Keys.onEnterPressed: root.login()
             Keys.onEscapePressed: text = ""
         }
-        Text {     // placeholder, or why the last try failed
+        Row {      // placeholder, or why the last try failed
             anchors.centerIn: parent
             visible: password.text.length === 0
-            font.family: root.uiFont
-            font.pixelSize: 12 * root.u
-            color: Qt.rgba(1, 1, 1, root.failed ? 0.87 : 0.67)
-            textFormat: Text.PlainText
-            text: root.busy ? "Signing in…"
-                : root.failed ? "Wrong password"
-                : "  Enter password"
+            spacing: 6 * root.u
+            Text {     // lock icon: its own label in the icon font (inside SF Pro text another font's glyph shows)
+                anchors.verticalCenter: parent.verticalCenter
+                visible: !root.busy && !root.failed
+                font.family: root.iconFont
+                font.pixelSize: 14.4 * root.u      // 1.2 x the text beside it, like every icon on the desktop
+                color: Qt.rgba(1, 1, 1, 0.67)
+                text: ""
+            }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                font.family: root.uiFont
+                font.pixelSize: 12 * root.u
+                color: Qt.rgba(1, 1, 1, root.failed ? 0.87 : 0.67)
+                textFormat: Text.PlainText
+                text: root.busy ? "Signing in…"
+                    : root.failed ? "Wrong password"
+                    : "Enter password"
+            }
         }
     }
     Text {

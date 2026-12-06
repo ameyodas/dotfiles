@@ -18,7 +18,7 @@ if [ "$pinned" = true ]; then add  'Unpin' 'only on this workspace again' '' 
 else                          add  'Pin' 'floats on every workspace' '' pin; fi
 if [ "$fs" != 0 ] && [ "$fs" != false ]; then add  'Exit fullscreen' '' '' fullscreen
 else                                           add  'Fullscreen' '' '' fullscreen; fi
-[ "$floating" = true ] && add  'Center' '' '' center
+[ "$floating" = true ] && add  'Center' '' '' center
 add  'Move to workspace…' "now on $ws" '' move
 add  'Hide' 'Super+Shift+H brings it back' '' hide
 add  'Close' '' '#ed5f6e' close

@@ -100,16 +100,16 @@ def entries():
         ("wallpaper-random", "", "Random wallpaper", "", f"{HYPR}/wallpaper-picker.py --random"),
         ("blur", "", "Blur", on_off(st["blur"]),
          lua('require("modules.palette").toggle("blur")')),
-        ("animations", "", "Animations", on_off(st["anim"]),
+        ("animations", "", "Animations", on_off(st["anim"]),
          lua('require("modules.palette").toggle("animations")')),
         ("gaps", "", "Gaps between windows", on_off(st["gaps"] != "0"),
          lua('require("modules.palette").toggle("gaps")')),
-        ("dim", "", "Dim other windows", on_off(st["dim"]),
+        ("dim", "", "Dim other windows", on_off(st["dim"]),
          lua('require("modules.palette").toggle("dim")')),
-        ("island", "", "Dynamic island", on_off(st["island"]), f"{HYPR}/island.sh toggle"),
+        ("island", "﫢", "Dynamic island", on_off(st["island"]), f"{HYPR}/island.sh toggle"),
         # off stays off after a restart. Not `systemctl disable`: that also deletes the unit's
         # symlink into the dotfiles repo, so only the autostart link is removed.
-        ("corners", "", "Hot corners", on_off(st["corners"]),
+        ("corners", "", "Hot corners", on_off(st["corners"]),
          "sh -c 'if systemctl --user is-active -q hot-corners.service; then systemctl --user stop hot-corners.service;"
          " rm -f ~/.config/systemd/user/graphical-session.target.wants/hot-corners.service;"
          " else systemctl --user enable --now hot-corners.service; fi'"),
@@ -126,7 +126,7 @@ def entries():
         ("sounds", "", "System sounds", on_off(st["sounds"]), f"{HYPR}/sound.sh toggle"),
         ("sound-theme", "", "Sound theme (next)", st["sound_theme"], f"{HYPR}/sound.sh theme next"),
         ("phone", "", "Phone (KDE Connect)", "", f"{ROFI}/phone.sh"),
-        ("dotfiles", "", "Edit dotfiles", "", f"kitty --directory {os.path.realpath(os.path.join(os.path.dirname(os.path.realpath(__file__)), '../../..'))} nvim ."),
+        ("dotfiles", "", "Edit dotfiles", "", f"kitty --directory {os.path.realpath(os.path.join(os.path.dirname(os.path.realpath(__file__)), '../../..'))} nvim ."),
         ("reload", "", "Reload Hyprland", "", "hyprctl reload"),
         ("waybar", "", "Restart the bar", "", "systemctl --user restart waybar.service"),
         ("suspend", "", "Suspend", "", "systemctl suspend"),
@@ -149,14 +149,14 @@ def entries():
 
 def icon_for(desc):
     d = desc.lower()
-    for words, icon in [(("monitor", "btop", "widget"), ""), (("terminal", "drop-down"), ""), (("close",), ""), (("lock",), ""),
+    for words, icon in [(("monitor", "btop", "widget"), ""), (("terminal", "drop-down"), ""), (("close",), ""), (("lock",), ""),
                         (("screenshot",), ""), (("recording",), ""), (("clipboard",), ""),
                         (("wallpaper",), ""), (("launcher",), ""), (("file",), ""),
                         (("music", "play"), ""), (("volume", "mute"), ""), (("brightness",), ""),
                         (("workspace", "overview"), ""), (("focus",), ""), (("note",), ""),
-                        (("color",), ""), (("text", "ocr"), ""), (("ssh",), ""), (("project",), ""),
+                        (("color",), ""), (("text", "ocr"), ""), (("ssh",), ""), (("project",), "羅"),
                         (("browser", "zen"), ""), (("notification",), ""), (("power",), ""),
-                        (("hide", "hidden", "minimize"), ""),
+                        (("hide", "hidden", "minimize"), ""),
                         (("full", "maxim"), ""), (("float", "tile"), ""), (("shortcut",), "")]:
         if any(w in d for w in words):
             return icon

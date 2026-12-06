@@ -47,7 +47,7 @@ IDLE_CLOSE = 60               # open with no input for this long -> close (never
 # tile colours per folder (same hues as the sysmon rings), picked by the parent folder's name
 TINTS = [("rgba(107, 212, 250, 0.18)", "#9fe0ff"), ("rgba(176, 153, 252, 0.20)", "#c9bbff"),
          ("rgba(122, 227, 181, 0.18)", "#a6f0cf"), ("rgba(250, 184, 92, 0.18)", "#fcd29a")]
-I_SEARCH, I_CODE, I_TERM, I_FOLDER, I_COPY = "\U0000fdaa", "\U0000f3a0", "\U0000ebef", "\U0000eaad", "\U0000ea7a"
+I_SEARCH, I_CODE, I_TERM, I_FOLDER, I_COPY = "\U0000fdaa", "\U0000ea77", "\U0000ebef", "\U0000eaad", "\U0000ea7a"
 
 CSS = """
 window.projects, window.projects.background {

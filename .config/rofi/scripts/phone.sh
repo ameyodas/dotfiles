@@ -27,7 +27,7 @@ id=$(kdeconnect-cli -a --id-only 2>/dev/null | head -1)              # reachable
 if [ -z "$id" ]; then
     name=$(kdeconnect-cli -l --name-only 2>/dev/null | head -1)
     choice=$(menu "${name:-Phone} · not connected" \
-        "$(row  'Try again')" "$(row  'Open KDE Connect settings')")
+        "$(row  'Try again')" "$(row  'Open KDE Connect settings')")
     case "$choice" in
         0) kdeconnect-cli --refresh >/dev/null 2>&1; sleep 2; exec "$0" ;;
         1) setsid kdeconnect-app >/dev/null 2>&1 < /dev/null & ;;

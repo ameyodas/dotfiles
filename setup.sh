@@ -397,6 +397,9 @@ step_10() {
     ask "Enable them?" Y || return 0
     local s
     for s in $list; do run sudo systemctl enable --now "$s.service" && ok "$s"; done
+    # Tabler icons: only its regular file, for every user (the login screen runs as sddm)
+    run sudo install -Dm 644 "$REPO/system/fontconfig/60-tabler-icons-regular.conf" /etc/fonts/conf.d/60-tabler-icons-regular.conf \
+        && ok "Tabler icons: regular file only, system-wide"
     if on sddm; then
         if systemctl is-enabled display-manager.service >/dev/null 2>&1 && ! systemctl is-enabled sddm.service >/dev/null 2>&1; then
             warn "Another login manager is enabled; leaving it. Pick Hyprland in its session menu."

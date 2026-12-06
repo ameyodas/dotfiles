@@ -123,8 +123,11 @@ built from Tabler's Wi-Fi and speaker icons by `waybar/scripts/build-wifi-font.p
 **Icons.** Everything outside the terminal draws its icons from [Tabler](https://tabler.io/icons)
 (`ttf-tabler-icons`): the bar, notification centre, rofi menus, the island, the widgets, the lock and
 login screens. Its package installs four files that all call themselves "tabler-icons" (normal,
-thinner and filled), so `fontconfig/fonts.conf` keeps only the normal outline. Look an icon up on
-tabler.io/icons and copy its glyph. Terminals, tmux, the prompt and yazi keep the Nerd Font.
+thinner and filled), so `fontconfig/fonts.conf` keeps only the normal outline, and so does
+`system/fontconfig/60-tabler-icons-regular.conf` for every other user, the login screen included
+(step 10 installs it). Always name the font on an icon (`font_family='tabler-icons'`): SF Pro has
+its own symbols at many of the same codepoints and wins otherwise. Look an icon up on tabler.io/icons
+and copy its glyph. Terminals, tmux, the prompt and yazi keep the Nerd Font.
 
 **Different username?** Nothing to change: every config uses `~`, `$HOME`, `%h` or paths
 relative to its own file.
@@ -183,7 +186,7 @@ these hints.
 | Volume | mute | sound menu (`rofi/scripts/audio.sh`): output, microphone, settings | volume | |
 | Notifications | centre | Do Not Disturb | | clear all |
 | Clock | the date as well | the whole year | month | back to today |
-| Window title | window menu (float, pin, move, hide, close) | | | close the window |
+| Window title (app icon, title, dimmed app name) | window menu (float, pin, move, hide, close) | | | close the window |
 | Power button | power menu | lock | | |
 
 Also: an amber bar pill only when CPU / memory / temperature run hot, a privacy pill only while an app

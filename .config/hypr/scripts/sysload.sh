@@ -26,9 +26,9 @@ done
 [ -n "$temp" ] || temp=$(( $(cat /sys/class/thermal/thermal_zone0/temp 2>/dev/null || echo 0) / 1000 ))
 
 parts=()
-[ "$cpu"  -ge $LIMIT ] && parts+=("<span size='120%' rise='-1298'></span> ${cpu}%")
-[ "$mem"  -ge $LIMIT ] && parts+=("<span size='120%' rise='-1298'></span> ${mem}%")
-[ "$temp" -ge $LIMIT ] && parts+=("<span size='120%' rise='-1298'></span> ${temp}°")
+[ "$cpu"  -ge $LIMIT ] && parts+=("<span font_family='tabler-icons' size='120%' rise='-1298'></span> ${cpu}%")
+[ "$mem"  -ge $LIMIT ] && parts+=("<span font_family='tabler-icons' size='120%' rise='-1298'>𐊷</span> ${mem}%")
+[ "$temp" -ge $LIMIT ] && parts+=("<span font_family='tabler-icons' size='120%' rise='-1298'></span> ${temp}°")
 
 tip="CPU ${cpu}% · Memory ${mem}% · ${temp}°C\\nClick for btop"
 if [ ${#parts[@]} -eq 0 ]; then
