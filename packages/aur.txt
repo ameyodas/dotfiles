@@ -7,9 +7,9 @@ darkly                              # Qt / KDE app style: rounded, glass menus a
 mpv-uosc                            # mpv's on-screen controls (.config/mpv/script-opts/uosc.conf)
 mpv-thumbfast-git                   # seek-bar thumbnails in mpv (uosc shows them)
 apple-fonts                         # SF Pro, the UI font everywhere
-ttf-material-symbols-variable-git   # icons in the notification centre + clipboard manager
+ttf-tabler-icons                    # the desktop's icons: bar, menus, notification centre, widgets
 googledot-cursor-theme              # GoogleDot-Black cursor
-kora-icon-theme                     # icon theme (GTK + Qt)
+whitesur-icon-theme                 # icon theme (GTK + Qt): WhiteSur-dark, macOS-style app, folder and file icons
 
 ## Desktop tools
 snappy-switcher                     # Alt+Tab window switcher

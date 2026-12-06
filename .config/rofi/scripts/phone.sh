@@ -4,8 +4,8 @@
 # KDE Connect app running); otherwise the menu just says so.
 #   Ring phone · Send clipboard · Send a file… · Browse phone files
 
-ICON_FONT="JetBrainsMono Nerd Font Mono"
-row() { printf '<span font_family="%s" size="15pt" rise="-1pt">%s</span>   %s\n' "$ICON_FONT" "$1" "$2"; }
+ICON_FONT="tabler-icons"
+row() { printf '<span font_family="%s" size="13.2pt" rise="-1464">%s</span>   %s\n' "$ICON_FONT" "$1" "$2"; }
 menu() { # menu <message> <rows...>
     local mesg="$1"; shift
     printf '%s\n' "$@" | rofi -dmenu -i -no-custom -markup-rows -format i -mesg "$mesg" \
@@ -27,7 +27,7 @@ id=$(kdeconnect-cli -a --id-only 2>/dev/null | head -1)              # reachable
 if [ -z "$id" ]; then
     name=$(kdeconnect-cli -l --name-only 2>/dev/null | head -1)
     choice=$(menu "${name:-Phone} · not connected" \
-        "$(row 󰑓 'Try again')" "$(row 󰏗 'Open KDE Connect settings')")
+        "$(row  'Try again')" "$(row  'Open KDE Connect settings')")
     case "$choice" in
         0) kdeconnect-cli --refresh >/dev/null 2>&1; sleep 2; exec "$0" ;;
         1) setsid kdeconnect-app >/dev/null 2>&1 < /dev/null & ;;
@@ -37,13 +37,13 @@ fi
 
 name=$(kdeconnect-cli -d "$id" --name 2>/dev/null || kdeconnect-cli -a --name-only | head -1)
 bat=$(qdbus6 org.kde.kdeconnect "/modules/kdeconnect/devices/$id/battery" org.kde.kdeconnect.device.battery.charge 2>/dev/null)
-header="$name${bat:+ · 󰁹 ${bat}%}"
+header="$name${bat:+ ·  ${bat}%}"
 
 choice=$(menu "$header" \
-    "$(row 󰂞 'Ring phone')" \
-    "$(row 󰅍 'Send clipboard')" \
-    "$(row 󰈔 'Send a file…')" \
-    "$(row 󰉋 'Browse phone files')")
+    "$(row  'Ring phone')" \
+    "$(row  'Send clipboard')" \
+    "$(row  'Send a file…')" \
+    "$(row  'Browse phone files')")
 
 case "$choice" in
 0) kdeconnect-cli -d "$id" --ring && note "Ringing $name" "" ;;

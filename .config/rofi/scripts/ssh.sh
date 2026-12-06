@@ -19,8 +19,8 @@ pubkey="$HOME/.ssh/id_ed25519.pub"
 FWD=(ssh -f -N -o ExitOnForwardFailure=yes -o ServerAliveInterval=30)   # port forwards start with exactly this
 fwd_file="${XDG_RUNTIME_DIR:-/tmp}/ssh-menu-forwards"
 
-I_SAVED=$'\U000F048B' I_RECENT=$'\U000F02DA' I_SSH=$'\U000F08C0' I_NEW=$'\U000F0415' I_KEY=$'\U000F0306'
-I_EDIT=$'\U000F03EB' I_COPY=$'\U000F018F' I_FOLDER=$'\U000F024B' I_FWD=$'\U000F04E1' I_SAVE=$'\U000F0193'
+I_SAVED=$'\U0000eb1f' I_RECENT=$'\U0000ebea' I_SSH=$'\U0000ebdc' I_NEW=$'\U0000eb0b' I_KEY=$'\U0000eac7'
+I_EDIT=$'\U0000eb04' I_COPY=$'\U0000ea7a' I_FOLDER=$'\U0000eaad' I_FWD=$'\U0000f1f4' I_SAVE=$'\U0000eb62'
 ACCENT="#7aa2f7" DIM="#9a9aa2" GREEN="#6ec882"
 
 ago() {   # epoch -> "3d ago" in $REPLY

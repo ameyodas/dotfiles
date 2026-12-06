@@ -142,7 +142,7 @@ flowboxchild:selected .wname { color: @foreground; font-weight: 600; }
 .badge {
   min-width: 20px; min-height: 20px; border-radius: 999px; margin: 6px;
   background: alpha(#000000, 0.45); color: #ffffff;
-  font-family: "Material Symbols Rounded"; font-size: 13px;
+  font-family: "tabler-icons"; font-size: 14px;
 }
 .badge.now { background: alpha(@foreground, 0.92); color: @background; }
 .count { color: alpha(@foreground, 0.45); font-size: 11px; }
@@ -164,7 +164,7 @@ button.danger:hover, button.danger.armed { background: alpha(#ed5f6e, 0.35); }
 button.icon {
   min-width: 32px; min-height: 32px; padding: 0; border-radius: 999px; border: none; box-shadow: none;
   background: alpha(@foreground, 0.08); color: @foreground;
-  font-family: "Material Symbols Rounded"; font-size: 18px;
+  font-family: "tabler-icons"; font-size: 16px;
 }
 button.icon:hover { background: alpha(@foreground, 0.14); }
 button.icon.on { background: alpha(@foreground, 0.20); color: #ffd36b; }
@@ -219,11 +219,11 @@ class Card(Gtk.FlowBoxChild):
         self.pic.add_css_class("thumb")
         self.pic.set_overflow(Gtk.Overflow.HIDDEN)
         ov.set_child(self.pic)
-        self.now = Gtk.Label(label="check", halign=Gtk.Align.START, valign=Gtk.Align.START, visible=False,
+        self.now = Gtk.Label(label="\uea5e", halign=Gtk.Align.START, valign=Gtk.Align.START, visible=False,
                              tooltip_text="Current wallpaper")
         self.now.add_css_class("badge")
         self.now.add_css_class("now")
-        self.star = Gtk.Label(label="star", halign=Gtk.Align.END, valign=Gtk.Align.START, visible=False)
+        self.star = Gtk.Label(label="\ueb2e", halign=Gtk.Align.END, valign=Gtk.Align.START, visible=False)
         self.star.add_css_class("badge")
         ov.add_overlay(self.now)
         ov.add_overlay(self.star)
@@ -320,11 +320,11 @@ class Window(Gtk.ApplicationWindow):
         names.append(self.title)
         names.append(self.meta)
         head.append(names)
-        self.fav_btn = Gtk.Button(label="star", tooltip_text="Favourite (Ctrl+D)", valign=Gtk.Align.CENTER)
+        self.fav_btn = Gtk.Button(label="\ueb2e", tooltip_text="Favourite (Ctrl+D)", valign=Gtk.Align.CENTER)
         self.fav_btn.add_css_class("icon")
         self.fav_btn.connect("clicked", lambda *_: self.toggle_fav())
         head.append(self.fav_btn)
-        self.rm_btn = Gtk.Button(label="delete", tooltip_text="Remove (moves it to the Trash)", valign=Gtk.Align.CENTER)
+        self.rm_btn = Gtk.Button(label="\ueb41", tooltip_text="Remove (moves it to the Trash)", valign=Gtk.Align.CENTER)
         self.rm_btn.add_css_class("icon")
         self.rm_btn.add_css_class("danger")
         self.rm_btn.connect("clicked", lambda *_: self.remove())
@@ -466,7 +466,7 @@ class Window(Gtk.ApplicationWindow):
             self.meta.set_text(f"{w} × {h} · {size:.1f} MB · {os.path.splitext(name)[1][1:].upper()}")
         except (GLib.Error, OSError, TypeError):
             self.meta.set_text("")
-        self.fav_btn.set_label("star")
+        self.fav_btn.set_label("\ueb2e")
         (self.fav_btn.add_css_class if name in self.state["favorites"] else self.fav_btn.remove_css_class)("on")
         self.rm_btn.set_sensitive(path != current_path())
         self.disarm()

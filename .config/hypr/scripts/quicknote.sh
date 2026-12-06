@@ -12,8 +12,8 @@ trash="$(dirname "$inbox")/.deleted.md"
 mkdir -p "$(dirname "$inbox")"
 [ -f "$inbox" ] || printf '# Inbox\n\nQuick notes (Super+I), newest at the bottom.\n\n' > "$inbox"
 
-I_NOTE=$'\U000F09ED' I_LINK=$'\U000F0337' I_COPY=$'\U000F018F' I_OPEN=$'\U000F03CC'
-I_EDIT=$'\U000F03EB' I_DEL=$'\U000F01B4' I_NEW=$'\U000F0415'
+I_NOTE=$'\U0000eaa2' I_LINK=$'\U0000eade' I_COPY=$'\U0000ea7a' I_OPEN=$'\U0000ea99'
+I_EDIT=$'\U0000eb04' I_DEL=$'\U0000eb41' I_NEW=$'\U0000eb0b'
 NOTE_RE='^- \*\*[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}\*\* · '
 
 trim() { sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//'; }

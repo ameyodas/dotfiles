@@ -34,12 +34,12 @@ ACTIVITY = False       # a faint dot that flickers with traffic, like an old dri
 AMBER = "#f0aa50"
 VIRTUAL = re.compile(r"^(lo|tun|tap|wg|tailscale|ppp|vpn|proton|nordlynx|docker|br-|veth|virbr)")
 
-WIFI = ["<span font_family='WifiLevels' alpha='{dim}'></span><span font_family='WifiLevels' alpha='{lit}'></span>",
-        "<span font_family='WifiLevels' alpha='{dim}'></span><span font_family='WifiLevels' alpha='{lit}'></span>",
-        "<span font_family='WifiLevels' alpha='{lit}'></span>"]
-ETHERNET = "<span alpha='{lit}'>\U000f0200</span>"        # nf-md-ethernet
-WIFI_OFF = "<span alpha='55%'>\U000f05aa</span>"          # nf-md-wifi_off
-ETHERNET_OFF = "<span alpha='55%'>\U000f0202</span>"      # nf-md-ethernet_off
+WIFI = ["<span font_family='WifiLevels' size='120%' rise='-1298' alpha='{dim}'></span><span font_family='WifiLevels' size='120%' rise='-1298' alpha='{lit}'></span>",
+        "<span font_family='WifiLevels' size='120%' rise='-1298' alpha='{dim}'></span><span font_family='WifiLevels' size='120%' rise='-1298' alpha='{lit}'></span>",
+        "<span font_family='WifiLevels' size='120%' rise='-1298' alpha='{lit}'></span>"]
+ETHERNET = "<span alpha='{lit}'>\U0000f09f</span>"        # nf-md-ethernet
+WIFI_OFF = "<span alpha='55%'>\U0000ecfa</span>"          # nf-md-wifi_off
+ETHERNET_OFF = "<span alpha='55%'>\U0000f414</span>"      # nf-md-ethernet_off
 
 lock = threading.Lock()
 pings = {"router": None, "internet": collections.deque(maxlen=10)}  # rtt in ms, or None = lost

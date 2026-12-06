@@ -9,7 +9,7 @@
 
 * {
     border-radius: 10px;
-    font-family: "SF Pro Text", "JetBrainsMono Nerd Font Propo";
+    font-family: "SF Pro Text", "tabler-icons", "JetBrainsMono Nerd Font Propo";
     font-weight: 500;
     font-size: 13px;
     font-feature-settings: "tnum";   /* equal-width digits: 9% → 100% doesn't jiggle the bar */
@@ -229,6 +229,20 @@ box:hover > #custom-notification {
     margin: 0 4px;
     font-weight: 600;
 }
+
+/* privacy pill (only shown while something is in use): one solid pill in the colour of the most
+   sensitive device in use, camera green > screen share blue > microphone red-orange; grey when
+   it's only a muted mic. White Tabler glyphs, set by privacy.py. */
+#custom-privacy {
+    color: #ffffff;
+    border: 1px solid alpha(#ffffff, 0.12);
+    padding: 4px 10px;
+    margin: 0 4px;
+}
+#custom-privacy.cam   { background: alpha(#22a046, 0.87); }
+#custom-privacy.share { background: alpha(#1470d8, 0.88); }
+#custom-privacy.mic   { background: alpha(#e85428, 0.90); }
+#custom-privacy.muted { background: alpha(#78787e, 0.55); }
 
 /* busy-system pill (only shown at 85%+ CPU / memory / temperature): amber, a step below the REC pill */
 #custom-sysload {

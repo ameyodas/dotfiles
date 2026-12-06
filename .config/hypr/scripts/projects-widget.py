@@ -47,7 +47,7 @@ IDLE_CLOSE = 60               # open with no input for this long -> close (never
 # tile colours per folder (same hues as the sysmon rings), picked by the parent folder's name
 TINTS = [("rgba(107, 212, 250, 0.18)", "#9fe0ff"), ("rgba(176, 153, 252, 0.20)", "#c9bbff"),
          ("rgba(122, 227, 181, 0.18)", "#a6f0cf"), ("rgba(250, 184, 92, 0.18)", "#fcd29a")]
-I_SEARCH, I_CODE, I_TERM, I_FOLDER, I_COPY = "\U000F0349", "\U000F0A1E", "\U000F018D", "\U000F024B", "\U000F018F"
+I_SEARCH, I_CODE, I_TERM, I_FOLDER, I_COPY = "\U0000fdaa", "\U0000f3a0", "\U0000ebef", "\U0000eaad", "\U0000ea7a"
 
 CSS = """
 window.projects, window.projects.background {
@@ -62,7 +62,7 @@ window.projects, window.projects.background {
 }
 .caption { color: rgba(255, 255, 255, 0.50); font-size: 11px; font-weight: 500; font-feature-settings: "tnum"; }
 .search { background: rgba(255, 255, 255, 0.07); border-radius: 12px; padding: 0 12px; min-height: 40px; }
-.search-icon { font-family: "JetBrainsMono Nerd Font Mono"; font-size: 15px; color: rgba(255, 255, 255, 0.55); }
+.search-icon { font-family: "tabler-icons"; font-size: 17px; color: rgba(255, 255, 255, 0.55); }
 entry.search-entry {
   background: none; border: none; box-shadow: none; outline: none; color: #ffffff;
   font-size: 14px; caret-color: #ffffff; min-height: 38px; padding: 0;
@@ -81,7 +81,7 @@ button.act {
   background: rgba(255, 255, 255, 0.10); color: rgba(255, 255, 255, 0.88); font-size: 11px;
 }
 button.act:hover { background: rgba(255, 255, 255, 0.22); color: #ffffff; }
-.icon { font-family: "JetBrainsMono Nerd Font Mono"; }
+.icon { font-family: "tabler-icons"; font-size: 16px; }
 .empty { color: rgba(255, 255, 255, 0.45); font-size: 12px; padding: 18px; }
 .keys { color: rgba(255, 255, 255, 0.42); font-size: 10.5px; }
 .hairline { background-color: rgba(255, 255, 255, 0.09); min-height: 1px; }

@@ -16,7 +16,7 @@ Rectangle {
     readonly property bool clock24: config.stringValue("clock24") === "true"
     readonly property real u: Math.min(width / 1920, height / 1080)   // scale everything from a 1080p layout
     readonly property string uiFont: "SF Pro Text"
-    readonly property string iconFont: "JetBrainsMono Nerd Font"
+    readonly property string iconFont: "tabler-icons"
 
     property int userIndex: userModel.lastIndex >= 0 ? userModel.lastIndex : 0
     property int sessionIndex: sessionModel.lastIndex >= 0 ? sessionModel.lastIndex : 0
@@ -182,7 +182,7 @@ Rectangle {
             textFormat: Text.PlainText
             text: root.busy ? "Signing in…"
                 : root.failed ? "Wrong password"
-                : "󰌾  Enter password"
+                : "  Enter password"
         }
     }
     Text {
@@ -215,8 +215,8 @@ Rectangle {
                 spacing: 8 * root.u
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    font.family: root.iconFont; font.pixelSize: 15 * root.u
-                    color: "white"; text: "󰍹"
+                    font.family: root.iconFont; font.pixelSize: 17 * root.u
+                    color: "white"; text: ""
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
@@ -242,9 +242,9 @@ Rectangle {
         spacing: 22 * root.u
         Repeater {
             model: [
-                { icon: "󰤄", tip: "Suspend",   ok: sddm.canSuspend,  act: function() { sddm.suspend() } },
-                { icon: "󰜉", tip: "Restart",   ok: sddm.canReboot,   act: function() { sddm.reboot() } },
-                { icon: "󰐥", tip: "Shut down", ok: sddm.canPowerOff, act: function() { sddm.powerOff() } },
+                { icon: "", tip: "Suspend",   ok: sddm.canSuspend,  act: function() { sddm.suspend() } },
+                { icon: "", tip: "Restart",   ok: sddm.canReboot,   act: function() { sddm.reboot() } },
+                { icon: "", tip: "Shut down", ok: sddm.canPowerOff, act: function() { sddm.powerOff() } },
             ]
             delegate: Text {
                 required property var modelData

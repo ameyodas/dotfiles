@@ -4,7 +4,7 @@
 #
 # Each snippet: a short key you search by, and its text. Text can span lines (""" ... """);
 # a new line is typed as Enter. Optional: desc (shown instead of a multi-line text) and
-# icon (a Nerd Font glyph; otherwise one is picked from what it types). Placeholders, filled in
+# icon (a Tabler icon glyph, tabler.io/icons; otherwise one is picked from what it types). Placeholders, filled in
 # when the picker opens (the row shows exactly what will be typed):
 #   {date} 2026-12-03   {time} 14:05   {now} Thu 3 Dec 2026, 14:05   {iso} 2026-12-03T14:05:09+05:30
 #   {weekday} Thursday  {clip} the clipboard   {uuid} a new random UUID

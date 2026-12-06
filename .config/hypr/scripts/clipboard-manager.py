@@ -40,9 +40,9 @@ clip = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(clip)
 
 APP_ID = "dev.ameyo.ClipboardManager"
-# list icon (Material Symbols) and preview title per kind of text
-KIND_ICON = {"url": "link", "colour": "palette", "path": "folder_open", "email": "mail",
-             "commit": "commit", "error": "error", None: "notes"}
+# list icon (Tabler icons) and preview title per kind of text
+KIND_ICON = {"url": "\ueade", "colour": "\ueb01", "path": "\ufaf7", "email": "\ueae5",
+             "commit": "\ueab3", "error": "\uea05", None: "\ueb6e"}   # link palette folder-open mail git-commit alert-circle notes
 KIND_TITLE = {"url": "Link", "colour": "Colour", "path": "Path", "email": "Email address",
               "commit": "Git commit", "error": "Error", None: "Text"}
 ASK = [("explain", "Explain"), ("fix", "Fix"), ("translate", "Translate"), ("shorten", "Shorten"),
@@ -85,7 +85,7 @@ window.clip {
 }
 .sidebar row:hover { background: alpha(@foreground, 0.05); }
 .sidebar row:selected { background: alpha(@foreground, 0.10); color: @foreground; }
-.sidebar row .kind { color: alpha(@foreground, 0.45); font-family: "Material Symbols Rounded"; font-size: 16px; }
+.sidebar row .kind { color: alpha(@foreground, 0.45); font-family: "tabler-icons"; font-size: 16px; }
 .sidebar row image.thumb { border-radius: 7px; }
 .count { color: alpha(@foreground, 0.45); font-size: 11px; margin: 8px 22px 14px 22px; }
 
@@ -146,8 +146,8 @@ button.icon {
   border: none;
   box-shadow: none;
   color: @foreground;
-  font-family: "Material Symbols Rounded";
-  font-size: 17px;
+  font-family: "tabler-icons";
+  font-size: 16px;
 }
 button.icon:hover { background: alpha(@foreground, 0.14); }
 button.icon.danger:hover { background: alpha(#ed5f6e, 0.28); }
@@ -411,10 +411,10 @@ class Window(Gtk.ApplicationWindow):
         self.revert_btn = self.pill("Revert", self.revert)
         self.revert_btn.set_visible(False)
         actions.append(self.revert_btn)
-        self.ocr_btn = self.icon_btn("document_scanner", "Text from image", self.text_from_image)
+        self.ocr_btn = self.icon_btn("\uebc8", "Text from image", self.text_from_image)
         actions.append(self.ocr_btn)
-        actions.append(self.icon_btn("smartphone", "Send to phone", self.send_to_phone))
-        delete = self.icon_btn("delete", "Delete (Del)", self.delete)
+        actions.append(self.icon_btn("\uea8a", "Send to phone", self.send_to_phone))
+        delete = self.icon_btn("\ueb41", "Delete (Del)", self.delete)
         delete.add_css_class("danger")
         actions.append(delete)
         actions.append(self.pill("Copy", self.copy))

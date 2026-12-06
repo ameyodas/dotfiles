@@ -349,7 +349,7 @@ button.icon {
   min-width: 28px; min-height: 28px; padding: 0;
   border-radius: 999px; border: none; box-shadow: none;
   background: transparent; color: alpha(@foreground, 0.70);
-  font-family: "Material Symbols Rounded"; font-size: 17px;
+  font-family: "tabler-icons"; font-size: 16px;
 }
 button.icon:hover { background: alpha(@foreground, 0.12); color: @foreground; }
 button.icon.danger:hover { background: alpha(#ed5f6e, 0.28); }
@@ -468,8 +468,8 @@ class Window(Gtk.ApplicationWindow):
         self.search.connect("search-changed", lambda e: self.set_query(e.get_text()))
         self.search.connect("stop-search", lambda e: (e.set_text(""), self.set_focus(None)))
         head.append(self.search)
-        head.append(button("add", ("icon",), lambda: self.edit("new"), "New shortcut"))
-        head.append(button("close", ("icon",), self.close, "Close (Esc)"))
+        head.append(button("\ueb0b", ("icon",), lambda: self.edit("new"), "New shortcut"))
+        head.append(button("\ueb55", ("icon",), self.close, "Close (Esc)"))
         root.append(head)
 
         chips = Gtk.Box(spacing=6, margin_start=24, margin_end=24, margin_bottom=10)
@@ -650,8 +650,8 @@ class Window(Gtk.ApplicationWindow):
             sw = Gtk.Switch(active=it.enabled, valign=Gtk.Align.CENTER, tooltip_text="On / off")
             sw.connect("notify::active", lambda s, _p, it=it: self.set_enabled(it, s.get_active()))
             row.append(sw)
-            row.append(button("edit", ("icon",), lambda it=it: self.edit(it), "Edit"))
-            row.append(button("delete", ("icon", "danger"), lambda it=it: self.delete(it), "Delete"))
+            row.append(button("\ueb04", ("icon",), lambda it=it: self.edit(it), "Edit"))
+            row.append(button("\ueb41", ("icon", "danger"), lambda it=it: self.delete(it), "Delete"))
         lr = Gtk.ListBoxRow(child=row, activatable=True)
         lr.item = it
         return lr

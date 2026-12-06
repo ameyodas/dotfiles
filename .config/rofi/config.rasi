@@ -1,7 +1,7 @@
 configuration {
     modi: "drun";
     show-icons: true;
-    icon-theme: "kora";     /* system icon theme (Papirus isn't installed) */
+    icon-theme: "WhiteSur-dark";     /* the system icon theme (WhiteSur, dark) */
     font: "SF Display Pro 13";
 
     width: 500;

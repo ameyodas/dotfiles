@@ -9,20 +9,20 @@ here="$(dirname "$(readlink -f "$0")")"
 source "$here/menu-lib.sh"
 NOTE_APP="Bluetooth"; NOTE_ICON="bluetooth"
 
-I_BT=$'\U000F00AF' I_OFF=$'\U000F00B2' I_ADD=$'\U000F0415' I_SET=$'\U000F0493' I_CHECK=$'\U000F012C'
+I_BT=$'\U0000ea37' I_OFF=$'\U0000eceb' I_ADD=$'\U0000eb0b' I_SET=$'\U0000eb20' I_CHECK=$'\U0000ea5e'
 ACCENT="#7aa2f7" GREEN="#6ec882" RED="#ed5f6e"
 
 bt() { timeout 10 bluetoothctl "$@" 2>/dev/null; }
 
 icon_for() {   # the device's kind (bluetoothctl's Icon: field) -> a Material icon
     case "$1" in
-        input-mouse)                    REPLY=$'\U000F037D' ;;
-        input-keyboard)                 REPLY=$'\U000F030C' ;;
-        input-gaming)                   REPLY=$'\U000F02B4' ;;
-        audio-headset|audio-headphones) REPLY=$'\U000F02CB' ;;
-        audio-card|audio-speakers)      REPLY=$'\U000F04C3' ;;
-        phone)                          REPLY=$'\U000F03F2' ;;
-        computer)                       REPLY=$'\U000F0322' ;;
+        input-mouse)                    REPLY=$'\U0000eaf9' ;;
+        input-keyboard)                 REPLY=$'\U0000ebd6' ;;
+        input-gaming)                   REPLY=$'\U0000f1d2' ;;
+        audio-headset|audio-headphones) REPLY=$'\U0000eabd' ;;
+        audio-card|audio-speakers)      REPLY=$'\U0000ea8b' ;;
+        phone)                          REPLY=$'\U0000eb09' ;;
+        computer)                       REPLY=$'\U0000eb64' ;;
         *)                              REPLY=$I_BT ;;
     esac
 }
@@ -55,7 +55,7 @@ main() {
             if [ "$connected" = yes ]; then
                 n=$((n + 1))
                 on+=("$(row "$REPLY" "$name" "connected${battery:+ · $battery%}" "$GREEN" \
-                        "  <span font_family=\"$ICON_FONT\" foreground=\"$GREEN\">$I_CHECK</span>")"$'\t'"on:$mac:$name")
+                        "  <span font_family=\"$ICON_FONT\" size=\"13.2pt\" rise=\"-1464\" foreground=\"$GREEN\">$I_CHECK</span>")"$'\t'"on:$mac:$name")
             else
                 off+=("$(row "$REPLY" "$name" 'paired')"$'\t'"off:$mac:$name")
             fi

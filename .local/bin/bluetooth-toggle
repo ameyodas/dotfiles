@@ -8,9 +8,9 @@ mkdir -p "$STATE_DIR"
 if [[ -f "$STATE" ]]; then
   bluetoothctl power off
   rm -f "$STATE"
-  notify-send "󰂯 Bluetooth OFF"
+  notify-send " Bluetooth OFF"
 else
   bluetoothctl power on
   touch "$STATE"
-  notify-send "󰂯 Bluetooth ON"
+  notify-send " Bluetooth ON"
 fi

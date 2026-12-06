@@ -48,7 +48,7 @@ AMBER, RED = (0.98, 0.72, 0.36), (0.97, 0.42, 0.47)
 C_CPU, C_MEM, C_GPU = (0.42, 0.83, 0.98), (0.69, 0.60, 0.99), (0.48, 0.89, 0.71)
 WIDTH, PAD = 336, 20
 STATE = os.path.join(os.environ.get("XDG_STATE_HOME", os.path.expanduser("~/.local/state")), "sysmon-widget.json")
-I_LOCK, I_UNLOCK, I_MIN, I_MAX = "\U000F033E", "\U000F0FC6", "\U000F0615", "\U000F0616"
+I_LOCK, I_UNLOCK, I_MIN, I_MAX = "\U0000eae2", "\U0000eae1", "\U0000ea29", "\U0000ea28"
 
 CSS = """
 window.sysmon, window.sysmon.background {
@@ -71,7 +71,7 @@ window.sysmon, window.sysmon.background {
 .caption { color: rgba(255, 255, 255, 0.42); font-size: 10.5px; font-weight: 600; letter-spacing: 0.4px; font-feature-settings: "tnum"; }
 .foot-value { font-size: 12.5px; font-weight: 600; font-feature-settings: "tnum"; }
 .foot-sub { color: rgba(255, 255, 255, 0.45); font-size: 10.5px; font-feature-settings: "tnum"; }
-.foot-icon { font-family: "JetBrainsMono Nerd Font Mono"; font-size: 13px; color: rgba(255, 255, 255, 0.55); }
+.foot-icon { font-family: "tabler-icons"; font-size: 15px; color: rgba(255, 255, 255, 0.55); }
 .card.mini { border-radius: 999px; }
 .card.unlocked { border-color: rgba(255, 255, 255, 0.30); }
 .mini-name { color: rgba(255, 255, 255, 0.55); font-size: 10.5px; font-weight: 600; }
@@ -84,7 +84,7 @@ button.ctl {
   border-radius: 999px; border: none; box-shadow: none; outline: none;
   background: rgba(255, 255, 255, 0.10);
   color: rgba(255, 255, 255, 0.80);
-  font-family: "JetBrainsMono Nerd Font Mono"; font-size: 12px;
+  font-family: "tabler-icons"; font-size: 12px;
   opacity: 0;
   transition: opacity 160ms ease, background 120ms ease;
 }
@@ -556,9 +556,9 @@ class Widget(Gtk.Application):
         # ── footer: network · disk · battery
         foot = Gtk.Box(homogeneous=True, spacing=8)
         self.foot = {}
-        items = [("net", "󰖩"), ("disk", "󰋊")]
+        items = [("net", ""), ("disk", "")]
         if self.sensors.battery:
-            items.append(("bat", "󰁹"))
+            items.append(("bat", ""))
         for key, icon in items:
             cell = Gtk.Box(spacing=8)
             ic = label(icon, "foot-icon", valign=Gtk.Align.START)
@@ -754,8 +754,8 @@ class Widget(Gtk.Application):
             ic, v, sub = self.foot["bat"]
             if b:
                 cap, status, eta = b
-                icons = "󰂎󰁺󰁻󰁼󰁽󰁾󰁿󰂀󰂁󰂂󰁹"
-                ic.set_text("󰂄" if status == "Charging" else icons[min(10, cap // 10)])
+                icons = ""
+                ic.set_text("" if status == "Charging" else icons[min(10, cap // 10)])
                 v.set_text(f"{cap}%")
                 if eta and status == "Discharging":
                     sub.set_text(f"{hm(eta)} left")

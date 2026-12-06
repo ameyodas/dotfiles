@@ -38,18 +38,19 @@ THEME = os.path.expanduser("~/.config/rofi/theme.rasi")
 RECENT = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"),
                       "snippets", "recent.json")
 
-MONO = "JetBrainsMono Nerd Font Mono"   # one cell per glyph, so the columns line up
-LOCK = ""
+MONO = "JetBrainsMono Nerd Font Mono"   # the key column: one cell per letter, so the columns line up
+ICONS = "tabler-icons"
+LOCK = ""
 # icon for a snippet without its own `icon`: by the placeholder it uses, else by what it types
 ICON_BY_PLACEHOLDER = [
-    (("date", "now", "iso", "weekday"), ""),   # calendar
-    (("time",), ""),                           # clock
-    (("uuid",), ""),                           # tag
-    (("branch",), ""),                         # git branch
-    (("cwd",), ""),                            # folder
-    (("clip",), ""),                           # clipboard
+    (("date", "now", "iso", "weekday"), ""),   # calendar
+    (("time",), ""),                           # clock
+    (("uuid",), "𐂖"),                           # tag
+    (("branch",), ""),                         # git branch
+    (("cwd",), ""),                            # folder
+    (("clip",), ""),                           # clipboard
 ]
-ICON_EMAIL, ICON_PHONE, ICON_TEXT = "", "", ""
+ICON_EMAIL, ICON_PHONE, ICON_TEXT = "", "", ""
 
 
 def sh(*cmd):
@@ -213,9 +214,9 @@ def row(s, filled, width):
     if s.get("desc") and (not filled.strip() or "\n" in filled.strip()):
         hint = s["desc"]
     lock = LOCK if s["private"] else " "
-    return (f'<span font_family="{MONO}" size="large" alpha="55%">{html.escape(icon(s, filled))}</span>   '
+    return (f'<span font_family="{ICONS}" size="12.6pt" rise="-1398" alpha="55%">{html.escape(icon(s, filled))}</span>   '
             f'<span font_family="{MONO}" size="small">{html.escape(s["key"].ljust(width))}</span>'
-            f'<span font_family="{MONO}" size="small" alpha="45%"> {lock}</span>   '
+            f'<span font_family="{ICONS}" size="10.5pt" rise="-1165" alpha="45%"> {lock}</span>   '
             f'<span alpha="55%">{html.escape(hint)}</span>')
 
 

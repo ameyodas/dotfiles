@@ -19,14 +19,14 @@ rows=()
 for p in "${repos[@]}"; do
     rel=${p#"$ROOT"/}; parent=$(dirname "$rel"); [ "$parent" = . ] && parent=""
     head=$(<"$p/.git/HEAD") 2>/dev/null; branch=${head#ref: refs/heads/}; [ "$branch" = "$head" ] && branch=""
-    rows+=("$(row 󰊢 "$(basename "$p")" "${parent:+$parent · }${branch:-detached}")")
+    rows+=("$(row  "$(basename "$p")" "${parent:+$parent · }${branch:-detached}")")
 done
 
 i=$(printf '%s\n' "${rows[@]}" | menu "Projects · ${#repos[@]} repos in ~/dev" 520 10)
 [ -n "$i" ] || exit 0
 p=${repos[$i]}; name=$(basename "$p")
 
-acts=("$(row 󰨞 'Open in Windsurf')" "$(row 󰆍 'Terminal here')" "$(row 󰨞 'Windsurf + terminal')" "$(row 󰉋 'Show in Files')" "$(row 󰆏 'Copy path' "$p")")
+acts=("$(row  'Open in Windsurf')" "$(row  'Terminal here')" "$(row  'Windsurf + terminal')" "$(row  'Show in Files')" "$(row  'Copy path' "$p")")
 a=$(printf '%s\n' "${acts[@]}" | menu "$name · ${p/#$HOME/\~}" 400 5)
 term() { setsid kitty --directory "$p" --title "$name" >/dev/null 2>&1 < /dev/null & }
 case "$a" in

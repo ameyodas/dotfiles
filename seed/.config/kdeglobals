@@ -147,7 +147,7 @@ smallestReadableFont=SF Pro Text,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 toolBarFont=SF Pro Text,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 
 [Icons]
-Theme=kora
+Theme=WhiteSur-dark
 
 [KDE]
 ShowDeleteCommand=true

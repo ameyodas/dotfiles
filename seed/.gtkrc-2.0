@@ -7,7 +7,7 @@ gtk-sound-theme-name="oxygen"
 # Any customization should be done in ~/.gtkrc-2.0.mine instead.
 
 gtk-theme-name="Breeze-Dark"
-gtk-icon-theme-name="kora"
+gtk-icon-theme-name="WhiteSur-dark"
 gtk-font-name="SF Pro Text 10"
 gtk-cursor-theme-name="GoogleDot-Black"
 gtk-cursor-theme-size=22

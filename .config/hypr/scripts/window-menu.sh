@@ -12,16 +12,16 @@ IFS=$'\t' read -r class title floating pinned fs ws < <(jq -r '[.class, .title, 
 
 acts=(); ids=()
 add() { acts+=("$(row "$1" "$2" "${3:-}" "${4:-}")"); ids+=("$5"); }
-if [ "$floating" = true ]; then add 󰕰 'Tile' 'back into the layout' '' tile
-else                            add 󰖲 'Float' 'free-moving window' '' float; fi
-if [ "$pinned" = true ]; then add 󰐄 'Unpin' 'only on this workspace again' '' pin
-else                          add 󰐃 'Pin' 'floats on every workspace' '' pin; fi
-if [ "$fs" != 0 ] && [ "$fs" != false ]; then add 󰊔 'Exit fullscreen' '' '' fullscreen
-else                                           add 󰊓 'Fullscreen' '' '' fullscreen; fi
-[ "$floating" = true ] && add 󰓾 'Center' '' '' center
-add 󰁔 'Move to workspace…' "now on $ws" '' move
-add 󰈉 'Hide' 'Super+Shift+H brings it back' '' hide
-add 󰅖 'Close' '' '#ed5f6e' close
+if [ "$floating" = true ]; then add  'Tile' 'back into the layout' '' tile
+else                            add  'Float' 'free-moving window' '' float; fi
+if [ "$pinned" = true ]; then add  'Unpin' 'only on this workspace again' '' pin
+else                          add  'Pin' 'floats on every workspace' '' pin; fi
+if [ "$fs" != 0 ] && [ "$fs" != false ]; then add  'Exit fullscreen' '' '' fullscreen
+else                                           add  'Fullscreen' '' '' fullscreen; fi
+[ "$floating" = true ] && add  'Center' '' '' center
+add  'Move to workspace…' "now on $ws" '' move
+add  'Hide' 'Super+Shift+H brings it back' '' hide
+add  'Close' '' '#ed5f6e' close
 
 i=$(printf '%s\n' "${acts[@]}" | menu "$(esc_s "${title:-$class}") · $(esc_s "$class")" 440 ${#acts[@]})
 [ -n "$i" ] || exit 0
@@ -40,9 +40,9 @@ case "${ids[$i]}" in
         for n in 1 2 3 4 5 6 7 8 9 10; do
             [ "$n" = "$ws" ] && continue
             cnt=$(hyprctl workspaces -j | jq -r --argjson n "$n" '.[] | select(.id == $n) | .windows')
-            opts+=("$(row 󰍹 "Workspace $n" "${cnt:+$cnt window$([ "${cnt:-0}" != 1 ] && echo s)}")"); targets+=("$n")
+            opts+=("$(row  "Workspace $n" "${cnt:+$cnt window$([ "${cnt:-0}" != 1 ] && echo s)}")"); targets+=("$n")
         done
-        opts=("$(row 󰐕 "Next empty workspace" "workspace $free")" "${opts[@]}"); targets=("$free" "${targets[@]}")
+        opts=("$(row  "Next empty workspace" "workspace $free")" "${opts[@]}"); targets=("$free" "${targets[@]}")
         j=$(printf '%s\n' "${opts[@]}" | menu "Move $(esc_s "$class") to…" 380 10)
         [ -n "$j" ] && d "hl.dsp.window.move({ workspace = \"${targets[$j]}\", $W })" ;;
 esac

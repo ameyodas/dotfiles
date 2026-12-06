@@ -80,7 +80,7 @@ button.icon {
   min-width: 26px; min-height: 26px; padding: 0;
   border-radius: 999px; border: none; box-shadow: none; background: transparent;
   color: alpha(@foreground, 0.70);
-  font-family: "Material Symbols Rounded"; font-size: 16px;
+  font-family: "tabler-icons"; font-size: 16px;
 }
 button.icon:hover { background: alpha(@foreground, 0.12); color: @foreground; }
 .handle {
@@ -236,7 +236,7 @@ class Shelf(Gtk.Application):
                            css_classes=["icon"])
         clear.connect("clicked", lambda *_: (self.files.clear(), self.save(), self.refresh()))
         head.append(clear)
-        close = Gtk.Button(label="close", tooltip_text="Close (Super+K)", css_classes=["icon"])
+        close = Gtk.Button(label="\ueb55", tooltip_text="Close (Super+K)", css_classes=["icon"])
         close.connect("clicked", lambda *_: self.close())
         head.append(close)
         outer.append(head)
@@ -305,7 +305,7 @@ class Shelf(Gtk.Application):
                              css_classes=["fname"]))
         txt.append(Gtk.Label(label=meta, xalign=0, ellipsize=Pango.EllipsizeMode.START, css_classes=["fmeta"]))
         box.append(txt)
-        rm = Gtk.Button(label="close", tooltip_text="Remove from the shelf", css_classes=["icon"],
+        rm = Gtk.Button(label="\ueb55", tooltip_text="Remove from the shelf", css_classes=["icon"],
                         valign=Gtk.Align.CENTER)
         rm.connect("clicked", lambda *_: self.remove(path))
         box.append(rm)

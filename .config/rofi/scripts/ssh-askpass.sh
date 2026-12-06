@@ -18,8 +18,8 @@ mesg=$(printf '%s' "$prompt" | esc)
 if [[ $lower == *"(yes/no"* ]]; then
     host=$(printf '%s' "$prompt" | grep -oP "authenticity of host '\K[^']+" | head -1)
     fp=$(printf '%s' "$prompt" | grep -oE '(ED25519|ECDSA|RSA|DSA) key fingerprint is:? SHA256:[A-Za-z0-9+/]+' | sed -E 's/ key fingerprint is:? / · /' | head -1)
-    i=$(printf '%s\n' "$(row $'\U000F0565' 'Trust and connect' "${fp:-new host key}" '#6ec882')" \
-                      "$(row $'\U000F0156' 'Cancel')" \
+    i=$(printf '%s\n' "$(row $'\U0000eb22' 'Trust and connect' "${fp:-new host key}" '#6ec882')" \
+                      "$(row $'\U0000eb55' 'Cancel')" \
         | menu "New host ${host:-key} · first time connecting, check the fingerprint" 600 2)
     [ "$i" = 0 ] && echo yes || echo no
     exit 0

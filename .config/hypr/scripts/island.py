@@ -63,17 +63,17 @@ SURF_W, SURF_H = 640, 200     # the transparent surface; the pill is drawn insid
 TOP = 10                      # same as waybar's margin-top, so the resting pill sits in the bar
 REST_H = 28                   # waybar's height
 FONT = "SF Pro Text"
-ICON_FONT = "JetBrainsMono Nerd Font Propo"
+ICON_FONT = "tabler-icons"
 
 OSD_SECS, NOTE_SECS, NOTE_CRIT_SECS, TRACK_SECS = 1.6, 5.0, 9.0, 3.5
 HOVER_DELAY, LEAVE_DELAY = 0.30, 0.25
 
-GLYPH = {"volume": "󰕾", "volume-low": "󰖀", "volume-mute": "󰝟", "brightness": "󰃠",
-         "music": "󰎆", "prev": "󰒮", "next": "󰒭", "play": "󰐊", "pause": "󰏤", "bell": "󰂚"}
+GLYPH = {"volume": "", "volume-low": "", "volume-mute": "", "brightness": "",
+         "music": "", "prev": "", "next": "", "play": "", "pause": "", "bell": ""}
 # swayosd-style icon names that callers pass with messages
-ICON_NAMES = {"object-select-symbolic": "󰄬", "window-close-symbolic": "󰅖",
-              "dialog-warning-symbolic": "󰀦", "caffeine-cup-empty": "󰛊", "caffeine-cup-full": "󰅶",
-              "display-brightness-symbolic": "󰃠"}
+ICON_NAMES = {"object-select-symbolic": "", "window-close-symbolic": "",
+              "dialog-warning-symbolic": "", "caffeine-cup-empty": "", "caffeine-cup-full": "",
+              "display-brightness-symbolic": ""}
 
 
 # ── colours ──────────────────────────────────────────────────────────────────────────────
@@ -911,7 +911,7 @@ class Island(Gtk.Application):
     def draw_osd(self, cr, x, y, w, h, a, hits):
         o = self.osd
         if o.get("kind") == "message":
-            icon = ICON_NAMES.get(o.get("icon", ""), o.get("icon") if len(o.get("icon", "")) == 1 else "󰋽")
+            icon = ICON_NAMES.get(o.get("icon", ""), o.get("icon") if len(o.get("icon", "")) == 1 else "")
             draw_text(cr, icon, x + 16, y + (h - 18) / 2, 16, PAL.accent, a, family=ICON_FONT)
             th = text_size(o.get("text", ""), 13, 600)[1]
             draw_text(cr, o.get("text", ""), x + 44, y + (h - th) / 2, 13, PAL.fg, a, weight=600, width=w - 60)

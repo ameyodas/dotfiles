@@ -1,16 +1,16 @@
-"""Builds ~/.local/share/fonts/WifiLevels.ttf: the bar's Wi-Fi icon (Font Awesome "wifi" from
-JetBrainsMono Nerd Font Propo: outer arc, inner arc, dot) in signal-strength variations.
+"""Builds ~/.local/share/fonts/WifiLevels.ttf: the bar's Wi-Fi icon (Tabler's "wifi", the desktop's
+icon set: a dot and three arcs) in signal-strength variations.
 
   U+E000  the full icon, normal width              (drawn dimmed: the arcs you don't have)
-  U+E001  dot only            } zero width, drawn back over the glyph before them,
-  U+E002  dot + inner arc     } so "<dim E000>E001" = full icon with only the dot lit
-  U+E003  dot + both arcs     }
+  U+E001  dot + smallest arc  } zero width, drawn back over the glyph before them,
+  U+E002  dot + two arcs      } so "<dim E000>E001" = full icon with only the weak part lit
+  U+E003  dot + all arcs      }
 
-  U+E010  the volume icon (Font Awesome "volume-up": speaker, three waves), the same way:
+  U+E010  the volume icon (Tabler's "volume": speaker, two waves), the same way:
   U+E011  speaker only        } zero width, drawn back over U+E010
   U+E012  speaker + 1 wave    }
   U+E013  speaker + 2 waves   }
-  U+E014  speaker + 3 waves   }
+  U+E014  speaker + 2 waves   }  (the loudest step; Tabler's speaker has two waves)
 
 The bar's Wi-Fi icon (scripts/net-quiet.py) and the Wi-Fi menu (rofi/scripts/wifi.sh) pick one by
 signal strength; the volume module picks one by volume (format-icons in config.jsonc).
@@ -27,16 +27,15 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 
-SRC = "/usr/share/fonts/TTF/JetBrainsMonoNerdFontPropo-Regular.ttf"
+SRC = "/usr/share/fonts/TTF/tabler-icons.ttf"   # ttf-tabler-icons
 OUT = os.path.expanduser("~/.local/share/fonts/WifiLevels.ttf")
 
 src = TTFont(SRC)
 gs = src.getGlyphSet()
 
 
-def contours_of(cp):
+def contours_of(name):
     """The glyph's advance width and its outline split into contours."""
-    name = src.getBestCmap()[cp]
     rec = DecomposingRecordingPen(gs)
     gs[name].draw(rec)
     out, cur = [], []
@@ -52,12 +51,18 @@ def top(c): return max(p[1] for _, args in c for p in args)
 def right(c): return max(p[0] for _, args in c for p in args)
 
 
-# Wi-Fi, ordered top to bottom: outer arc, inner arc, dot
-adv, wifi = contours_of(0xF1EB)
-outer, inner, dot = sorted(wifi, key=lambda c: -top(c))
-# volume, ordered left to right: speaker, small wave, middle wave, big wave
-vadv, vol = contours_of(0xF028)
-speaker, wave1, wave2, wave3 = sorted(vol, key=right)
+def left(c): return min(p[0] for _, args in c for p in args)
+
+
+# Wi-Fi, ordered bottom to top: dot, small arc, middle arc, big arc
+adv, wifi = contours_of("wifi")
+dot, arc1, arc2, arc3 = sorted(wifi, key=top)
+# volume: the speaker is two contours (its outline and the hole in it), then the waves left to right
+vadv, vol = contours_of("volume")
+vol = sorted(vol, key=left)
+edge = max(right(c) for c in vol[:2])                   # the speaker's right edge
+speaker = [c for c in vol if right(c) <= edge]
+wave1, wave2 = sorted((c for c in vol if right(c) > edge), key=right)
 
 
 def glyph(parts, shift=0):
@@ -71,15 +76,15 @@ def glyph(parts, shift=0):
 
 glyphs = {
     ".notdef": TTGlyphPen(None).glyph(),
-    "full": glyph([outer, inner, dot]),
-    "lit1": glyph([dot], -adv),
-    "lit2": glyph([inner, dot], -adv),
-    "lit3": glyph([outer, inner, dot], -adv),
-    "vol": glyph([speaker, wave1, wave2, wave3]),
-    "vol0": glyph([speaker], -vadv),
-    "vol1": glyph([speaker, wave1], -vadv),
-    "vol2": glyph([speaker, wave1, wave2], -vadv),
-    "vol3": glyph([speaker, wave1, wave2, wave3], -vadv),
+    "full": glyph([dot, arc1, arc2, arc3]),
+    "lit1": glyph([dot, arc1], -adv),
+    "lit2": glyph([dot, arc1, arc2], -adv),
+    "lit3": glyph([dot, arc1, arc2, arc3], -adv),
+    "vol": glyph([*speaker, wave1, wave2]),
+    "vol0": glyph(speaker, -vadv),
+    "vol1": glyph([*speaker, wave1], -vadv),
+    "vol2": glyph([*speaker, wave1, wave2], -vadv),
+    "vol3": glyph([*speaker, wave1, wave2], -vadv),
 }
 full_width = {"full": adv, "vol": vadv}
 fb = FontBuilder(src["head"].unitsPerEm, isTTF=True)

@@ -1,23 +1,23 @@
 #!/bin/bash
 # Power menu (waybar power button). Rofi, using the launcher's theme (theme.rasi) so it
-# matches everything else: SF Pro labels, Material Design line icons from the Nerd Font
+# matches everything else: SF Pro labels, Tabler line icons
 # (in a fixed-width face so every label starts at the same x), uptime as a quiet header.
 #
 #   POWER_MENU_DRY=1 power-menu.sh   -> print the chosen action instead of running it
 
-ICON_FONT="JetBrainsMono Nerd Font Mono"
+ICON_FONT="tabler-icons"
 
 row() { # row <glyph> <label> [icon colour]
     local color=""
     [ -n "$3" ] && color=" foreground=\"$3\""
-    printf '<span font_family="%s" size="15pt" rise="-1pt"%s>%s</span>   %s\n' "$ICON_FONT" "$color" "$1" "$2"
+    printf '<span font_family="%s" size="13.2pt" rise="-1464"%s>%s</span>   %s\n' "$ICON_FONT" "$color" "$1" "$2"
 }
 
-entries="$(row 󰐥 'Shut Down' '#ed5f6e')
-$(row 󰜉 'Restart')
-$(row 󰍃 'Log Out')
-$(row 󰤄 'Suspend')
-$(row 󰍁 'Lock')"
+entries="$(row  'Shut Down' '#ed5f6e')
+$(row  'Restart')
+$(row  'Log Out')
+$(row  'Suspend')
+$(row  'Lock')"
 
 # "Up 3h 12m"
 uptime_text=$(awk '{ s=int($1); d=int(s/86400); h=int(s%86400/3600); m=int(s%3600/60);

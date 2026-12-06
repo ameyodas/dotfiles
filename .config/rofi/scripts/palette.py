@@ -18,7 +18,7 @@ HOME = os.path.expanduser("~")
 HYPR = f"{HOME}/.config/hypr/scripts"
 ROFI = f"{HOME}/.config/rofi/scripts"
 HISTORY = f"{HOME}/.cache/palette/history.json"
-ICON_FONT = "JetBrainsMono Nerd Font Mono"
+ICON_FONT = "tabler-icons"
 
 
 def sh(cmd, timeout=1.0):
@@ -89,50 +89,50 @@ def entries():
 
     # (id, icon, title, state or key, command)
     rows = [
-        ("nightlight", "󰖔", "Night light", on_off(st["night"]), f"{HYPR}/nightlight.sh"),
-        ("dnd", "󰂛", "Do not disturb", on_off(st["dnd"]), "swaync-client -d -sw"),
-        ("caffeine", "󰅶", "Caffeine (next mode)", st["caffeine"].replace("-", " "), f"{HYPR}/caffeine.sh next"),
-        ("caffeine-off", "󰾪", "Caffeine off", "", f"{HYPR}/caffeine.sh off"),
-        ("profile", "󰾅", "Power profile (next)", profile, f"{HOME}/.config/waybar/scripts/power-profile.sh"),
-        ("bluetooth", "󰂯", "Bluetooth", on_off(st["bt"]),
+        ("nightlight", "", "Night light", on_off(st["night"]), f"{HYPR}/nightlight.sh"),
+        ("dnd", "", "Do not disturb", on_off(st["dnd"]), "swaync-client -d -sw"),
+        ("caffeine", "", "Caffeine (next mode)", st["caffeine"].replace("-", " "), f"{HYPR}/caffeine.sh next"),
+        ("caffeine-off", "", "Caffeine off", "", f"{HYPR}/caffeine.sh off"),
+        ("profile", "", "Power profile (next)", profile, f"{HOME}/.config/waybar/scripts/power-profile.sh"),
+        ("bluetooth", "", "Bluetooth", on_off(st["bt"]),
          "sh -c 'if bluetoothctl show | grep -q \"Powered: yes\"; then bluetoothctl power off; else bluetoothctl power on; fi'"),
-        ("wifi", "󰖩", "Wi-Fi networks", "", f"{ROFI}/wifi.sh"),
-        ("wallpaper-random", "󰸉", "Random wallpaper", "", f"{HYPR}/wallpaper-picker.py --random"),
-        ("blur", "󰂵", "Blur", on_off(st["blur"]),
+        ("wifi", "", "Wi-Fi networks", "", f"{ROFI}/wifi.sh"),
+        ("wallpaper-random", "", "Random wallpaper", "", f"{HYPR}/wallpaper-picker.py --random"),
+        ("blur", "", "Blur", on_off(st["blur"]),
          lua('require("modules.palette").toggle("blur")')),
-        ("animations", "󰕮", "Animations", on_off(st["anim"]),
+        ("animations", "", "Animations", on_off(st["anim"]),
          lua('require("modules.palette").toggle("animations")')),
-        ("gaps", "󰕰", "Gaps between windows", on_off(st["gaps"] != "0"),
+        ("gaps", "", "Gaps between windows", on_off(st["gaps"] != "0"),
          lua('require("modules.palette").toggle("gaps")')),
-        ("dim", "󰃝", "Dim other windows", on_off(st["dim"]),
+        ("dim", "", "Dim other windows", on_off(st["dim"]),
          lua('require("modules.palette").toggle("dim")')),
-        ("island", "󰍹", "Dynamic island", on_off(st["island"]), f"{HYPR}/island.sh toggle"),
+        ("island", "", "Dynamic island", on_off(st["island"]), f"{HYPR}/island.sh toggle"),
         # off stays off after a restart. Not `systemctl disable`: that also deletes the unit's
         # symlink into the dotfiles repo, so only the autostart link is removed.
-        ("corners", "󰆾", "Hot corners", on_off(st["corners"]),
+        ("corners", "", "Hot corners", on_off(st["corners"]),
          "sh -c 'if systemctl --user is-active -q hot-corners.service; then systemctl --user stop hot-corners.service;"
          " rm -f ~/.config/systemd/user/graphical-session.target.wants/hot-corners.service;"
          " else systemctl --user enable --now hot-corners.service; fi'"),
-        ("manul", "󰄛", "Pallas cat (desktop pet)", on_off(st["manul"]),
+        ("manul", "", "Pallas cat (desktop pet)", on_off(st["manul"]),
          "sh -c 'if systemctl --user is-active -q manul.service; then systemctl --user stop manul.service;"
          " rm -f ~/.config/systemd/user/graphical-session.target.wants/manul.service;"
          " else systemctl --user enable --now manul.service; fi'"),
-        ("manul-settings", "󰄛", "Pallas cat settings", "", f"{HOME}/.local/bin/manul settings"),
+        ("manul-settings", "", "Pallas cat settings", "", f"{HOME}/.local/bin/manul settings"),
     ]
     cat = cat_name()
-    rows += [(f"manul-{cmd}", "󰄛", f"{cat or 'Cat'}: {title}", "", f"{HOME}/.local/bin/manul {cmd}")
+    rows += [(f"manul-{cmd}", "", f"{cat or 'Cat'}: {title}", "", f"{HOME}/.local/bin/manul {cmd}")
              for cmd, title in CAT_COMMANDS]
     rows += [
-        ("sounds", "󰕾", "System sounds", on_off(st["sounds"]), f"{HYPR}/sound.sh toggle"),
-        ("sound-theme", "󰝚", "Sound theme (next)", st["sound_theme"], f"{HYPR}/sound.sh theme next"),
-        ("phone", "󰄜", "Phone (KDE Connect)", "", f"{ROFI}/phone.sh"),
-        ("dotfiles", "󰏘", "Edit dotfiles", "", f"kitty --directory {os.path.realpath(os.path.join(os.path.dirname(os.path.realpath(__file__)), '../../..'))} nvim ."),
-        ("reload", "󰑓", "Reload Hyprland", "", "hyprctl reload"),
-        ("waybar", "󰜉", "Restart the bar", "", "systemctl --user restart waybar.service"),
-        ("suspend", "󰤄", "Suspend", "", "systemctl suspend"),
-        ("logout", "󰍃", "Log out", "", lua("hl.dsp.exit()")),
-        ("reboot", "󰜉", "Restart", "", "systemctl reboot"),
-        ("poweroff", "󰐥", "Shut down", "", "systemctl poweroff"),
+        ("sounds", "", "System sounds", on_off(st["sounds"]), f"{HYPR}/sound.sh toggle"),
+        ("sound-theme", "", "Sound theme (next)", st["sound_theme"], f"{HYPR}/sound.sh theme next"),
+        ("phone", "", "Phone (KDE Connect)", "", f"{ROFI}/phone.sh"),
+        ("dotfiles", "", "Edit dotfiles", "", f"kitty --directory {os.path.realpath(os.path.join(os.path.dirname(os.path.realpath(__file__)), '../../..'))} nvim ."),
+        ("reload", "", "Reload Hyprland", "", "hyprctl reload"),
+        ("waybar", "", "Restart the bar", "", "systemctl --user restart waybar.service"),
+        ("suspend", "", "Suspend", "", "systemctl suspend"),
+        ("logout", "", "Log out", "", lua("hl.dsp.exit()")),
+        ("reboot", "", "Restart", "", "systemctl reboot"),
+        ("poweroff", "", "Shut down", "", "systemctl poweroff"),
     ]
 
     skip = {"ALT + Tab", "ALT + SHIFT + Tab", "SUPER + SHIFT + SPACE"}  # need a held key / is this palette
@@ -149,18 +149,18 @@ def entries():
 
 def icon_for(desc):
     d = desc.lower()
-    for words, icon in [(("monitor", "btop", "widget"), "󰍛"), (("terminal", "drop-down"), "󰆍"), (("close",), "󰅖"), (("lock",), "󰌾"),
-                        (("screenshot",), "󰹑"), (("recording",), "󰑋"), (("clipboard",), "󰅌"),
-                        (("wallpaper",), "󰸉"), (("launcher",), "󰀻"), (("file",), "󰉋"),
-                        (("music", "play"), "󰝚"), (("volume", "mute"), "󰕾"), (("brightness",), "󰃠"),
-                        (("workspace", "overview"), "󰕰"), (("focus",), "󰁔"), (("note",), "󰎚"),
-                        (("color",), "󰏘"), (("text", "ocr"), "󰗊"), (("ssh",), "󰣀"), (("project",), "󰉋"),
-                        (("browser", "zen"), "󰖟"), (("notification",), "󰂚"), (("power",), "󰐥"),
-                        (("hide", "hidden", "minimize"), "󰘸"),
-                        (("full", "maxim"), "󰊓"), (("float", "tile"), "󰖲"), (("shortcut",), "󰌌")]:
+    for words, icon in [(("monitor", "btop", "widget"), ""), (("terminal", "drop-down"), ""), (("close",), ""), (("lock",), ""),
+                        (("screenshot",), ""), (("recording",), ""), (("clipboard",), ""),
+                        (("wallpaper",), ""), (("launcher",), ""), (("file",), ""),
+                        (("music", "play"), ""), (("volume", "mute"), ""), (("brightness",), ""),
+                        (("workspace", "overview"), ""), (("focus",), ""), (("note",), ""),
+                        (("color",), ""), (("text", "ocr"), ""), (("ssh",), ""), (("project",), ""),
+                        (("browser", "zen"), ""), (("notification",), ""), (("power",), ""),
+                        (("hide", "hidden", "minimize"), ""),
+                        (("full", "maxim"), ""), (("float", "tile"), ""), (("shortcut",), "")]:
         if any(w in d for w in words):
             return icon
-    return "󰌌"
+    return ""
 
 
 def load_history():
@@ -194,7 +194,7 @@ def remember(entry_id):
 
 def line(icon, title, hint):
     hint = f'   <span alpha="45%" size="small">{html.escape(hint)}</span>' if hint else ""
-    return (f'<span font_family="{ICON_FONT}" size="13pt" rise="-1pt">{icon}</span>'
+    return (f'<span font_family="{ICON_FONT}" size="12.6pt" rise="-1398">{icon}</span>'
             f'   {html.escape(title)}{hint}')
 
 

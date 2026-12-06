@@ -268,7 +268,7 @@ step_4() {
 
 step_5() {
     local list; mapfile -t list < <(pkgs "$REPO/packages/aur.txt")
-    say "${#list[@]} AUR packages: pywal, SF Pro + Material Symbols fonts, GoogleDot cursor, kora icons,"
+    say "${#list[@]} AUR packages: pywal, SF Pro + Tabler icon fonts, GoogleDot cursor, WhiteSur icons,"
     say "the Alt+Tab switcher, and the AUR apps you ticked."
     if ! have yay; then
         say "yay (the AUR helper) isn't installed yet."
@@ -336,7 +336,7 @@ setup_manul() {
 step_8() {
     say "GTK, Qt and cursor settings are copied (not linked): nwg-look, KDE and GTK rewrite"
     say "these files themselves, which would turn a symlink back into a plain file."
-    say "  GTK theme Breeze-Dark · icons kora · cursor GoogleDot-Black 22 · font SF Pro Text 10"
+    say "  GTK theme Breeze-Dark · icons WhiteSur-dark · cursor GoogleDot-Black 22 · font SF Pro Text 10"
     say "  Also copied: an autostart override that hides nm-applet's tray icon (the Wi-Fi pill has its menu)."
     ask "Apply the theme files?" Y || return 0
     local f
@@ -351,7 +351,7 @@ step_8() {
     # GTK apps that read gsettings (portals, nwg-look) get the same values
     if have gsettings; then
         run gsettings set org.gnome.desktop.interface gtk-theme    'Breeze-Dark'
-        run gsettings set org.gnome.desktop.interface icon-theme   'kora'
+        run gsettings set org.gnome.desktop.interface icon-theme   'WhiteSur-dark'
         run gsettings set org.gnome.desktop.interface cursor-theme 'GoogleDot-Black'
         run gsettings set org.gnome.desktop.interface cursor-size  22
         run gsettings set org.gnome.desktop.interface font-name    'SF Pro Text 10'

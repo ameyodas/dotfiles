@@ -118,7 +118,7 @@ plasma-workspace          # plasma-apply-colorscheme: Qt colours from the wallpa
 kde-gtk-config            # kded's gtkconfig: copies those colours to GTK (gtk-3.0/4.0 colors.css)
 nwg-look                  # GTK settings tool (writes the seed/ files)
 xsettingsd
-ttf-jetbrains-mono-nerd   # icons in rofi menus, bar, terminal
+ttf-jetbrains-mono-nerd   # terminal, tmux, prompt and yazi icons; monospace text in the menus
 ttf-hack-nerd             # kitty font
 ttf-nerd-fonts-symbols
 noto-fonts

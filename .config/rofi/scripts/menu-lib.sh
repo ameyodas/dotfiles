@@ -1,10 +1,10 @@
 #!/bin/bash
 # Shared look for the small rofi menus (ssh, projects, notes), matching the power menu:
-# launcher theme, SF Pro rows, Material icons from the Nerd Font, a quiet header line.
+# launcher theme, SF Pro rows, Tabler icons, a quiet header line.
 #   source menu-lib.sh
-#   printf '%s\n' "$(row 󰒋 'Label' 'dim detail')" ... | menu "Header text" [width] [lines]   -> prints the chosen index
+#   printf '%s\n' "$(row  'Label' 'dim detail')" ... | menu "Header text" [width] [lines]   -> prints the chosen index
 
-ICON_FONT="JetBrainsMono Nerd Font Mono"
+ICON_FONT="tabler-icons"
 
 esc() { sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'; }
 esc_s() { local s=${1//&/&amp;}; s=${s//</&lt;}; printf '%s' "${s//>/&gt;}"; }   # same, for one string (no sed)
@@ -17,7 +17,7 @@ rowv() {
     [ -n "$4" ] && color=" foreground=\"$4\""
     if [ -n "$3" ]; then s=${3//&/&amp;}; s=${s//</&lt;}; s=${s//>/&gt;}; detail="  <span alpha=\"50%\" size=\"small\">$s</span>"; fi
     s=${2//&/&amp;}; s=${s//</&lt;}; s=${s//>/&gt;}
-    printf -v _out '<span font_family="%s" size="14pt" rise="-1pt"%s>%s</span>   %s%s%s' \
+    printf -v _out '<span font_family="%s" size="13.2pt" rise="-1464"%s>%s</span>   %s%s%s' \
         "$ICON_FONT" "$color" "$1" "$s" "${5:-}" "$detail"
 }
 row() { local r; rowv r "$@"; printf '%s\n' "$r"; }

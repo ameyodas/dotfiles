@@ -10,9 +10,9 @@ here="$(dirname "$(readlink -f "$0")")"
 source "$here/menu-lib.sh"
 NOTE_APP="Wi-Fi"; NOTE_ICON="network-wireless"
 
-I_OFF=$'\U000F092E' I_ON=$'\U000F0928' I_SCAN=$'\U000F0450' I_HIDDEN=$'\U000F0415' I_VPN=$'\U000F0582'
-I_SET=$'\U000F0493' I_DISC=$'\U000F05AA' I_FORGET=$'\U000F01B4' I_COPY=$'\U000F018F' I_INFO=$'\U000F02FD'
-I_CHECK=$'\U000F012C'
+I_OFF=$'\U0000ecfa' I_ON=$'\U0000eb52' I_SCAN=$'\U0000eb13' I_HIDDEN=$'\U0000eb0b' I_VPN=$'\U0000ed58'
+I_SET=$'\U0000eb20' I_DISC=$'\U0000ecfa' I_FORGET=$'\U0000eb41' I_COPY=$'\U0000ea7a' I_INFO=$'\U0000eac5'
+I_CHECK=$'\U0000ea5e'
 ACCENT="#7aa2f7" GREEN="#6ec882" RED="#ed5f6e"
 
 IFACE=$(nmcli -t -f DEVICE,TYPE device | awk -F: '$2 == "wifi" { print $1; exit }')
@@ -20,7 +20,7 @@ IFACE=$(nmcli -t -f DEVICE,TYPE device | awk -F: '$2 == "wifi" { print $1; exit 
 unesc() { local s=${1//\\:/:}; printf '%s' "${s//\\\\/\\}"; }      # nmcli -t escapes ':' and '\'
 # signal icon: the bar's Wi-Fi icon in the same three strengths as the waybar pill (WifiLevels font)
 bars() {
-    local w="font_family='WifiLevels'"
+    local w="font_family='WifiLevels' size='13.2pt' rise='-1464'"
     if   (( $1 >= 67 )); then REPLY="<span $w>"$'\uE000'"</span>"
     elif (( $1 >= 34 )); then REPLY="<span $w alpha='35%'>"$'\uE000'"</span><span $w>"$'\uE002'"</span>"
     else                      REPLY="<span $w alpha='35%'>"$'\uE000'"</span><span $w>"$'\uE001'"</span>"
@@ -82,7 +82,7 @@ current_menu() {   # current_menu <ssid> <signal> <security>
 IP $ip · gateway ${gw:-–}
 DNS ${dns:-–} · $IFACE" ;;
         3) local yes
-           yes=$(printf '%s\n' "$(row "$I_FORGET" "Forget $ssid" '' "$RED")" "$(row '󰜺' 'Keep it')" |
+           yes=$(printf '%s\n' "$(row "$I_FORGET" "Forget $ssid" '' "$RED")" "$(row '' 'Keep it')" |
                  menu "Forget $ssid? Its saved password is deleted" 380 2)
            [ "$yes" = 0 ] && attempt "Forgetting $ssid" "Forgot $ssid" nmcli connection delete id "${SAVED[$ssid]:-$ssid}" ;;
     esac
@@ -129,7 +129,7 @@ main() {
             local detail="${sig[$ssid]}%" color="" mark=""
             if [ "$ssid" = "$active" ]; then
                 detail="connected · $detail"; color=$GREEN
-                mark="  <span font_family=\"$ICON_FONT\" foreground=\"$GREEN\">$I_CHECK</span>"
+                mark="  <span font_family=\"$ICON_FONT\" size=\"13.2pt\" rise=\"-1464\" foreground=\"$GREEN\">$I_CHECK</span>"
             elif [ -n "${SAVED[$ssid]}" ]; then detail="saved · $detail"
             elif [ -z "${sec[$ssid]}" ] || [ "${sec[$ssid]}" = "--" ]; then detail="open · $detail"
             else detail="${sec[$ssid]} · $detail"; fi

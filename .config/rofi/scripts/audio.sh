@@ -8,8 +8,8 @@ here="$(dirname "$(readlink -f "$0")")"
 source "$here/menu-lib.sh"
 NOTE_APP="Sound"; NOTE_ICON="audio-volume-high"
 
-I_SPK=$'\U000F04C3' I_HP=$'\U000F02CB' I_HDMI=$'\U000F0379' I_MIC=$'\U000F036C' I_SET=$'\U000F0493'
-I_CHECK=$'\U000F012C' GREEN="#6ec882"
+I_SPK=$'\U0000ea8b' I_HP=$'\U0000eabd' I_HDMI=$'\U0000ea89' I_MIC=$'\U0000eaf0' I_SET=$'\U0000eb20'
+I_CHECK=$'\U0000ea5e' GREEN="#6ec882"
 
 out_icon() {   # <sink name> <port name>
     case "$1 $2" in
@@ -24,7 +24,7 @@ main() {
     command -v pactl >/dev/null || exit 0
     local def_sink def_src rows=() kinds=() header
     def_sink=$(pactl get-default-sink); def_src=$(pactl get-default-source)
-    local check="  <span font_family=\"$ICON_FONT\" foreground=\"$GREEN\">$I_CHECK</span>"
+    local check="  <span font_family=\"$ICON_FONT\" size=\"13.2pt\" rise=\"-1464\" foreground=\"$GREEN\">$I_CHECK</span>"
 
     # one row per output; an output with several usable ports (e.g. speaker and headphone jack on
     # one card) gets a row per port

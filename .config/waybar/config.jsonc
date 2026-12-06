@@ -12,7 +12,7 @@
     // Right side: the alert pills (only shown when something's up), then four islands grouped by
     // what they're about, then the power button on its own. Revert to one pill per module:
     // ~/.config/rice-backup-2026-12-04/waybar-before-islands/ (or git tag v1.5.0).
-    "modules-right": ["custom/sysload", "custom/recording", "group/connect", "group/energy", "group/levels", "group/system", "custom/power"],
+    "modules-right": ["custom/sysload", "custom/recording", "custom/privacy", "group/connect", "group/energy", "group/levels", "group/system", "custom/power"],
 
     "group/connect": { "orientation": "inherit", "modules": ["custom/net", "bluetooth"] },                       // connections
     "group/energy":  { "orientation": "inherit", "modules": ["battery", "custom/power_profile", "custom/caffeine"] }, // power and sleep
@@ -25,7 +25,7 @@
         "drawer": { "transition-duration": 250, "children-class": "tray-child", "transition-left-to-right": false },
         "modules": ["custom/trayhandle", "tray"]
     },
-    "custom/trayhandle": { "format": "\uf104", "tooltip": false },
+    "custom/trayhandle": { "format": "<span size='120%' rise='-1298'>\uea60</span>", "tooltip": false },
 
     // Screen recording pill: only visible while recording (Super+R). Click to stop.
     "custom/recording": {
@@ -34,6 +34,18 @@
         "interval": 1,
         "signal": 9,
         "on-click": "~/.config/hypr/scripts/screenrec.sh stop",
+        "tooltip": true
+    },
+
+    // Privacy pill: a glyph for each of camera, screen share, mic an app is using right now, coloured by
+    // the most sensitive one (camera green > share blue > mic red-orange; grey: only a muted mic).
+    // Hidden when nothing is in use; the tooltip names the apps. Event-driven (no interval).
+    // Click: mute / unmute the mic.
+    "custom/privacy": {
+        "exec": "~/.config/hypr/scripts/privacy.py",
+        "return-type": "json",
+        "restart-interval": 5,
+        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
         "tooltip": true
     },
 
@@ -86,22 +98,22 @@
         // App icons after the number (Super+… opens them). Revert: ~/.config/rice-backup-2026-11-25/waybar-before-workspace-icons/
         "format": "{id}<span font_size='3.5pt'> </span>{windows}",   // small extra gap between number and icons
         "format-window-separator": "",
-        "window-rewrite-default": " 󰣆",
+        "window-rewrite-default": " <span size='120%' rise='-1298'></span>",
         "window-rewrite": {
-            "class<kitty|kitty-scratch|kitty-btop|org.wezfurlong.wezterm|com.mitchellh.ghostty>": " 󰆍",
-            "class<.*zen.*|firefox|chromium|google-chrome.*>": " 󰈹",
-            "class<org.kde.dolphin|dolphin|thunar>": " 󰉋",
-            "class<Windsurf|windsurf|code-oss|Code|code|antigravity.*>": " 󰨞",
-            "class<com.anthropic.Claude|claude.*>": " 󰚩",
-            "class<Slack|slack>": " 󰒱",
-            "class<.*limusic.*|spotify|elisa>": " 󰎇",
-            "class<org.kde.okular|okular>": " 󰈦",
-            "class<org.kde.gwenview|imv|swappy>": " 󰋩",
-            "class<mpv|vlc>": " 󰕧",
-            "class<obsidian>": " 󰮵",
-            "class<Postman|postman|pgadmin.*>": " 󰛂",
-            "class<org.pulseaudio.pavucontrol|pavucontrol>": " 󰕾",
-            "class<dev.ameyo.ClipboardManager>": " 󰅇"
+            "class<kitty|kitty-scratch|kitty-btop|org.wezfurlong.wezterm|com.mitchellh.ghostty>": " <span size='120%' rise='-1298'></span>",
+            "class<.*zen.*|firefox|chromium|google-chrome.*>": " <span size='120%' rise='-1298'></span>",
+            "class<org.kde.dolphin|dolphin|thunar>": " <span size='120%' rise='-1298'></span>",
+            "class<Windsurf|windsurf|code-oss|Code|code|antigravity.*>": " <span size='120%' rise='-1298'></span>",
+            "class<com.anthropic.Claude|claude.*>": " <span size='120%' rise='-1298'></span>",
+            "class<Slack|slack>": " <span size='120%' rise='-1298'></span>",
+            "class<.*limusic.*|spotify|elisa>": " <span size='120%' rise='-1298'></span>",
+            "class<org.kde.okular|okular>": " ﬐",
+            "class<org.kde.gwenview|imv|swappy>": " <span size='120%' rise='-1298'></span>",
+            "class<mpv|vlc>": " <span size='120%' rise='-1298'></span>",
+            "class<obsidian>": " <span size='120%' rise='-1298'></span>",
+            "class<Postman|postman|pgadmin.*>": " <span size='120%' rise='-1298'></span>",
+            "class<org.pulseaudio.pavucontrol|pavucontrol>": " <span size='120%' rise='-1298'></span>",
+            "class<dev.ameyo.ClipboardManager>": " <span size='120%' rise='-1298'></span>"
         }
     },
 
@@ -111,14 +123,14 @@
         "tooltip": true,
         "format": "{icon}",
         "format-icons": {
-            "notification": "<span foreground='red'><sup></sup></span>",
-            "none": "",
-            "dnd-notification": "<span foreground='red'><sup></sup></span>",
-            "dnd-none": "",
-            "inhibited-notification": "<span foreground='red'><sup></sup></span>",
-            "inhibited-none": "",
-            "dnd-inhibited-notification": "<span foreground='red'><sup></sup></span>",
-            "dnd-inhibited-none": ""
+            "notification": "<span size='120%' rise='-1298'></span><span foreground='red'><sup><span size='120%' rise='-1298'></span></sup></span>",
+            "none": "<span size='120%' rise='-1298'></span>",
+            "dnd-notification": "<span size='120%' rise='-1298'></span><span foreground='red'><sup><span size='120%' rise='-1298'></span></sup></span>",
+            "dnd-none": "<span size='120%' rise='-1298'></span>",
+            "inhibited-notification": "<span size='120%' rise='-1298'></span><span foreground='red'><sup><span size='120%' rise='-1298'></span></sup></span>",
+            "inhibited-none": "<span size='120%' rise='-1298'></span>",
+            "dnd-inhibited-notification": "<span size='120%' rise='-1298'></span><span foreground='red'><sup><span size='120%' rise='-1298'></span></sup></span>",
+            "dnd-inhibited-none": "<span size='120%' rise='-1298'></span>"
         },
         "return-type": "json",
         "exec-if": "which swaync-client",
@@ -130,7 +142,7 @@
 
     // On its own, without a pill: it's a different kind of button from the rest
     "custom/power": {
-        "format": "\uf011",
+        "format": "<span size='120%' rise='-1298'>\ueb0d</span>",
         "on-click": "~/.config/waybar/scripts/power-menu.sh",
         "on-click-right": "sh -c 'pidof hyprlock || hyprlock'",   // lock now, skipping the menu
         "tooltip-format": "<b>Power</b>\n<span size='small' alpha='45%'>click  menu   ·   right-click  lock</span>"
@@ -142,7 +154,7 @@
         "exec": "~/.config/waybar/scripts/power-profile-icon.sh",
         "return-type": "json",
         "format": "{icon}  {text}",
-        "format-icons": { "power-saver": "\uf06c", "balanced": "\uf042", "performance": "\uf135" },
+        "format-icons": { "power-saver": "<span size='120%' rise='-1298'>\ued4f</span>", "balanced": "<span size='120%' rise='-1298'>\ueff3</span>", "performance": "<span size='120%' rise='-1298'>\uec45</span>" },
         "interval": 5,
         "signal": 11,
         "tooltip": true,
@@ -191,7 +203,7 @@
 
     "backlight": {
         "device": "intel_backlight",
-        "format": "\uf185  {percent}%",
+        "format": "<span size='120%' rise='-1298'>\ueb30</span>  {percent}%",
         "tooltip-format": "<b>Brightness</b>  ·  {percent}%\n<span size='small' alpha='45%'>scroll  adjust   ·   click  night light</span>",
         "on-click": "~/.config/hypr/scripts/nightlight.sh",   // warmer screen (hyprsunset), same as the swaync button
         "on-scroll-up": "brightnessctl set 1%+",
@@ -206,10 +218,10 @@
             "critical": 10
         },
         "format": "{icon}  {capacity}%",
-        "format-charging": "\uf0e7  {capacity}%",
-        "format-plugged": "\uf1e6  {capacity}%",
+        "format-charging": "<span size='120%' rise='-1298'>\uea38</span>  {capacity}%",
+        "format-plugged": "<span size='120%' rise='-1298'>\uebd9</span>  {capacity}%",
         "format-alt": "{icon}  {time}",
-        "format-icons": ["\uf244", "\uf243", "\uf242", "\uf241", "\uf240"],
+        "format-icons": ["<span size='120%' rise='-1298'>\uea34</span>", "<span size='120%' rise='-1298'>\uea2f</span>", "<span size='120%' rise='-1298'>\uea30</span>", "<span size='120%' rise='-1298'>\uea31</span>", "<span size='120%' rise='-1298'>\uea32</span>"],
         "tooltip-format": "<b>Battery</b>  ·  {capacity}%\n{timeTo}  ·  {power:.1f} W  ·  health {health}%\n<span size='small' alpha='45%'>click  time left</span>",
         "tooltip-format-full": "<b>Battery</b>  ·  full\nhealth {health}%"
     },
@@ -219,29 +231,29 @@
     "pulseaudio": {
         "format": "{icon}  {volume}%",
         "tooltip-format": "<b>{desc}</b>  ·  {volume}%\n<span size='small' alpha='45%'>scroll  adjust   ·   click  mute   ·   right-click  outputs</span>",
-        "format-muted": "<span font_family='WifiLevels' alpha='35%'>\ue010</span>  <span alpha='60%'>Muted</span>",
+        "format-muted": "<span font_family='WifiLevels' size='120%' rise='-1298' alpha='35%'>\ue010</span>  <span alpha='60%'>Muted</span>",
         "on-click": "pamixer -t",
         "on-click-right": "~/.config/rofi/scripts/audio.sh",   // pick the output / microphone, sound settings
         "on-scroll-up": "pamixer -i 5",
         "on-scroll-down": "pamixer -d 5",
         "scroll-step": 5,
         "format-icons": {
-            "headphone": "\uf025",
-            "hands-free": "\uf025",
-            "headset": "\uf025",
+            "headphone": "<span size='120%' rise='-1298'>\ueabd</span>",
+            "hands-free": "<span size='120%' rise='-1298'>\ueabd</span>",
+            "headset": "<span size='120%' rise='-1298'>\ueabd</span>",
             "default": [
-                "<span font_family='WifiLevels' alpha='35%'>\ue010</span><span font_family='WifiLevels'>\ue011</span>",
-                "<span font_family='WifiLevels' alpha='35%'>\ue010</span><span font_family='WifiLevels'>\ue012</span>",
-                "<span font_family='WifiLevels' alpha='35%'>\ue010</span><span font_family='WifiLevels'>\ue013</span>",
-                "<span font_family='WifiLevels' alpha='35%'>\ue010</span><span font_family='WifiLevels'>\ue014</span>"
+                "<span font_family='WifiLevels' size='120%' rise='-1298' alpha='35%'>\ue010</span><span font_family='WifiLevels' size='120%' rise='-1298'>\ue011</span>",
+                "<span font_family='WifiLevels' size='120%' rise='-1298' alpha='35%'>\ue010</span><span font_family='WifiLevels' size='120%' rise='-1298'>\ue012</span>",
+                "<span font_family='WifiLevels' size='120%' rise='-1298' alpha='35%'>\ue010</span><span font_family='WifiLevels' size='120%' rise='-1298'>\ue013</span>",
+                "<span font_family='WifiLevels' size='120%' rise='-1298' alpha='35%'>\ue010</span><span font_family='WifiLevels' size='120%' rise='-1298'>\ue014</span>"
             ]
         }
     },
 
     // "pulseaudio#microphone": {
     //     "format": "{format_source}",
-    //     "format-source": " {volume}%",
-    //     "format-source-muted": " Muted",
+    //     "format-source": "<span size='120%' rise='-1298'></span> {volume}%",
+    //     "format-source-muted": "<span size='120%' rise='-1298'></span> Muted",
     //     "on-click": "pamixer --default-source -t",
     //     "on-scroll-up": "pamixer --default-source -i 5",
     //     "on-scroll-down": "pamixer --default-source -d 5",
@@ -263,9 +275,9 @@
     },
 
     "bluetooth": {
-        "format": "\uf294",   // with nothing connected: just the icon, dimmed (style.css)
+        "format": "<span size='120%' rise='-1298'>\uea37</span>",   // with nothing connected: just the icon, dimmed (style.css)
         "format-disabled": "", // an empty format will hide the module
-        "format-connected": "\uf294  {num_connections}",
+        "format-connected": "<span size='120%' rise='-1298'>\uea37</span>  {num_connections}",
         "on-click": "~/.config/rofi/scripts/bluetooth.sh",   // devices: connect, disconnect, turn off
         "on-click-right": "systemsettings kcm_bluetooth",    // KDE's Bluetooth settings: pairing
         "tooltip-format": "<b>Bluetooth</b>  ·  {status}\n<span size='small' alpha='45%'>click  devices   ·   right-click  settings</span>",

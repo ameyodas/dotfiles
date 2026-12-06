@@ -4,7 +4,7 @@ My Arch Linux + Hyprland desktop: every config, script, theme setting and wallpa
 plus an interactive script that takes a fresh Arch install to this exact setup.
 
 **Stack:** Hyprland (Lua config) · waybar · swaync · swayosd · rofi · kitty · fish + starship ·
-hyprlock / hypridle · pywal colours from the wallpaper · Breeze-Dark + kora + GoogleDot cursor · SF Pro
+hyprlock / hypridle · pywal colours from the wallpaper · Breeze-Dark + WhiteSur icons + GoogleDot cursor · SF Pro
 
 ![Desktop](screenshots/desktop.png)
 
@@ -118,7 +118,13 @@ wallpaper by `walset` (Super+W), which also writes the window-border tint
 (`hypr/scripts/wal-border.py`), the Qt / GTK colour scheme (`hypr/scripts/wal-qt.py`) and the
 lock-screen wallpaper. Step 8 of the setup creates them
 the first time. The bar's Wi-Fi signal and volume-level icons are a small font (`~/.local/share/fonts/WifiLevels.ttf`)
-built from the Nerd Font's Wi-Fi and speaker icons by `waybar/scripts/build-wifi-font.py`; step 7 builds it.
+built from Tabler's Wi-Fi and speaker icons by `waybar/scripts/build-wifi-font.py`; step 7 builds it.
+
+**Icons.** Everything outside the terminal draws its icons from [Tabler](https://tabler.io/icons)
+(`ttf-tabler-icons`): the bar, notification centre, rofi menus, the island, the widgets, the lock and
+login screens. Its package installs four files that all call themselves "tabler-icons" (normal,
+thinner and filled), so `fontconfig/fonts.conf` keeps only the normal outline. Look an icon up on
+tabler.io/icons and copy its glyph. Terminals, tmux, the prompt and yazi keep the Nerd Font.
 
 **Different username?** Nothing to change: every config uses `~`, `$HOME`, `%h` or paths
 relative to its own file.
@@ -180,7 +186,8 @@ these hints.
 | Window title | window menu (float, pin, move, hide, close) | | | close the window |
 | Power button | power menu | lock | | |
 
-Also: an amber bar pill only when CPU / memory / temperature run hot, a calendar on the clock, low-battery alerts, volume/brightness/Caps Lock pop-ups, a "done" notification for long
+Also: an amber bar pill only when CPU / memory / temperature run hot, a privacy pill only while an app
+uses the camera (green), screen share (blue) or microphone (red-orange; click mutes it), naming the app, a calendar on the clock, low-battery alerts, volume/brightness/Caps Lock pop-ups, a "done" notification for long
 terminal commands, mouse back/forward buttons in every app, battery and media on the lock screen.
 
 ## Notes

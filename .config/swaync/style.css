@@ -10,7 +10,7 @@
 @define-color muted alpha(@foreground, 0.62);
 
 * {
-  font-family: "SF Pro Text", "JetBrainsMono Nerd Font Propo";
+  font-family: "SF Pro Text", "tabler-icons", "JetBrainsMono Nerd Font Propo";
   font-weight: 500;
   color: @foreground;
 }
@@ -148,18 +148,16 @@
   background: @card-hover;
 }
 
-/* icons: Google Material Symbols Rounded, filled (labels are icon names: "wifi", "bluetooth"...) */
+/* icons: Tabler icons, the desktop's icon set (labels are the icon glyphs, in config.json) */
 .widget-buttons-grid flowboxchild > button label {
-  font-family: "Material Symbols Rounded";
+  font-family: "tabler-icons";
   font-size: 22px;
   font-weight: normal;
-  font-variation-settings: "FILL" 1, "wght" 400, "opsz" 24;
 }
 
 /* night light (3rd) and phone (4th) read better outlined than solid */
 .widget-buttons-grid flowboxchild:nth-child(3) > button label,
 .widget-buttons-grid flowboxchild:nth-child(4) > button label {
-  font-variation-settings: "FILL" 0, "wght" 400, "opsz" 24;
 }
 
 .widget-buttons-grid flowboxchild > button.toggle:checked {
@@ -184,10 +182,9 @@
 .widget-backlight > label,
 .widget-volume label,
 .widget-backlight label {
-  font-family: "Material Symbols Rounded";
+  font-family: "tabler-icons";
   font-size: 20px;
   font-weight: normal;
-  font-variation-settings: "FILL" 1, "wght" 400, "opsz" 20;
   min-width: 24px;
   margin-right: 6px;
 }
