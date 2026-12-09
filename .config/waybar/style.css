@@ -1,14 +1,14 @@
-@import url("../../.cache/wal/colors-waybar.css");  /* ~/.cache/wal, relative to ~/.config/<app>/ */
+@import url("../../.cache/theme/gtk3.css");  /* the design values (hypr/scripts/wal-theme.py), relative to ~/.config/<app>/ */
 
-/* The same few values as the notification centre (swaync/style.css), so every pill matches */
-@define-color pill    alpha(@background, 0.35);  /* every pill and island */
-@define-color outline alpha(@foreground, 0.08);  /* the faint 1px edge round each one */
-@define-color hover   alpha(@foreground, 0.08);  /* an item under the mouse */
-@define-color muted   alpha(@foreground, 0.55);  /* quiet things: the tray chevron */
-@define-color divider alpha(@foreground, 0.14);  /* the short lines between items in an island */
+/* The bar's names for the shared design values (gtk3.css), the same as every menu and panel */
+@define-color fg      @walfg;   /* the bar's text: the wallpaper's own colour, softer than the menus' white */
+@define-color pill    @glass;   /* every pill and island */
+@define-color outline @line;    /* the faint 1px edge round each one */
+@define-color muted   @text2;   /* quiet things: the tray chevron */
+@define-color divider @line;    /* the short lines between items in an island */
 
 * {
-    border-radius: 10px;
+    border-radius: 12px;   /* pills: the design values' card corner (wal-theme.py r-card) */
     font-family: "SF Pro Text", "tabler-icons", "JetBrainsMono Nerd Font Propo";
     font-weight: 500;
     font-size: 13px;
@@ -18,7 +18,7 @@
 
 window#waybar {
     background: transparent;
-    color: @foreground;
+    color: @fg;
 }
 
 .modules-left,
@@ -29,10 +29,10 @@ window#waybar {
 
 /* tooltip: a solid card (Hyprland can't blur the bar's popups cleanly; see decoration.lua) */
 tooltip {
-    background: alpha(@background, 0.92);
-    color: @foreground;
-    border: 1px solid alpha(@foreground, 0.14);
-    border-radius: 14px;
+    background: @solid;
+    color: @fg;
+    border: 1px solid @border;
+    border-radius: 12px;
 }
 tooltip label {
     padding: 8px 12px;
@@ -40,7 +40,7 @@ tooltip label {
 /* tray menus: the same solid card (the glass menus in ~/.config/gtk-3.0/gtk.css need blur behind them,
    and the bar's popups can't have it) */
 menu {
-    background: alpha(@background, 0.94);
+    background: @solid;
 }
 
 /* ---- pills: single modules and the islands on the right ---- */
@@ -53,7 +53,7 @@ menu {
 #energy,
 #levels,
 #system {
-    color: @foreground;
+    color: @fg;
     background: @pill;
     border: 1px solid @outline;
     margin: 0 4px;
@@ -87,7 +87,7 @@ window#waybar.empty #window,
 }
 
 #custom-stash {
-    color: alpha(@foreground, 0.85);
+    color: @fg;
 }
 
 /* Hover rule for the whole bar: anything you can click or scroll lights up under the mouse;
@@ -116,7 +116,7 @@ window#waybar.empty #window,
 #custom-trayhandle,
 #tray,
 #custom-notification {
-    color: @foreground;
+    color: @fg;
     background: transparent;
     padding: 4px 9px;
     transition: background-color 150ms ease;
@@ -155,7 +155,7 @@ box:hover > #custom-notification {
     color: @muted;
 }
 #bluetooth.connected {
-    color: @foreground;
+    color: @fg;
 }
 
 /* tray drawer: the chevron is quiet and brightens on hover (it opens the drawer, nothing to click);
@@ -165,7 +165,7 @@ box:hover > #custom-notification {
     padding: 4px 8px;
 }
 #traydrawer:hover #custom-trayhandle {
-    color: @foreground;
+    color: @fg;
 }
 #tray {
     padding: 4px 4px 4px 9px;
@@ -180,40 +180,40 @@ box:hover > #custom-notification {
 #workspaces button {
     padding: 0 6px;
     margin: 0;
-    color: alpha(@foreground, 0.4);
+    color: @text3;
     border: 1px solid transparent;
-    transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease, padding 220ms ease;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, padding 150ms ease;
 }
 
 #workspaces button.active {
     padding: 0 10px;
-    color: @foreground;
-    background: alpha(@foreground, 0.08);
-    border-color: alpha(#ffffff, 0.06);
+    color: @fg;
+    background: @selected;
+    border-color: @line;
 }
 
 #workspaces button.urgent {
-    color: @background;
+    color: @bg;
     background: @color1;
 }
 
 #workspaces button:hover {
     background: @hover;
-    color: alpha(@foreground, 0.85);
+    color: @fg;
     box-shadow: none;
 }
 
 /* ---- power button: on its own, no pill; quiet until the mouse is on it ---- */
 
 #custom-power {
-    color: alpha(@foreground, 0.8);
+    color: @fg;
     font-size: 14px;
     padding: 0 8px 0 10px;
     margin-left: 6px;
     transition: color 150ms ease;
 }
 #custom-power:hover {
-    color: @foreground;
+    color: @fg;
 }
 
 /* ---- states ---- */
@@ -222,9 +222,9 @@ box:hover > #custom-notification {
 
 /* screen recording pill (only shown while recording) */
 #custom-recording {
-    color: #ffffff;
-    background: alpha(#ed5f6e, 0.80);
-    border: 1px solid alpha(#ffffff, 0.18);
+    color: @fg;
+    background: alpha(@red, 0.80);
+    border: 1px solid @border;
     padding: 4px 10px;
     margin: 0 4px;
     font-weight: 600;
@@ -234,8 +234,8 @@ box:hover > #custom-notification {
    sensitive device in use, camera green > screen share blue > microphone red-orange; grey when
    it's only a muted mic. White Tabler glyphs, set by privacy.py. */
 #custom-privacy {
-    color: #ffffff;
-    border: 1px solid alpha(#ffffff, 0.12);
+    color: @fg;
+    border: 1px solid @line;
     padding: 4px 10px;
     margin: 0 4px;
 }
@@ -246,9 +246,9 @@ box:hover > #custom-notification {
 
 /* busy-system pill (only shown at 85%+ CPU / memory / temperature): amber, a step below the REC pill */
 #custom-sysload {
-    color: #ffffff;
-    background: alpha(#f0aa50, 0.70);
-    border: 1px solid alpha(#ffffff, 0.16);
+    color: @fg;
+    background: alpha(@amber, 0.70);
+    border: 1px solid @border;
     padding: 4px 10px;
     margin: 0 4px;
     font-weight: 600;
@@ -256,10 +256,10 @@ box:hover > #custom-notification {
 
 /* quiet network icon (scripts/net-quiet.py): a 1px underline while a VPN carries the traffic */
 #custom-net.vpn {
-    box-shadow: inset 0 -1px alpha(@foreground, 0.55);
+    box-shadow: inset 0 -1px @border;
 }
 
 /* battery: amber when very low (below 10%) */
 #battery.critical {
-    color: #f0aa50;
+    color: @amber;
 }

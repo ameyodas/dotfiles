@@ -9,6 +9,7 @@
 #
 # Passwords are asked right here in the menu (skipped for hosts that log in with a key), then handed
 # to ssh once through ssh-askpass.sh and deleted. Never stored.
+pidof -q rofi && { pkill -x rofi; exit 0; }   # its key (or pill) again: close the open menu instead
 here="$(dirname "$(readlink -f "$0")")"
 source "$here/menu-lib.sh"
 NOTE_APP="SSH"; NOTE_ICON="network-server"
@@ -214,7 +215,7 @@ probing=$!
 declare -A online
 [ -f "$status_cache" ] && while IFS=$'\t' read -r k s; do online[$k]=$s; done < "$status_cache"
 expect=0; for k in "${keys[@]}"; do [ "${online[$k]}" != 0 ] && expect=$((expect + 1)); done   # up or unknown last time
-for _ in $(seq 20); do
+for _ in $(seq 10); do    # at most 0.2 s: the rest keeps checking in the background for next time
     kill -0 "$probing" 2>/dev/null || break
     got=$(awk -F'\t' 'NR == FNR { if ($2 != 0) want[$1]; next } ($1 in want) && NF == 2 { n++ } END { print n + 0 }' \
           "$status_cache" "$fresh" 2>/dev/null)
@@ -265,7 +266,7 @@ nup=0; for k in "${keys[@]}"; do [ "${online[$k]}" = 1 ] && nup=$((nup + 1)); do
 head="SSH · $nsaved saved · $(( ${#keys[@]} - nsaved )) recent · $nup online"
 (( ${#fwds[@]} )) && head+=" · ${#fwds[@]} forward$([ ${#fwds[@]} -gt 1 ] && echo s) running"
 
-i=$(printf '%s\n' "${rows[@]}" | menu "$head" 500 12)
+i=$(printf '%s\n' "${rows[@]}" | menu "$head" search 12)
 [ -n "$i" ] || exit 0
 nf=${#fwds[@]}; nh=${#keys[@]}
 
@@ -310,7 +311,7 @@ else acts+=("$(row "$I_SAVE" 'Save to SSH config…' 'give it a short name')"); 
 
 info=${detail[$k]:-$label}; ago "${ts[$k]}"; when=$REPLY
 case "${online[$k]}" in 1) info+=" · online" ;; 0) info+=" · not reachable" ;; esac
-j=$(printf '%s\n' "${acts[@]}" | menu "$(printf '%s' "$info" | esc)${when:+ · last used $when}" 440 ${#acts[@]})
+j=$(printf '%s\n' "${acts[@]}" | menu "$(printf '%s' "$info" | esc)${when:+ · last used $when}" quick ${#acts[@]})
 [ -n "$j" ] || exit 0
 case "${ids[$j]}" in
     connect) connect ;;

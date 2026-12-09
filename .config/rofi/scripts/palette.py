@@ -8,6 +8,8 @@
 # Fuzzy search: "nl" finds Night light, "rw" Random wallpaper.
 #   palette.py           open it
 #   palette.py --list    print the entries instead (id, title, state/key, command)
+# Spotlight's Actions tab (Super+Shift+Space, or ">" in Spotlight) runs this as a rofi script mode:
+# rofi sets ROFI_RETV, and the list is printed for rofi instead of opening a menu of its own.
 import difflib, glob, html, json, os, re, shlex, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 
@@ -18,6 +20,8 @@ HOME = os.path.expanduser("~")
 HYPR = f"{HOME}/.config/hypr/scripts"
 ROFI = f"{HOME}/.config/rofi/scripts"
 HISTORY = f"{HOME}/.cache/palette/history.json"
+LISTED = f"{HOME}/.cache/palette/listed.json"   # what the Actions tab last showed: id -> entry
+SHOWN = f"{HOME}/.cache/palette/shown.txt"      # ...and the rows as rofi got them (printed at once next time)
 ICON_FONT = "tabler-icons"
 
 
@@ -194,7 +198,7 @@ def remember(entry_id):
 
 def line(icon, title, hint):
     hint = f'   <span alpha="45%" size="small">{html.escape(hint)}</span>' if hint else ""
-    return (f'<span font_family="{ICON_FONT}" size="12.6pt" rise="-1398">{icon}</span>'
+    return (f'<span font_family="{ICON_FONT}" size="13.2pt" rise="-1464">{icon}</span>'
             f'   {html.escape(title)}{hint}')
 
 
@@ -204,21 +208,36 @@ def run_entry(entry):
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
-def show(rows, mesg=None):
-    menu = "\n".join(line(r[1], r[2], r[3]) for r in rows)
+# Shut down, restart and log out close your apps: picking one asks first (the power menu does too)
+CONFIRM = {"poweroff": "Shut down? Open apps close without saving",
+           "reboot": "Restart? Open apps close without saving",
+           "logout": "Log out? Open apps close without saving"}
+I_CANCEL = "\ueb55"   # Tabler x
+
+
+def dmenu(rows_markup, mesg=None, lines=10, placeholder="Search actions…"):
+    """Index picked in a rofi list (None when cancelled). The message line sits above the box."""
     pick = subprocess.run(
         ["rofi", "-dmenu", "-i", "-markup-rows", "-no-custom", "-format", "i", "-p", "",
-         "-matching", "fuzzy", "-theme", f"{HOME}/.config/rofi/theme.rasi", "-theme-str", """
-            window   { width: 560px; }
-            entry    { placeholder: "Run a command..."; }
-            listview { lines: 10; spacing: 2px; }
-            element  { padding: 7px 12px; }
-            element-icon { enabled: false; }
-            element-text { font: "SF Pro Text 10.5"; }
-         """] + (["-mesg", mesg] if mesg else []),
-        input=menu, capture_output=True, text=True).stdout.strip()
-    if pick.isdigit():
-        run_entry(rows[int(pick)])
+         "-matching", "fuzzy", "-theme", f"{HOME}/.config/rofi/theme.rasi", "-theme-str", f"""
+            mainbox  {{ children: [ message, inputbar, listview ]; }}
+            entry    {{ placeholder: "{placeholder}"; }}
+            listview {{ lines: {lines}; }}
+            element-icon {{ enabled: false; }}
+         """] + (["-mesg", html.escape(mesg)] if mesg else []),
+        input="\n".join(rows_markup), capture_output=True, text=True).stdout.strip()
+    return int(pick) if pick.isdigit() else None
+
+
+def show(rows, mesg=None):
+    i = dmenu([line(r[1], r[2], r[3]) for r in rows], mesg)
+    if i is None:
+        return
+    r = rows[i]
+    if r[0] in CONFIRM and dmenu([line(r[1], r[2], ""), line(I_CANCEL, "Cancel", "")], CONFIRM[r[0]], 2,
+                                 "") != 0:
+        return
+    run_entry(r)
 
 
 # ── voice commands (hold Super+G, hypr/scripts/voice.sh): spoken text -> the best entry ──
@@ -346,7 +365,60 @@ def voice(text):
     show([r for _, r in scored], mesg=f"Heard: “{text.strip()}”")
 
 
+def rofi_mode():
+    """Spotlight's Actions tab: list the entries for rofi, or run the one picked."""
+    info = os.environ.get("ROFI_INFO", "")
+    if os.environ.get("ROFI_RETV") == "1" and info != "cancel":
+        try:
+            entry = json.load(open(LISTED)).get(info.removeprefix("yes:"))
+        except (OSError, ValueError):
+            entry = None
+        if entry and entry[0] in CONFIRM and not info.startswith("yes:"):
+            # ask first, in the same list: the action again, or Cancel (back to all actions)
+            print("\n".join(["\0prompt\x1fActions", "\0markup-rows\x1ftrue", "\0no-custom\x1ftrue",
+                             f"\0message\x1f{CONFIRM[entry[0]]}",
+                             f"{line(entry[1], entry[2], '')}\0info\x1fyes:{entry[0]}",
+                             f"{line(I_CANCEL, 'Cancel', '')}\0info\x1fcancel"]))
+            return
+        if entry:
+            remember(entry[0])
+            # rofi is still open while this runs, and a second rofi (a menu the action opens) would
+            # refuse to start: wait for it to close first
+            wait = "for i in $(seq 60); do pidof -q rofi || break; sleep 0.03; done; "
+            # once it has run, refresh the kept list, so a toggle shows its new state next time
+            subprocess.Popen(["sh", "-c", wait + entry[4] + f"; sleep 0.5; {sys.executable} {os.path.abspath(__file__)} --refresh"],
+                             start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return
+    # rofi builds every tab when Spotlight opens, so this must be instant: print the list from last
+    # time, and work out the current one (14 state checks, ~0.3 s) in the background for next time
+    try:
+        print(open(SHOWN).read(), end="")
+        subprocess.Popen([sys.executable, os.path.abspath(__file__), "--refresh"], start_new_session=True,
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except OSError:
+        print(refresh(), end="")
+
+
+def refresh():
+    """Work out the Actions list (states, binds, ranking) and keep it for the next open."""
+    rows = ranked(entries())
+    out = ["\0prompt\x1fActions", "\0markup-rows\x1ftrue", "\0no-custom\x1ftrue"]
+    out += [f"{line(r[1], r[2], r[3])}\0info\x1f{r[0]}" for r in rows]
+    text = "\n".join(out) + "\n"
+    os.makedirs(os.path.dirname(LISTED), exist_ok=True)
+    for path, data in ((LISTED, json.dumps({r[0]: list(r) for r in rows})), (SHOWN, text)):
+        with open(path + ".tmp", "w") as f:
+            f.write(data)
+        os.replace(path + ".tmp", path)
+    return text
+
+
 def main():
+    if "--refresh" in sys.argv:
+        refresh()
+        return
+    if "ROFI_RETV" in os.environ:
+        return rofi_mode()
     if "--voice" in sys.argv:
         text = " ".join(a for a in sys.argv[1:] if a != "--voice")
         return voice(text) if text.strip() else popup("Didn't catch that", "dialog-warning-symbolic")

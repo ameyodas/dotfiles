@@ -5,6 +5,7 @@
 # battery; pick one to connect or disconnect it. Bottom rows: Pair a new device… (KDE's Bluetooth
 # settings, which has the pairing wizard) · Bluetooth off/on · Bluetooth settings.
 # Right-click the icon opens the settings directly.
+pidof -q rofi && { pkill -x rofi; exit 0; }   # its key (or pill) again: close the open menu instead
 here="$(dirname "$(readlink -f "$0")")"
 source "$here/menu-lib.sh"
 NOTE_APP="Bluetooth"; NOTE_ICON="bluetooth"
@@ -14,7 +15,7 @@ ACCENT="#7aa2f7" GREEN="#6ec882" RED="#ed5f6e"
 
 bt() { timeout 10 bluetoothctl "$@" 2>/dev/null; }
 
-icon_for() {   # the device's kind (bluetoothctl's Icon: field) -> a Material icon
+icon_for() {   # the device's kind (bluetoothctl's Icon: field) -> a Tabler icon
     case "$1" in
         input-mouse)                    REPLY=$'\U0000eaf9' ;;
         input-keyboard)                 REPLY=$'\U0000ebd6' ;;
@@ -45,9 +46,14 @@ main() {
     if [ -z "$powered" ]; then
         note "No Bluetooth adapter found"; settings; exit 0
     elif [ "$powered" = yes ]; then
-        local mac name info kind connected battery n=0 on=() off=()
-        while read -r _ mac name; do
-            info=$(bt info "$mac")
+        local mac name info kind connected battery n=0 on=() off=() devs=() tmp d
+        # every paired device's details at once (one bluetoothctl after another made the menu wait)
+        while read -r _ mac name; do devs+=("$mac $name"); done < <(bt devices Paired)
+        tmp=$(mktemp -d)
+        for d in "${devs[@]}"; do bt info "${d%% *}" > "$tmp/${d%% *}" & done; wait
+        for d in "${devs[@]}"; do
+            mac=${d%% *}; name=${d#* }
+            info=$(<"$tmp/$mac")
             kind=$(awk '/Icon:/ { print $2; exit }' <<<"$info")
             connected=$(awk '/^\tConnected:/ { print $2; exit }' <<<"$info")
             battery=$(sed -n 's/.*Battery Percentage: .*(\([0-9]*\)).*/\1/p' <<<"$info" | head -n1)
@@ -59,7 +65,8 @@ main() {
             else
                 off+=("$(row "$REPLY" "$name" 'paired')"$'\t'"off:$mac:$name")
             fi
-        done < <(bt devices Paired)
+        done
+        rm -rf "$tmp"
         local r
         for r in "${on[@]}" "${off[@]}"; do rows+=("${r%$'\t'*}"); kinds+=("${r##*$'\t'}"); done
         header="Bluetooth · $([ "$n" -gt 0 ] && echo "$n connected" || echo "nothing connected")"
@@ -72,7 +79,7 @@ main() {
     rows+=("$(row "$I_SET" 'Bluetooth settings')"); kinds+=("act:settings")
 
     local i lines=$(( ${#rows[@]} < 10 ? ${#rows[@]} : 10 ))
-    i=$(printf '%s\n' "${rows[@]}" | menu "$header" 420 "$lines" -no-custom)
+    i=$(printf '%s\n' "${rows[@]}" | menu "$header" quick "$lines" -no-custom)
     [ -n "$i" ] && [ "$i" -ge 0 ] 2>/dev/null || exit 0
     local k=${kinds[$i]} rest
     rest=${k#*:}; mac=${rest:0:17}; name=${rest:18}   # on:/off:<MAC>:<name>; a MAC is 17 characters

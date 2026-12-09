@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Keyboard shortcuts window (Super+/, or rofi: see ~/.config/rofi/scripts/keybinds.sh).
+"""Keyboard shortcuts window (Super+/).
 
 A keyboard drawn from the active layout (labels come from xkbcommon, so AZERTY, Dvorak, ... show
 their own letters) with every Hyprland shortcut on its key.
@@ -14,7 +14,8 @@ Edit : select a key, then Add / Edit / turn off / delete. The shortcut can be re
        with Undo. Binds that are code (modules/binds.lua) are shown but read-only.
 Shape: the drawn board is ANSI, or ISO for layouts usually sold on ISO boards (gb, de, fr, ...);
        KEYBINDS_SHAPE=ansi|iso overrides.
-Looks: pywal colours (~/.cache/wal/colors-waybar.css), SF Pro, same frame as the other windows.
+Looks: a card like Start (theme_css.LayerCard): the shared design values, the same rise-in, a click
+       outside closes it.
 """
 import copy
 import ctypes
@@ -24,8 +25,9 @@ import os
 import subprocess
 import sys
 
-# GTK 4.24 + Hyprland: don't let GTK's empty background-effect disable window blur
-os.environ.setdefault("GDK_WAYLAND_DISABLE", "ext_background_effect_manager_v1")
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import layer_shell  # noqa: E402   gtk4-layer-shell: preloaded before GTK (layer_shell.py)
+layer_shell.preload()
 
 import gi  # noqa: E402
 
@@ -35,12 +37,13 @@ gi.require_version("Graphene", "1.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, Graphene, Gtk, Pango  # noqa: E402
 
+layer_shell.forget()   # programs started from here get the LD_PRELOAD we started with
+from theme_css import LayerCard, Theme  # noqa: E402   the shared card and look
 _spec = importlib.util.spec_from_file_location("binds", os.path.expanduser("~/.config/rofi/scripts/binds.py"))
 binds = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(binds)
 
 APP_ID = "dev.ameyo.Keybinds"
-WAL_CSS = os.path.expanduser("~/.cache/wal/colors-waybar.css")
 U = 56      # one key unit, px
 GAP = 5     # space between keys, px
 MOD_ORDER = ["SUPER", "CTRL", "ALT", "SHIFT"]
@@ -255,125 +258,126 @@ def mods_text(mods):
 
 CSS = """
 window.kb {
-  background: alpha(@background, 0.30);   /* see-through + Hyprland blur, like rofi */
+  /* the card frame (theme_css.LayerCard, shared .card) draws the glass, outline and corners */
   color: @foreground;
   font-family: "SF Pro Text";
   font-size: 13px;
 }
-window.kb.shot > overlay { background: @background; }
+window.kb.shot > overlay { background: @bg; }
+window.kb.shot { background: @glass; }
 .head { margin: 18px 24px 6px 24px; }
 .title { font-size: 18px; font-weight: 700; }
-.sub { color: alpha(@foreground, 0.50); font-size: 12px; }
+.sub { color: @text2; font-size: 12px; }
 entry.search > image { margin: 0 8px 0 4px; }
 entry.search {
   min-height: 32px; min-width: 260px;
-  border-radius: 12px;
-  background: alpha(@foreground, 0.07);
+  border-radius: var(--r-card);
+  background: @fill;
   border: none; outline: none; box-shadow: none;
-  color: @foreground;
+  color: @fg;
 }
 .chips button, button.chip {
   min-height: 24px;
   padding: 2px 12px 0 12px;
   border-radius: 999px;
   border: none; box-shadow: none;
-  background: alpha(@foreground, 0.05);
-  color: alpha(@foreground, 0.70);
+  background: @fill;
+  color: @fg;
   font-size: 12px; font-weight: 600;
 }
-.chips button:hover, button.chip:hover { background: alpha(@foreground, 0.10); }
-.chips button:checked, button.chip:checked { background: alpha(@foreground, 0.85); color: @background; }
-.chips .lbl { color: alpha(@foreground, 0.45); font-size: 12px; margin-right: 4px; }
+.chips button:hover, button.chip:hover { background: @hover; }
+.chips button:checked, button.chip:checked { background: @selected; color: @bg; }
+.chips .lbl { color: @text3; font-size: 12px; margin-right: 4px; }
 
 /* the keys */
 button.key {
   padding: 4px 6px;
-  border-radius: 9px;
-  border: 1px solid alpha(@foreground, 0.06);
+  border-radius: var(--r-chip);
+  border: 1px solid @line;
   box-shadow: none;
-  background: alpha(@foreground, 0.035);
-  color: alpha(@foreground, 0.55);
+  background: @fill;
+  color: @text2;
   min-height: 0; min-width: 0;
 }
-button.key:hover { background: alpha(@foreground, 0.08); }
+button.key:hover { background: @hover; }
 button.key .cap { font-size: 11px; font-weight: 600; }
-button.key .shift { font-size: 9px; color: alpha(@foreground, 0.35); }
-button.key .desc { font-size: 9px; color: @foreground; }
-button.key .dot { min-width: 5px; min-height: 5px; border-radius: 999px; background: alpha(@foreground, 0.35); }
-button.key.bound { background: alpha(@foreground, 0.15); color: @foreground; border-color: alpha(@foreground, 0.10); }
-button.key.bound:hover { background: alpha(@foreground, 0.21); }
-button.key.off .desc { color: alpha(@foreground, 0.40); text-decoration: line-through; }
-button.key.modon { background: alpha(@foreground, 0.80); color: @background; }
-button.key.modon .shift { color: alpha(@background, 0.5); }
+button.key .shift { font-size: 9px; color: @text3; }
+button.key .desc { font-size: 9px; color: @fg; }
+button.key .dot { min-width: 5px; min-height: 5px; border-radius: 999px; background: @border; }
+button.key.bound { background: @selected; color: @fg; border-color: @line; }
+button.key.bound:hover { background: @hover; }
+button.key.off .desc { color: @text3; text-decoration: line-through; }
+button.key.modon { background: @border; color: @bg; }
+button.key.modon .shift { color: @glass; }
 button.key.dim { opacity: 0.30; }
-button.key.match { border-color: alpha(@foreground, 0.75); }
-button.key.selected { border: 1.5px solid @foreground; }
-button.key.flash { background: alpha(@foreground, 0.45); }
+button.key.match { border-color: @border; }
+button.key.selected { border: 1.5px solid @fg; }
+button.key.flash { background: @border; }
 .extra { margin-top: 6px; }
 .extra flowboxchild { min-height: 0; }
-selection, entry selection, text selection { background: alpha(@foreground, 0.25); color: @foreground; }
-.extra .lbl { color: alpha(@foreground, 0.45); font-size: 11px; margin-right: 4px; }
+selection, entry selection, text selection { background: @selected; color: @fg; }
+.extra .lbl { color: @text3; font-size: 11px; margin-right: 4px; }
 button.key.pill { padding: 3px 9px 2px 9px; border-radius: 999px; }
 button.key.pill .cap { font-size: 11px; font-weight: 500; }
 
 /* the panel under the board */
 .panel {
   margin: 10px 24px 16px 24px;
-  background: alpha(@foreground, 0.04);
-  border-radius: 14px;
+  background: @fill;
+  border-radius: var(--r-card);
   padding: 12px 14px;
 }
 .panel .ptitle { font-size: 14px; font-weight: 700; }
-.panel .hint { color: alpha(@foreground, 0.45); font-size: 12px; }
+.panel .hint { color: @text3; font-size: 12px; }
 .panel list, .panel scrolledwindow, .panel viewport { background: transparent; }
-.panel row { padding: 4px 6px; border-radius: 10px; background: transparent; }
-.panel row:hover { background: alpha(@foreground, 0.05); }
+.panel row { padding: 4px 6px; border-radius: var(--r-chip); background: transparent; }
+.panel row:hover { background: @hover; }
 .combo {
   font-family: "JetBrainsMono Nerd Font Propo", monospace; font-size: 11px;
-  background: alpha(@foreground, 0.09); border-radius: 7px; padding: 2px 8px;
+  background: @selected; border-radius: var(--r-chip); padding: 2px 8px;
 }
-.group { color: alpha(@foreground, 0.45); font-size: 11px; }
-.code { color: alpha(@foreground, 0.45); font-size: 11px; font-style: italic; }
-.rowoff .rdesc { color: alpha(@foreground, 0.40); text-decoration: line-through; }
+.group { color: @text3; font-size: 11px; }
+.code { color: @text3; font-size: 11px; font-style: italic; }
+.rowoff .rdesc { color: @text3; text-decoration: line-through; }
 button.pill {
   min-height: 28px; padding: 0 14px;
   border-radius: 999px; border: none; box-shadow: none;
-  background: alpha(@foreground, 0.08);
-  color: @foreground; font-weight: 600;
+  background: @selected;
+  color: @fg; font-weight: 600;
 }
-button.pill:hover { background: alpha(@foreground, 0.14); }
-button.primary { background: @foreground; color: @background; }
-button.primary:hover { background: alpha(@foreground, 0.85); }
-button.danger:hover { background: alpha(#ed5f6e, 0.28); }
+button.pill:hover { background: @hover; }
+button.primary { background: @fg; color: @bg; }
+button.primary:hover { background: @hover; }
+button.danger:hover { background: alpha(@red, 0.28); }
 button.icon {
   min-width: 28px; min-height: 28px; padding: 0;
   border-radius: 999px; border: none; box-shadow: none;
-  background: transparent; color: alpha(@foreground, 0.70);
+  background: transparent; color: @fg;
   font-family: "tabler-icons"; font-size: 16px;
 }
-button.icon:hover { background: alpha(@foreground, 0.12); color: @foreground; }
-button.icon.danger:hover { background: alpha(#ed5f6e, 0.28); }
+button.icon:hover { background: @hover; color: @fg; }
+button.icon.danger:hover { background: alpha(@red, 0.28); }
 .panel entry {
-  min-height: 30px; border-radius: 9px;
-  background: alpha(@foreground, 0.07); border: none; box-shadow: none; color: @foreground;
+  min-height: 30px; border-radius: var(--r-chip);
+  background: @fill; border: none; box-shadow: none; color: @fg;
 }
-.panel .flbl { color: alpha(@foreground, 0.55); font-size: 12px; }
-.panel dropdown > button { min-height: 28px; border-radius: 9px; background: alpha(@foreground, 0.07); border: none; box-shadow: none; }
+.panel .flbl { color: @text2; font-size: 12px; }
+.panel dropdown > button { min-height: 28px; border-radius: var(--r-chip); background: @fill; border: none; box-shadow: none; }
 .panel checkbutton { font-size: 12px; }
-.warn { color: #f0aa50; font-size: 12px; }
-.err { color: #ed5f6e; font-size: 12px; }
+.warn { color: @amber; font-size: 12px; }
+.err { color: @red; font-size: 12px; }
 button.rec { font-family: "JetBrainsMono Nerd Font Propo", monospace; min-width: 220px; }
-button.rec.on { background: alpha(#ed5f6e, 0.30); }
+button.rec.on { background: alpha(@red, 0.30); }
 .toast {
   margin-bottom: 22px; padding: 6px 8px 6px 16px;
   border-radius: 999px;
-  background: alpha(@background, 0.95);
-  border: 1px solid alpha(#ffffff, 0.12);
+  background: @solid;
+  border: 1px solid @line;
 }
-switch { min-height: 18px; background: alpha(@foreground, 0.12); border: none; box-shadow: none; }
-switch:checked { background: alpha(@foreground, 0.75); }
-switch > slider { background: @foreground; border: none; box-shadow: none; }
-switch:checked > slider { background: @background; }
+switch { min-height: 18px; background: @selected; border: none; box-shadow: none; }
+switch:checked { background: @selected; }
+switch > slider { background: @fg; border: none; box-shadow: none; }
+switch:checked > slider { background: @bg; }
 flowboxchild { padding: 0; background: transparent; }
 """
 
@@ -435,8 +439,9 @@ class Window(Gtk.ApplicationWindow):
         self.add_css_class("kb")
         if shot:
             self.add_css_class("shot")
-        self.set_decorated(False)
-        self.set_default_size(1180, 800)
+        if shot:                          # --shot renders a plain window
+            self.set_decorated(False)
+            self.set_default_size(1180, 800)
         self.layout = Layout()
         self.chips_mods = {"SUPER"}       # layer picked with the chips
         self.held = set()                 # modifiers held on the real keyboard
@@ -450,6 +455,12 @@ class Window(Gtk.ApplicationWindow):
 
         overlay = Gtk.Overlay()
         self.set_child(overlay)
+        # a card like Start: rises in, a click outside closes it (too tall for the usual spot: it's
+        # centred under the bar instead)
+        self.card = None
+        if not shot:
+            self.card = LayerCard(self, "keybinds", app, (1180, 800), on_outside=self.close)
+            self.card.wrap()
         root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.root = root
         overlay.set_child(root)
@@ -463,7 +474,7 @@ class Window(Gtk.ApplicationWindow):
         tbox.append(self.sub)
         head.append(tbox)
         head.append(Gtk.Box(hexpand=True))
-        self.search = Gtk.SearchEntry(placeholder_text="Search shortcuts  (Ctrl+F)")
+        self.search = Gtk.SearchEntry(placeholder_text="Search shortcuts…  Ctrl+F")
         self.search.add_css_class("search")
         self.search.connect("search-changed", lambda e: self.set_query(e.get_text()))
         self.search.connect("stop-search", lambda e: (e.set_text(""), self.set_focus(None)))
@@ -1161,13 +1172,7 @@ class App(Gtk.Application):
         if self.win:                        # Super+/ again: close (toggle)
             self.win.close()
             return
-        prov = Gtk.CssProvider()
-        try:
-            css = open(WAL_CSS).read()
-        except OSError:
-            css = "@define-color background #101014;\n@define-color foreground #e6e6e6;\n"
-        prov.load_from_string(css + CSS)
-        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), prov, Gtk.STYLE_PROVIDER_PRIORITY_USER)
+        self.theme = Theme(CSS)                       # the shared design values + this window's own CSS
         self.win = Window(self, self.shot)
         self.win.connect("destroy", lambda *_: self.quit())
         if self.select:
@@ -1183,7 +1188,7 @@ class App(Gtk.Application):
         if TEST.get("edit"):
             its = self.win.on_place(self.win.selected) if self.win.selected is not None else []
             self.win.edit(its[0] if its and its[0].source == "file" else "new")
-        self.win.present()
+        self.win.card.show() if self.win.card else self.win.present()
         if self.shot:
             GLib.timeout_add(900, self.win.shot, self.shot)
 

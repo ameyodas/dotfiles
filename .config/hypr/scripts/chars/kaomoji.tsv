@@ -1,0 +1,157 @@
+# Kaomoji for the character picker (Super+., char-picker.py): mood <TAB> kaomoji <TAB> search words.
+# Add your own: one per line, in the mood (tab) it belongs to; new moods become new tabs.
+Happy	(◕‿◕)	smile happy
+Happy	(＾▽＾)	smile happy grin
+Happy	(✿◠‿◠)	smile happy flower
+Happy	(◠‿◠)	smile happy
+Happy	(＾◡＾)	smile happy
+Happy	٩(◕‿◕)۶	happy cheer yay
+Happy	ヽ(・∀・)ﾉ	happy cheer yay
+Happy	(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧	happy sparkle magic yay
+Happy	(*^‿^*)	smile blush happy
+Happy	(≧▽≦)	happy excited laugh
+Happy	(´▽`)	smile happy content
+Happy	(˶ᵔ ᵕ ᵔ˶)	smile cute happy
+Happy	ᕕ( ᐛ )ᕗ	happy walk dance
+Happy	(•‿•)	smile happy
+Happy	(⌒‿⌒)	smile happy content
+Happy	(o^▽^o)	smile happy
+Happy	\(^o^)/	yay cheer happy
+Happy	(*≧ω≦*)	excited happy cute
+Happy	(｡•̀ᴗ-)✧	wink sparkle
+Happy	(^_-)	wink
+Happy	(^_~)	wink
+Happy	( ˘ ᵕ ˘ )	wink content
+Happy	(•̀ᴗ•́)و ̑̑	determined wink good
+Happy	(◕‿-)	wink
+Happy	┏(・o・)┛♪┗ (・o・) ┓	dance music
+Happy	♪(┌・。・)┌	dance music
+Happy	ヾ(⌐■_■)ノ♪	dance cool music
+Happy	♪～(´ε｀ )	whistle music
+Happy	(〜￣▽￣)〜	dance
+Happy	╰(*°▽°*)╯	dance cheer
+Happy	(⌐■_■)	cool sunglasses deal with it
+Happy	( •_•)>⌐■-■	cool sunglasses put on
+Happy	(▀̿Ĺ̯▀̿ ̿)	cool sunglasses
+Happy	(￣ー￣)ｂ	cool thumbs up good
+Happy	(•̀ω•́)✧	cool sparkle confident
+Happy	d(^_^)b	thumbs up good ok
+Love	(♡˙︶˙♡)	love heart
+Love	(´∀｀)♡	love heart
+Love	(◍•ᴗ•◍)❤	love heart cute
+Love	(｡♥‿♥｡)	love heart eyes
+Love	(≧◡≦) ♡	love heart
+Love	♡(˃͈ દ ˂͈ ༶ )	love heart cute
+Love	(っ˘з(˘⌣˘ )	kiss love
+Love	(˘³˘)♥	kiss love
+Love	( ˘ ³˘)♥	kiss love
+Love	(*˘︶˘*).｡.:*♡	love dreamy heart
+Love	(灬º‿º灬)♡	love blush heart
+Love	♥‿♥	love heart eyes
+Love	(っ´▽`)っ	hug
+Love	(づ｡◕‿‿◕｡)づ	hug
+Love	⊂(･ω･*⊂)	hug
+Love	(つ≧▽≦)つ	hug excited
+Love	(っ˘̩╭╮˘̩)っ	hug sad comfort
+Love	(⊃｡•́‿•̀｡)⊃	hug
+Sad	(╥﹏╥)	sad cry tears
+Sad	(ಥ﹏ಥ)	sad cry tears
+Sad	(｡•́︿•̀｡)	sad pout
+Sad	(T_T)	sad cry
+Sad	(;﹏;)	sad cry
+Sad	(｡╯︵╰｡)	sad
+Sad	(っ- ‸ – ς)	sad disappointed
+Sad	(ᗒᗣᗕ)՞	sad cry
+Sad	(´；ω；`)	sad cry
+Sad	o(╥﹏╥)o	sad cry
+Angry	(╬ಠ益ಠ)	angry rage
+Angry	(ノಠ益ಠ)ノ	angry rage
+Angry	(ಠ_ಠ)	disapproval stare look
+Angry	(¬_¬)	annoyed side eye
+Angry	(＃`Д´)	angry
+Angry	ヽ(`⌒´メ)ノ	angry
+Angry	(╯°益°)╯	angry
+Angry	(｀へ´)	angry pout hmph
+Angry	(╯°□°)╯︵ ┻━┻	table flip rage
+Angry	┻━┻ ︵ヽ(`Д´)ﾉ︵ ┻━┻	double table flip rage
+Angry	┬─┬ノ( º _ ºノ)	table put back calm
+Angry	(ノ°Д°）ノ︵ ┻━┻	table flip
+Angry	(┛◉Д◉)┛彡┻━┻	table flip
+Angry	┬─┬ ¯\_(ツ)	table shrug
+Shrug	¯\_(ツ)_/¯	shrug dunno whatever
+Shrug	┐(´ー｀)┌	shrug whatever
+Shrug	ヽ(ー_ー )ノ	shrug meh
+Shrug	¯\_(シ)_/¯	shrug meh
+Shrug	┐(￣ヘ￣)┌	shrug whatever
+Shrug	ʅ(ツ)ʃ	shrug meh
+Shrug	(^_^;)	nervous sweat awkward
+Shrug	(－_－;)	nervous sweat
+Shrug	(⌒_⌒;)	nervous awkward
+Shrug	(￣▽￣;)	nervous awkward
+Shrug	(°ー°〃)	nervous
+Shrug	(・_・;)	nervous awkward
+Shrug	(￢_￢)	suspicious side eye
+Shrug	( ˘•ω•˘ )	thinking hmm
+Shrug	(・・?	confused thinking
+Shrug	(・_・ヾ	confused thinking
+Shrug	( •́ _ •̀)？	confused
+Shrug	(◔_◔)	eye roll
+Shrug	( ͡° ͜ʖ ͡°)	lenny smirk
+Shrug	( ͠° ͟ʖ ͡°)	lenny suspicious
+Surprised	(⊙_⊙)	surprised stare
+Surprised	(°ロ°)	surprised shock
+Surprised	(O_O)	surprised shock
+Surprised	(゜o゜)	surprised
+Surprised	Σ(°△°|||)	shock surprised
+Surprised	(ʘᗩʘ')	shock
+Surprised	w(°ｏ°)w	shock wow
+Surprised	(・□・;)	surprised nervous
+Hi and bye	(^ω^)/	hi hello wave
+Hi and bye	(・ω・)ノ	hi hello wave
+Hi and bye	ヾ(・ω・*)	hi hello wave bye
+Hi and bye	(￣▽￣)ノ	hi hello wave bye
+Hi and bye	(*・ω・)ﾉ	hi hello wave
+Hi and bye	(⌒▽⌒)/	hi hello wave
+Hi and bye	m(_ _)m	bow sorry thanks please
+Hi and bye	(_ _)	bow sorry thanks
+Animals	ʕ•ᴥ•ʔ	bear
+Animals	ʕ·͡ᴥ·ʔ	bear
+Animals	(=^･ω･^=)	cat
+Animals	(=①ω①=)	cat
+Animals	ฅ^•ﻌ•^ฅ	cat paws
+Animals	(^･o･^)ﾉ”	cat wave
+Animals	U・ᴥ・U	dog
+Animals	∪＾ェ＾∪	dog
+Animals	(・⊝・)	bird penguin
+Other	( ˘▽˘)っ♨	food tea hot
+Animals	くコ:彡	squid
+Animals	<・ )))><<	fish
+Animals	/ᐠ｡ꞈ｡ᐟ\	cat
+Animals	(=｀ω´=)	cat angry
+Other	(－_－) zzZ	sleep tired
+Other	(∪｡∪)｡｡｡zzZ	sleep tired
+Other	(＿ ＿*) Z z z	sleep tired
+Other	(-.-)Zzz…	sleep tired
+Other	(ᴗ˳ᴗ)	sleep peaceful
+Other	(´〜｀*) zzz	sleep yawn
+Other	ᕦ(ò_óˇ)ᕤ	strong flex muscle
+Other	(ง •̀_•́)ง	fight determined
+Other	ᕙ(⇀‸↼‶)ᕗ	strong flex
+Other	(ง'̀-'́)ง	fight
+Other	(•̀ᴗ•́)و	determined good
+Other	(ﾒ` ﾛ ´)︻デ═一	gun sniper
+Other	(☞ﾟヮﾟ)☞	point you
+Other	☜(ﾟヮﾟ☜)	point you
+Other	(っ◔◡◔)っ ♥	gift heart give
+Other	(*￣m￣)	smug snicker
+Other	(￣ω￣)	content smug
+Other	(・∀・)	smug happy
+Other	( ´-ω･)︻┻┳══━一	gun
+Other	(ﾉ´ヮ`)ﾉ*: ･ﾟ	sparkle magic
+Other	✧*｡٩(ˊᗜˋ*)و✧*｡	happy sparkle cheer
+Other	(っ˘ڡ˘ς)	yummy food
+Other	(￣﹃￣)	hungry drool
+Other	ಠ‿ಠ	sinister smile
+Other	(✖╭╮✖)	dead
+Other	(×_×)	dead ko
+Other	( ˙꒳​˙ )	cute blank

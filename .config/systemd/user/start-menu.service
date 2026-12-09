@@ -1,0 +1,12 @@
+[Unit]
+Description=Start (tap Super shows it: pinned apps, all apps, projects, recent files)
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/python3 %h/.config/hypr/scripts/start-menu.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=graphical-session.target

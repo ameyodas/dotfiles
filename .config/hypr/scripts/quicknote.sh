@@ -4,6 +4,7 @@
 # Enter on an empty box opens the notes browser: every note, newest first, fuzzy search.
 # Pick a note -> Copy · Open link · Edit · Delete (deleted notes go to ~/Notes/.deleted.md).
 #   quicknote.sh [browse]
+pidof -q rofi && { pkill -x rofi; exit 0; }   # its key (or pill) again: close the open menu instead
 source ~/.config/rofi/scripts/menu-lib.sh
 NOTE_APP="Quick note"; NOTE_ICON="accessories-text-editor"
 
@@ -28,11 +29,8 @@ capture() {
     text=$(rofi -dmenu -l 0 -p "" -mesg "$mesg" \
         -theme ~/.config/rofi/theme.rasi \
         -theme-str '
-            window   { width: 520px; }
-            mainbox  { children: [ inputbar, message ]; spacing: 2px; padding: 10px; }
+            mainbox  { children: [ inputbar, message ]; }
             entry    { placeholder: "Quick note… (Enter to save)"; }
-            message  { padding: 6px 14px 6px 14px; background-color: transparent; border: 0; }
-            textbox  { font: "SF Pro Text 10"; text-color: rgba(255, 255, 255, 0.5); background-color: transparent; }
             listview { enabled: false; }
         ' < /dev/null) || exit 0                      # Esc
     text=$(printf '%s' "$text" | trim)
@@ -78,7 +76,7 @@ note_actions() {   # line-number when text
     [ -n "$url" ] && { acts+=("$(row "$I_OPEN" 'Open link' "$url")"); ids+=(open); }
     acts+=("$(row "$I_EDIT" 'Edit')" "$(row "$I_DEL" 'Delete' '' '#ed5f6e')"); ids+=(edit delete)
 
-    j=$(printf '%s\n' "${acts[@]}" | menu "$(esc_s "$text") · $when" 460 ${#acts[@]}) || return 0
+    j=$(printf '%s\n' "${acts[@]}" | menu "$(esc_s "$text") · $when" quick ${#acts[@]}) || return 0
     [ -n "$j" ] || return 0
     case "${ids[$j]}" in
         copy)   printf '%s' "$text" | wl-copy && note "Note copied" "$text"; exit 0 ;;
@@ -88,7 +86,8 @@ note_actions() {   # line-number when text
                 new=$(printf '%s' "$new" | trim)
                 [ -n "$new" ] && [ "$new" != "$text" ] || return 0
                 set_line "$n" "$line" "${line%%\*\* · *}** · $new" || note "Couldn't edit" "inbox.md changed meanwhile, try again" ;;
-        delete) if set_line "$n" "$line"; then
+        delete) confirm "Delete this note? A copy stays in ~/Notes/.deleted.md" "$I_DEL" 'Delete' || return 0
+                if set_line "$n" "$line"; then
                     printf '%s\n' "$line" >> "$trash"
                     note "Note deleted" "Kept a copy in ~/Notes/.deleted.md"
                 else note "Couldn't delete" "inbox.md changed meanwhile, try again"; fi ;;
@@ -105,7 +104,7 @@ browse() {
             if [[ $text =~ (https?://|www\.) ]]; then rowv r "$I_LINK" "$text" "$when"; else rowv r "$I_NOTE" "$text" "$when"; fi
             rows+=("$r")
         done
-        i=$(printf '%s\n' "${rows[@]}" | menu "Notes · ${#notes[@]} · newest first · ~/Notes/inbox.md" 560 10) || return 0
+        i=$(printf '%s\n' "${rows[@]}" | menu "Notes · ${#notes[@]} · newest first · ~/Notes/inbox.md" search 10) || return 0
         [ -n "$i" ] || return 0
         if [ "$i" = 0 ]; then capture; return 0; fi
         IFS=$'\t' read -r n when text <<<"${notes[$((i - 1))]}"

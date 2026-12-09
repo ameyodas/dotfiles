@@ -20,13 +20,9 @@ Runs as island.service; hypr/scripts/island.sh on/off switches between it and th
 import os
 import sys
 
-# gtk4-layer-shell has to be loaded before libwayland-client: re-exec with it preloaded.
-LS = "/usr/lib/libgtk4-layer-shell.so"
-if "libgtk4-layer-shell" not in os.environ.get("LD_PRELOAD", "") and os.path.exists(LS):
-    os.environ["LD_PRELOAD"] = (LS + " " + os.environ.get("LD_PRELOAD", "")).strip()
-    os.execv(sys.executable, [sys.executable] + sys.argv)
-# GTK 4.24 + Hyprland: an empty background-effect would switch off the layer blur
-os.environ.setdefault("GDK_WAYLAND_DISABLE", "ext_background_effect_manager_v1")
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import layer_shell  # noqa: E402   gtk4-layer-shell: preloaded before GTK (layer_shell.py)
+layer_shell.preload()
 
 import colorsys  # noqa: E402
 import functools  # noqa: E402
@@ -51,6 +47,8 @@ gi.require_version("PangoCairo", "1.0")
 import cairo  # noqa: E402
 from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk, Pango, PangoCairo  # noqa: E402
 from gi.repository import Gtk4LayerShell as LayerShell  # noqa: E402
+
+layer_shell.forget()   # programs started from here get the LD_PRELOAD we started with
 
 HOME = os.path.expanduser("~")
 RUNTIME = os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")

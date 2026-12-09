@@ -16,13 +16,9 @@ Runs as shelf.service; Super+K sends it SIGUSR1 (to the main process only).
 import os
 import sys
 
-# gtk4-layer-shell has to be loaded before libwayland-client: re-exec with it preloaded.
-LS = "/usr/lib/libgtk4-layer-shell.so"
-if "libgtk4-layer-shell" not in os.environ.get("LD_PRELOAD", "") and os.path.exists(LS):
-    os.environ["LD_PRELOAD"] = (LS + " " + os.environ.get("LD_PRELOAD", "")).strip()
-    os.execv(sys.executable, [sys.executable] + sys.argv)
-
-os.environ.setdefault("GDK_WAYLAND_DISABLE", "ext_background_effect_manager_v1")
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import layer_shell  # noqa: E402   gtk4-layer-shell: preloaded before GTK (layer_shell.py)
+layer_shell.preload()
 
 import json  # noqa: E402
 import shutil  # noqa: E402
@@ -39,8 +35,10 @@ from gi.repository import GdkPixbuf  # noqa: E402
 from gi.repository import Gdk, Gio, GLib, GObject, Gtk, Pango  # noqa: E402
 from gi.repository import Gtk4LayerShell as LayerShell  # noqa: E402
 
+layer_shell.forget()   # programs started from here get the LD_PRELOAD we started with
+from theme_css import Theme  # noqa: E402   the shared look
+
 STATE = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "shelf.json")
-WAL_CSS = os.path.expanduser("~/.cache/wal/colors-waybar.css")
 WIDTH = 280
 CLOSE_MS = 700        # pointer away from the open tray this long: it closes
 DWELL_MS = 250        # pointer resting on the edge strip this long: it opens
@@ -54,57 +52,57 @@ window.shelf-edge, window.shelf-edge > * { background: transparent; }
 .tab {
   min-width: 16px; min-height: 46px;
   margin: 0;
-  border-radius: 10px 0 0 10px;
-  background: alpha(@background, 0.55);
-  border: 1px solid alpha(@foreground, 0.10);
+  border-radius: var(--r-chip) 0 0 var(--r-chip);
+  background: @glass;
+  border: 1px solid @line;
   border-right: none;
-  color: alpha(@foreground, 0.70);
+  color: @fg;
   font-family: "SF Pro Text"; font-size: 10px; font-weight: 700;
 }
 window.shelf { background: transparent; }
 .tray {
-  background: alpha(@background, 0.45);
-  border: 1px solid alpha(@foreground, 0.10);
+  background: @glass;
+  border: 1px solid @line;
   border-right: none;
-  border-radius: 16px 0 0 16px;
-  color: @foreground;
+  border-radius: var(--r-panel) 0 0 var(--r-panel);
+  color: @fg;
   font-family: "SF Pro Text"; font-size: 12px;
   padding: 10px 8px 10px 10px;
 }
-.tray.dropping { background: alpha(@background, 0.60); border-color: alpha(@foreground, 0.35); }
+.tray.dropping { background: @glass; border-color: @border; }
 .ttitle { font-weight: 700; font-size: 13px; }
-.tcount { color: alpha(@foreground, 0.45); }
-.hint { color: alpha(@foreground, 0.45); font-size: 11px; }
-.empty { color: alpha(@foreground, 0.50); padding: 24px 8px; }
+.tcount { color: @text3; }
+.hint { color: @text3; font-size: 11px; }
+.empty { color: @text2; padding: 24px 8px; }
 button.icon {
   min-width: 26px; min-height: 26px; padding: 0;
   border-radius: 999px; border: none; box-shadow: none; background: transparent;
-  color: alpha(@foreground, 0.70);
+  color: @fg;
   font-family: "tabler-icons"; font-size: 16px;
 }
-button.icon:hover { background: alpha(@foreground, 0.12); color: @foreground; }
+button.icon:hover { background: @hover; color: @fg; }
 .handle {
-  border-radius: 10px; padding: 6px 8px;
-  background: alpha(@foreground, 0.06);
-  color: alpha(@foreground, 0.75); font-size: 11px; font-weight: 600;
+  border-radius: var(--r-chip); padding: 6px 8px;
+  background: @fill;
+  color: @fg; font-size: 11px; font-weight: 600;
 }
-.handle:hover { background: alpha(@foreground, 0.12); }
+.handle:hover { background: @hover; }
 list { background: transparent; }
-row.file { padding: 5px 6px; border-radius: 10px; background: transparent; }
-row.file:hover { background: alpha(@foreground, 0.07); }
+row.file { padding: 5px 6px; border-radius: var(--r-chip); background: transparent; }
+row.file:hover { background: @hover; }
 .fname { font-size: 12px; }
-.fmeta { font-size: 10px; color: alpha(@foreground, 0.45); }
-.thumb { border-radius: 6px; }
+.fmeta { font-size: 10px; color: @text3; }
+.thumb { border-radius: var(--r-chip); }
 popover.menu > contents {
-  background: alpha(@background, 0.97);
-  border: 1px solid alpha(#ffffff, 0.12);
-  border-radius: 12px; padding: 6px;
+  background: @solid;
+  border: 1px solid @line;
+  border-radius: var(--r-card); padding: 6px;
 }
 popover.menu button {
-  background: transparent; border: none; box-shadow: none; border-radius: 8px;
-  padding: 5px 12px; color: @foreground; font-weight: 500;
+  background: transparent; border: none; box-shadow: none; border-radius: var(--r-chip);
+  padding: 5px 12px; color: @fg; font-weight: 500;
 }
-popover.menu button:hover { background: alpha(@foreground, 0.10); }
+popover.menu button:hover { background: @hover; }
 """
 
 
@@ -164,14 +162,7 @@ class Shelf(Gtk.Application):
 
     # --- windows -------------------------------------------------------------------------------
     def do_activate(self):
-        prov = Gtk.CssProvider()
-        try:
-            wal = open(WAL_CSS).read()
-        except OSError:
-            wal = "@define-color background #101014;\n@define-color foreground #e6e6e6;\n"
-        prov.load_from_string(wal + CSS)
-        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), prov,
-                                                  Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
+        self.theme = Theme(CSS)                       # the shared design values + the shelf's own CSS
         self.hold()
         self.load()
         self.build_edge()
@@ -232,7 +223,8 @@ class Shelf(Gtk.Application):
         head.append(Gtk.Label(label="Shelf", xalign=0, css_classes=["ttitle"]))
         self.count = Gtk.Label(label="", xalign=0, hexpand=True, css_classes=["tcount"])
         head.append(self.count)
-        clear = Gtk.Button(label="delete_sweep", tooltip_text="Clear the shelf (files stay where they are)",
+        clear = Gtk.Button(label="\uee41",   # Tabler clear-all
+                           tooltip_text="Clear the shelf (files stay where they are)",
                            css_classes=["icon"])
         clear.connect("clicked", lambda *_: (self.files.clear(), self.save(), self.refresh()))
         head.append(clear)
@@ -335,8 +327,8 @@ class Shelf(Gtk.Application):
         if shutil.which("kdeconnect-cli"):
             items.append(("Send to phone", lambda: detach(["sh", "-c",
                 'id=$(kdeconnect-cli -a --id-only | head -1); [ -n "$id" ] && kdeconnect-cli -d "$id" --share "$1" '
-                '&& notify-send -a Shelf -u low "Sent to your phone" "$(basename "$1")" '
-                '|| notify-send -a Shelf "No phone connected"', "_", path])))
+                '&& notify-send -a Shelf -i smartphone -u low -t 2500 "Sent to your phone" "$(basename "$1")" '
+                '|| notify-send -a Shelf -i dialog-warning "No phone connected"', "_", path])))
         items.append(("Remove from shelf", lambda: self.remove(path)))
         for text, fn in items:
             b = Gtk.Button(label=text)

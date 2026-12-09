@@ -27,8 +27,8 @@ function __done_notify --on-event fish_postexec
     set -l cmd (string shorten -m 90 -- $argv[1])
 
     if test $code -eq 0
-        notify-send -a Terminal -i utilities-terminal "✓ Done in $took" "$cmd"
+        notify-send -a Terminal -i utilities-terminal "Done in $took" "$cmd"
     else
-        notify-send -a Terminal -i dialog-error "✗ Failed (exit $code) after $took" "$cmd"
+        notify-send -a Terminal -i dialog-error "Failed (exit $code) after $took" "$cmd"
     end
 end

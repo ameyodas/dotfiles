@@ -6,8 +6,10 @@ Reply, or type your own question (Enter). The answer streams in; then
   Copy      (Ctrl+C with nothing selected, or the button)  answer to the clipboard
   Replace   (Ctrl+R)  pastes the answer over your selection in the window you came from
                       (only for a selection: with --clipboard / --file there's nothing to replace)
-and you can keep asking follow-ups. Esc closes. With nothing selected it's a plain question box.
+and you can keep asking follow-ups. Esc clears what you're typing, then closes; so do Super+A again
+and a click outside (it's a card like Start). With nothing selected it's a plain question box.
 
+  ask-claude.py --daemon           resident (ask-claude.service); Super+A sends it SIGUSR1
   ask-claude.py                    the selected text (primary selection)
   ask-claude.py --clipboard        the clipboard instead
   ask-claude.py --file PATH        the text in a file (the clipboard manager and clipboard actions)
@@ -19,10 +21,13 @@ session. Nothing leaves the machine until you pick an action or ask.
 import os
 import sys
 
-# GTK 4.24 + Hyprland: don't let GTK's empty background-effect disable window blur
-os.environ.setdefault("GDK_WAYLAND_DISABLE", "ext_background_effect_manager_v1")
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import layer_shell  # noqa: E402   gtk4-layer-shell: preloaded before GTK (layer_shell.py)
+layer_shell.preload()
 
+import atexit  # noqa: E402
 import html  # noqa: E402
+import signal  # noqa: E402
 import json  # noqa: E402
 import re  # noqa: E402
 import subprocess  # noqa: E402
@@ -31,13 +36,17 @@ import time  # noqa: E402
 import gi  # noqa: E402
 gi.require_version("Gtk", "4.0")
 gi.require_version("Gdk", "4.0")
-from gi.repository import Gdk, Gio, GLib, Gtk  # noqa: E402
+gi.require_version("GLibUnix", "2.0")
+from gi.repository import Gdk, Gio, GLib, GLibUnix, Gtk  # noqa: E402
+
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+from theme_css import LayerCard, Theme  # noqa: E402   the shared card and look
+layer_shell.forget()   # programs started from here get the LD_PRELOAD we started with
+PIDFILE = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "ask-claude.pid")   # Super+A again closes this one
 
 APP_ID = "dev.ameyo.AskClaude"
 MODEL = "haiku"
-WAL_CSS = os.path.expanduser("~/.cache/wal/colors-waybar.css")
 SKIP = os.path.expanduser("~/.cache/clip-actions/skip")   # clip-actions.py ignores this text once
-TERMINALS = re.compile(r"kitty|herdr|wezterm|ghostty|alacritty|foot|konsole", re.I)
 
 SYSTEM = ("You help with text the user selected on their Linux desktop. Answer directly, with no "
           "preamble and no sign-off. Keep it short unless asked for more. Light markdown "
@@ -56,55 +65,55 @@ ACTIONS = {
 
 CSS = """
 window.ask {
-  background: alpha(@background, 0.30);   /* see-through + Hyprland blur, like rofi */
+  /* the card frame (theme_css.LayerCard, shared .card) draws the glass, outline and corners */
   color: @foreground;
   font-family: "SF Pro Text";
   font-size: 13px;
 }
-.head { font-size: 12px; color: alpha(@foreground, 0.55); }
+.head { font-size: 12px; color: @text2; }
 .source {
-  background: alpha(@foreground, 0.05);
-  border-radius: 12px;
+  background: @fill;
+  border-radius: var(--r-card);
   padding: 10px 12px;
   font-family: "Hack Nerd Font";
   font-size: 12px;
-  color: alpha(@foreground, 0.75);
+  color: @fg;
 }
 .chips button {
-  background: alpha(@foreground, 0.07);
+  background: @fill;
   border: none;
   border-radius: 999px;
   padding: 4px 14px;
   min-height: 0;
-  color: @foreground;
+  color: @fg;
   box-shadow: none;
 }
-.chips button:hover { background: alpha(@foreground, 0.13); }
-.chips button.on { background: alpha(@foreground, 0.20); }
+.chips button:hover { background: @hover; }
+.chips button.on { background: @selected; }
 entry.ask {
-  background: alpha(@foreground, 0.06);
-  border: 1px solid alpha(#ffffff, 0.10);
-  border-radius: 12px;
+  background: @fill;
+  border: 1px solid @line;
+  border-radius: var(--r-card);
   padding: 6px 10px;
   min-height: 24px;
-  color: @foreground;
+  color: @fg;
   box-shadow: none;
   outline: none;
 }
 .answer { font-size: 13.5px; line-height: 1.35; }
-.answer selection { background: alpha(@foreground, 0.25); }
+.answer selection { background: @selected; }
 scrolledwindow, viewport { background: transparent; }
-.status { font-size: 11.5px; color: alpha(@foreground, 0.45); }
+.status { font-size: 11px; color: @text3; }
 .footer button {
-  background: alpha(@foreground, 0.08);
+  background: @selected;
   border: none;
-  border-radius: 10px;
+  border-radius: var(--r-chip);
   padding: 4px 12px;
   min-height: 0;
-  color: @foreground;
+  color: @fg;
   box-shadow: none;
 }
-.footer button:hover { background: alpha(@foreground, 0.15); }
+.footer button:hover { background: @hover; }
 """
 
 
@@ -163,35 +172,60 @@ def chip(label, cb):
 
 
 class Ask(Gtk.Application):
-    def __init__(self, text, origin, start_action, source="selection"):
+    def __init__(self, text, origin, start_action, source="selection", daemon=False):
         super().__init__(application_id=APP_ID, flags=Gio.ApplicationFlags.NON_UNIQUE)
+        self.daemon, self.win, self.proc = daemon, None, None
+        self.reset(text, origin, start_action, source)
+
+    def reset(self, text, origin, start_action, source):
+        """A new question: what it's about, and nothing asked yet."""
         self.text, self.origin, self.start_action = text, origin, start_action
         self.source = source
         self.can_replace = bool(text) and source == "selection"
         self.history = []          # [(question, answer)]
         self.answer = ""
         self.replaceable = False
-        self.proc = None
         self.started = 0.0
 
     def do_activate(self):
-        css = ""
-        try:
-            css = open(WAL_CSS).read()
-        except OSError:
-            css = "@define-color foreground #e6e6e6; @define-color background #101215;"
-        prov = Gtk.CssProvider()
-        prov.load_from_string(css + CSS)
-        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), prov,
-                                                  Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
+        self.theme = Theme(CSS)                       # the shared design values + this card's own CSS
+        if self.daemon:
+            # resident (ask-claude.service): GTK is loaded once, so Super+A (SIGUSR1) shows the card
+            # at once instead of after ~0.4 s of start-up; a fresh card is built for every question
+            self.hold()
+            GLibUnix.signal_add(GLib.PRIORITY_DEFAULT, signal.SIGUSR1, self.toggle)
+            return
+        self.open_card()
+
+    def toggle(self):
+        """Super+A: read the selection and the window you're in now, and show the card; or close it."""
+        if self.win is not None and self.win.get_visible():
+            self.close()
+        else:
+            self.reset(read_selection(False), active_window(), None, "selection")
+            self.open_card()
+        return True
+
+    def open_card(self):
+        self.theme.load()                             # a new wallpaper's colours
         win = Gtk.ApplicationWindow(application=self, title="Ask Claude")
         win.add_css_class("ask")
-        win.set_default_size(680, 520)
         self.win = win
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12,
                       margin_top=16, margin_bottom=14, margin_start=18, margin_end=18)
         win.set_child(box)
+        # a card like Start: rises in at the keyboard spot, a click outside closes it
+        self.card = LayerCard(win, "ask", self, (680, 520), on_outside=self.close)
+        self.card.wrap()
+        if not self.daemon:
+            # a one-off card (clip-actions, the clipboard manager): a plain Super+A meanwhile sends
+            # it SIGTERM (see main)
+            with open(PIDFILE, "w") as f:
+                f.write(str(os.getpid()))
+            atexit.register(lambda: os.path.exists(PIDFILE) and open(PIDFILE).read().strip() == str(os.getpid())
+                            and os.remove(PIDFILE))
+            GLibUnix.signal_add(GLib.PRIORITY_DEFAULT, signal.SIGTERM, lambda: (self.close(), False)[1])
 
         head = Gtk.Label(xalign=0, use_markup=True, label='<span font_family="tabler-icons" size="120%" rise="-1198"></span>  Ask Claude' + GLib.markup_escape_text(
             f"  ·  from {self.origin.get('class', '')}" if self.can_replace and self.origin.get("class")
@@ -247,7 +281,7 @@ class Ask(Gtk.Application):
         keys.connect("key-pressed", self.on_key)
         win.add_controller(keys)
 
-        win.present()
+        self.card.show()
         self.entry.grab_focus()
         if self.start_action in ACTIONS and self.text:
             self.ask_action(self.start_action)
@@ -256,8 +290,11 @@ class Ask(Gtk.Application):
     def on_key(self, ctl, keyval, code, state):
         ctrl = state & Gdk.ModifierType.CONTROL_MASK
         name = Gdk.keyval_name(keyval) or ""
-        if name == "Escape":
-            self.close()
+        if name == "Escape":                          # clear what you're typing first, then close
+            if self.entry.get_text():
+                self.entry.set_text("")
+            else:
+                self.close()
             return True
         if ctrl and name in "12345" and len(name) == 1 and self.text:
             self.ask_action(list(ACTIONS)[int(name) - 1])
@@ -394,25 +431,51 @@ class Ask(Gtk.Application):
         """Answer to the clipboard, back to the window it came from, paste over the selection."""
         text = self.result_text()
         self.put_clipboard(text)
-        paste = "ctrl+shift+v" if TERMINALS.search(self.origin.get("class", "")) else "ctrl+v"
         addr = self.origin.get("address", "")
-        self.win.set_visible(False)
+        self.card.hide()
         script = "sleep 0.25; "
         if addr:
             script += f"hyprctl dispatch 'hl.dsp.focus({{ window = \"address:{addr}\" }})' >/dev/null 2>&1; sleep 0.1; "
-        script += ("wtype -M ctrl -M shift v -m shift -m ctrl" if paste == "ctrl+shift+v"
-                   else "wtype -M ctrl v -m ctrl")
+        # hypr/scripts/paste.sh: Ctrl+Shift+V in terminals, Ctrl+V elsewhere, pressed by Hyprland
+        script += f'"$HOME/.config/hypr/scripts/paste.sh" key "{addr}"'
         subprocess.Popen(["sh", "-c", script], start_new_session=True)
-        GLib.timeout_add(100, lambda: (self.quit(), False)[1])
+        GLib.timeout_add(100, lambda: (self.close(), False)[1])
 
     def close(self):
         if self.proc:
             self.proc.force_exit()
-        self.quit()
+            self.proc = None
+        if not self.daemon:
+            self.quit()
+        elif self.win is not None:                    # resident: drop this card, the next is built fresh
+            self.card.hide()
+            self.win.destroy()
+            self.card.catch.destroy()
+            self.win = None
+
+
+def running():
+    """The pid of an Ask Claude card that's open (its pid file, if that process is alive)."""
+    try:
+        pid = int(open(PIDFILE).read().strip())
+        with open(f"/proc/{pid}/cmdline", "rb") as f:     # still Ask Claude (pids get reused)
+            if b"ask-claude.py" not in f.read():
+                return None
+        return pid
+    except (OSError, ValueError):
+        return None
 
 
 def main():
     args = sys.argv[1:]
+    if "--daemon" in args:                    # ask-claude.service: Super+A signals it (SIGUSR1)
+        Ask("", {}, None, daemon=True).run([])
+        return
+    # Super+A again (no arguments): close the open window instead of opening a second one.
+    # With --do / --file (clip-actions hands over a specific text) a new window always opens.
+    if not args and (pid := running()):
+        os.kill(pid, signal.SIGTERM)          # it closes itself (and stops a running answer)
+        return
     action = args[args.index("--do") + 1] if "--do" in args and args.index("--do") + 1 < len(args) else None
     origin = active_window()
     if "--file" in args and args.index("--file") + 1 < len(args):

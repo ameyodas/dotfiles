@@ -5,19 +5,24 @@
 #           search box, Enter copies it:  12*7   80 * 25%   5 ft to cm   20 usd to inr
 #           30 °C to °F   100 km/h to mph   1 GB to MB   now to UTC+9
 #   Files : files and folders in the home folders (scripts/files.sh), Enter opens
-#   Emoji : rofi-emoji, Enter copies
-#   Web   : type, Enter searches in the browser (scripts/web.sh)
+# (Emoji, kaomoji and symbols have their own picker: Super+., hypr/scripts/char-picker.py)
+#   Actions: the command palette (scripts/palette.py): toggles with their state, every bind, actions.
+#           Type ">" (from Apps) to jump here; Super+Shift+Space opens Spotlight on it.
+# Tab order: Apps · Actions · Files · Calc.
 # Switch tabs with Shift+Left / Shift+Right (or Ctrl+Tab), or click them.
+# Apps are ranked by launches (rofi's history, shared with Start: tap Super, hypr/scripts/start-menu.py),
+# and the card sits where Start's does, so typing in Start (which opens this) doesn't move anything.
 # Fuzzy matching: zb -> Zen Browser, vsc -> VS Code (best matches first).
 # (rofi 2.1's combi mode drops rofi-calc's result, so the calculator gets its own tab.)
 # Extra arguments are passed to rofi, e.g.  spotlight.sh -show calc
+pidof -q rofi && { pkill -x rofi; exit 0; }   # its key (or pill) again: close the open menu instead
 S="$HOME/.config/rofi/scripts"
 
+# tabs: Apps · Actions · Files · Calc (">" from Apps is one tab forward: Actions)
 modes="drun"
-compgen -G "/usr/lib/rofi/*calc.so" >/dev/null && modes="$modes,calc"
+modes="$modes,actions:$S/actions.sh"   # the palette, printed at once (actions.sh)
 modes="$modes,files:$S/files.sh"
-compgen -G "/usr/lib/rofi/*emoji.so" >/dev/null && modes="$modes,emoji"
-modes="$modes,web:$S/web.sh"
+compgen -G "/usr/lib/rofi/*calc.so" >/dev/null && modes="$modes,calc"
 
 show=drun
 for a in "$@"; do [ "$prev" = "-show" ] && show=$a; prev=$a; done
@@ -29,21 +34,19 @@ for a in "$@"; do
 done
 
 exec rofi -show "$show" -modes "$modes" \
-    -display-drun "Apps" -display-calc "Calc" -display-files "Files" -display-emoji "Emoji" -display-web "Web" \
+    -display-drun "Apps" -display-calc "Calc" -display-files "Files" -display-actions "Actions" \
     -drun-display-format "{name}" -show-icons \
     -matching fuzzy -sort -sorting-method fzf \
-    -no-history -calc-command "echo -n '{result}' | wl-copy" \
-    -hint-result "= " -hint-welcome "Calculate or convert: 12*7, 5 ft to cm, 20 usd to inr, 30 °C to °F" \
+    -kb-mode-next "Shift+Right,Control+Tab,greater" \
+    -calc-command "echo -n '{result}' | wl-copy" \
+    -hint-result "" -no-history \
+    -hint-welcome "12*7   ·   5 ft to cm   ·   20 usd to inr   ·   30 °C to °F" \
     -theme ~/.config/rofi/theme.rasi "${args[@]}" \
     -theme-str '
-        window        { width: 560px; }
-        mainbox       { children: [ inputbar, mode-switcher, message, listview ]; }
-        entry         { placeholder: "Search..."; }
-        mode-switcher { spacing: 6px; margin: 0px 6px 2px 6px; }
-        button        { padding: 6px 0px; border-radius: 10px; font: "SF Pro Text 10";
-                        text-color: rgba(255, 255, 255, 0.55); background-color: transparent; }
-        button selected { background-color: rgba(255, 255, 255, 0.10); text-color: #ffffff; }
-        message       { margin: 2px 6px; padding: 10px 12px; border-radius: 12px;
-                        background-color: rgba(255, 255, 255, 0.06); }
-        textbox       { text-color: #ffffff; font: "SF Pro Display 13"; }
+        mainbox  { children: [ inputbar, mode-switcher, message, listview, textbox-keys ]; }
+        textbox-keys { content: "Enter open  ·  Shift+←/→ tabs  ·  > actions  ·  Esc close"; }
+        /* the calculator answer: a big number in a small card under the tabs; Enter copies it */
+        message  { margin: 4px 10px 8px 10px; padding: 14px 18px; border-radius: @r-card; background-color: @fill;
+                   border: 1px; border-color: @line; }
+        textbox  { text-color: @fg; font: "SF Pro Display Medium 16"; }   /* the message box: the answer (or examples) */
     '

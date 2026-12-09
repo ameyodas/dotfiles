@@ -30,7 +30,7 @@ zenity                    @dockertray # its "are you sure?" questions
 lazydocker                @dockertray # "Open lazydocker" in its menu
 rofi                      # launcher + every rofi menu
 rofi-calc                 # calculator in Spotlight (Super+Space)
-rofi-emoji                # emoji in Spotlight
+rofi-emoji                # the emoji list (names, keywords, skin tones) the character picker reads (Super+.)
 swaybg                    # wallpaper (walset)
 
 ## Terminal and shell
@@ -64,7 +64,6 @@ tesseract-data-eng        @capture    # OCR language data (Super+X)
 imagemagick               @capture
 wl-clipboard
 cliphist                  # clipboard history
-wtype                     @clipboard  # clipboard manager pastes with it; Ask Claude's Replace
 qrencode                  @clipboard  # clipboard actions: QR code of a copied link
 jq
 gawk
@@ -123,3 +122,4 @@ ttf-hack-nerd             # kitty font
 ttf-nerd-fonts-symbols
 noto-fonts
 noto-fonts-emoji
+noto-fonts-cjk            # Japanese and Chinese text; the kaomoji in the character picker (Super+.)

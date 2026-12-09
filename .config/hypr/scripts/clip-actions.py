@@ -20,6 +20,7 @@ this script or Ask Claude copied themselves.
 """
 import colorsys
 import hashlib
+import html
 import json
 import os
 import re
@@ -183,8 +184,8 @@ def act(action, text, kind):
         detach(["kitty", "nvim", as_path(s)])
     elif action == "phone":
         detach(["sh", "-c", 'id=$(kdeconnect-cli -a --id-only | head -1); [ -n "$id" ] && '
-                f'kdeconnect-cli -d "$id" --share-text {shlex.quote(s)} && notify-send -a Clipboard -u low '
-                '"Sent to your phone" || notify-send -a Clipboard "Phone not reachable"'])
+                f'kdeconnect-cli -d "$id" --share-text {shlex.quote(s)} && notify-send -a Clipboard -i smartphone -u low -t 2500 '
+                '"Sent to your phone" || notify-send -a Clipboard -i dialog-warning "Phone not reachable"'])
     elif action == "qr":
         out = f"{CACHE}/qr.png"
         subprocess.run(["qrencode", "-s", "12", "-m", "2", "-o", out, s])
@@ -279,9 +280,12 @@ def watch():
 
 
 def menu():
+    if subprocess.run(["pidof", "-q", "rofi"]).returncode == 0:   # Super+Shift+V again: close the open menu
+        subprocess.run(["pkill", "-x", "rofi"])
+        return
     text = sh(["wl-paste", "--no-newline"])
     if not text:
-        detach(["notify-send", "-a", "Clipboard", "-u", "low", "The clipboard is empty"])
+        detach(["notify-send", "-a", "Clipboard", "-i", "edit-paste", "-u", "low", "-t", "2500", "The clipboard is empty"])
         return
     c = classify(text)
     rows = list(c[3]) if c else []
@@ -296,9 +300,11 @@ def menu():
     preview = text.strip().replace("\n", " ⏎ ")
     preview = preview[:90] + ("…" if len(preview) > 90 else "")
     pick = subprocess.run(
-        ["rofi", "-dmenu", "-i", "-no-custom", "-format", "i", "-p", "", "-mesg", preview,
+        ["rofi", "-dmenu", "-i", "-no-custom", "-format", "i", "-p", "", "-matching", "fuzzy", "-mesg", html.escape(preview),
          "-theme", THEME, "-theme-str",
-         'window { width: 520px; } entry { placeholder: "Do with the clipboard..."; } listview { lines: 9; }'],
+         # the preview line above the box (the theme's mainbox has no message slot of its own)
+         'entry { placeholder: "What to do with it…"; } listview { lines: 9; }'
+         ' mainbox { children: [ message, inputbar, listview ]; }'],
         input="\n".join(lbl for _, lbl in uniq), capture_output=True, text=True).stdout.strip()
     if pick.isdigit():
         act(uniq[int(pick)][0], text, c[0] if c else "")

@@ -27,11 +27,11 @@ show() { # on-screen pop-up with the new mode (same style as the volume pop-up)
     case "$1" in
         off)       msg="Caffeine · Off";       icon="caffeine-cup-empty" ;;
         awake)     msg="Caffeine · Awake";     icon="caffeine-cup-full" ;;
-        always-on) msg="Caffeine · Always On"; icon="display-brightness-symbolic" ;;
+        always-on) msg="Caffeine · Always on"; icon="display-brightness-symbolic" ;;
     esac
     # dynamic island if it runs, else swayosd (osd.py picks)
     "$HOME/.config/hypr/scripts/osd.py" message "$msg" "$icon" >/dev/null 2>&1 \
-        || notify-send -a Caffeine -h string:x-canonical-private-synchronous:caffeine "$msg"
+        || notify-send -a Caffeine -i "$icon" -t 2500 -h string:x-canonical-private-synchronous:caffeine "$msg"
 }
 
 set_mode() {

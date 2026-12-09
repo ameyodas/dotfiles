@@ -23,7 +23,7 @@
   "keyboard-shortcuts": true,
   "notification-grouping": true,
   "image-visibility": "when-available",
-  "transition-time": 200,
+  "transition-time": 150,
   "hide-on-clear": false,
   "hide-on-action": true,
   "text-empty": "No Notifications",
@@ -95,7 +95,7 @@
         },
         {
           "label": "\uea8a",
-          "command": "sh -c '~/.config/rofi/scripts/phone.sh'"
+          "command": "sh -c 'MENU_FROM_BAR=1 ~/.config/rofi/scripts/phone.sh'"
         }
       ]
     },

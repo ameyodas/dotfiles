@@ -4,6 +4,7 @@
 # Header: the current output and its volume. Rows: outputs (speakers, headphones, HDMI, Bluetooth),
 # then microphones; the one in use has a check. Pick one to make it the default: playing sounds
 # move over to it. Bottom row: Sound settings (KDE's audio page).
+pidof -q rofi && { pkill -x rofi; exit 0; }   # its key (or pill) again: close the open menu instead
 here="$(dirname "$(readlink -f "$0")")"
 source "$here/menu-lib.sh"
 NOTE_APP="Sound"; NOTE_ICON="audio-volume-high"
@@ -54,7 +55,7 @@ main() {
     rows+=("$(row "$I_SET" 'Sound settings')"); kinds+=("settings$S$S")
 
     local i lines=$(( ${#rows[@]} < 10 ? ${#rows[@]} : 10 ))
-    i=$(printf '%s\n' "${rows[@]}" | menu "${header:-Sound}" 460 "$lines" -no-custom)
+    i=$(printf '%s\n' "${rows[@]}" | menu "${header:-Sound}" quick "$lines" -no-custom)
     [ -n "$i" ] && [ "$i" -ge 0 ] 2>/dev/null || exit 0
     local kind
     IFS=$S read -r kind name port <<<"${kinds[$i]}"

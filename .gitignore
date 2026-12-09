@@ -60,3 +60,6 @@ gnome-session/
 # generated from the wallpaper by hypr/scripts/wal-btop.py and wal-yazi.py
 .config/btop/themes/wal.theme
 .config/yazi/flavors/wal.yazi/
+
+# generated from the wallpaper by hypr/scripts/wal-theme.py
+.config/snappy-switcher/themes/wal-glass.ini

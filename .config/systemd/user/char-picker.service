@@ -1,0 +1,14 @@
+[Unit]
+Description=Character picker (Super+. shows it: emoji, kaomoji, symbols, Unicode)
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/python3 %h/.config/hypr/scripts/char-picker.py
+Restart=on-failure
+RestartSec=3
+# a restart stops only this, not the wl-copy holding what it pasted or copied (that would empty the clipboard)
+KillMode=process
+
+[Install]
+WantedBy=graphical-session.target

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# The Hyprland keybinds, for the shortcut cheat sheet (keybinds.sh, Super+/), the command
-# palette (palette.py) and the keyboard window (hypr/scripts/keybinds-ui.py).
+# The Hyprland keybinds, for the command palette (palette.py, Spotlight's Actions tab) and the
+# keyboard window (Super+/, hypr/scripts/keybinds-ui.py).
 #
 # Where binds come from:
 #   ~/.config/hypr/keybinds.json      the plain ones (a command or a dispatcher): editable data,
@@ -9,14 +9,10 @@
 # Every bind carries a description, so `hyprctl binds -j` (live, both kinds) is what's read here;
 # keybinds.json is the fallback when Hyprland isn't answering.
 #
-#   binds.py                cheat-sheet rows (Pango markup)
-#   binds.py --tsv          key \t label \t description \t runnable (1/0), one per bind
-import html
+#   binds.py                key \t label \t description \t runnable (1/0), one per bind (for a look)
 import json
 import os
-import re
 import subprocess
-import sys
 
 DATA = os.path.expanduser("~/.config/hypr/keybinds.json")
 CODE = os.path.expanduser("~/.config/hypr/modules/binds.lua")
@@ -149,20 +145,5 @@ def binds():
 
 
 if __name__ == "__main__":
-    rows = binds()
-    if "--tsv" in sys.argv:
-        for raw, label, desc, run in rows:
-            print(f"{raw}\t{label}\t{desc}\t{int(run)}")
-        sys.exit()
-    shown, ws = [], False
-    for raw, label, desc, _ in rows:
-        if re.fullmatch(r"SUPER( \+ SHIFT)? \+ \d", raw):   # workspace keys: one row each for 1 … 0
-            if not ws:
-                ws = True
-                shown.append(("Super + 1 … 0", "Go to workspace 1–10"))
-                shown.append(("Super + Shift + 1 … 0", "Move window to workspace 1–10"))
-            continue
-        shown.append((label, desc))
-    for k, d in shown:
-        print(f'<span font_family="JetBrainsMono Nerd Font Propo" size="small">{html.escape(k)}</span>'
-              f'   <span alpha="70%">{html.escape(d)}</span>')
+    for raw, label, desc, run in binds():
+        print(f"{raw}\t{label}\t{desc}\t{int(run)}")

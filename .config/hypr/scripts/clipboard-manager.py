@@ -6,24 +6,26 @@ Right: preview of the selected entry - text is editable (edits are copied as-is,
        history isn't changed), images are shown large - plus info and actions.
 Keys : type to search, Up/Down to move, Enter = Paste into the previous app,
        Shift+Enter = Copy only, Delete = remove, Ctrl+E = edit, Ctrl+O = open link/path,
-       Esc = close. Super+V again also closes it.
+       right-click = options, Esc = back / clear the search / close. Super+V again or a click outside closes it.
 Extras: All/Text/Images/Links/Colours/Errors filter chips, Open (links -> browser, paths -> Dolphin),
-       Send to phone (KDE Connect), Text from image (OCR into the editor), Clear all.
+       Send to phone (KDE Connect), Text from image (OCR into the editor), Clear all (press twice).
 Smart : each entry knows what it is (link, colour, path, git commit, error, email: icon in the
        list) and offers what fits under the preview: QR code, Copy as RGB/HSL, Show in folder,
        Show commit, ... plus Ask Claude (Ctrl+K): explain, fix, translate, shorten, reply.
        Same detection and actions as the copy notifications (clip-actions.py).
 Speed: runs resident (clipboard-manager.service, started with --daemon); Super+V only
        shows/hides the ready window over D-Bus, and new history is added on each open.
-Looks: pywal colours (~/.cache/wal/colors-waybar.css), SF Pro, same outlines as swaync.
+Looks: a card like Start (theme_css.LayerCard): the shared design values (~/.cache/theme/gtk4.css).
 """
 import os
 import re
 import subprocess
 import sys
+import time
 
-# GTK 4.24 + Hyprland: don't let GTK's empty background-effect disable window blur
-os.environ.setdefault("GDK_WAYLAND_DISABLE", "ext_background_effect_manager_v1")
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import layer_shell  # noqa: E402   gtk4-layer-shell: preloaded before GTK (layer_shell.py)
+layer_shell.preload()
 
 import gi  # noqa: E402
 
@@ -38,6 +40,9 @@ _spec = importlib.util.spec_from_file_location(
     "clip_actions", os.path.join(os.path.dirname(os.path.realpath(__file__)), "clip-actions.py"))
 clip = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(clip)
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+from theme_css import LayerCard, Theme, popover_menu  # noqa: E402   the shared card and menu
+layer_shell.forget()   # programs started from here get the LD_PRELOAD we started with
 
 APP_ID = "dev.ameyo.ClipboardManager"
 # list icon (Tabler icons) and preview title per kind of text
@@ -48,30 +53,29 @@ KIND_TITLE = {"url": "Link", "colour": "Colour", "path": "Path", "email": "Email
 ASK = [("explain", "Explain"), ("fix", "Fix"), ("translate", "Translate"), ("shorten", "Shorten"),
        ("reply", "Draft a reply"), ("ask", "Ask anything…")]
 THUMBS = os.path.join(os.environ.get("XDG_CACHE_HOME", os.path.expanduser("~/.cache")), "cliphist-thumbs")
-WAL_CSS = os.path.expanduser("~/.cache/wal/colors-waybar.css")
 IMG_RE = re.compile(r"^\[\[ binary data ([0-9.]+ [KMG]?i?B) ([a-z0-9]+) ([0-9]+)x([0-9]+) \]\]$")
 
 CSS = """
 window.clip {
-  background: alpha(@background, 0.30);   /* see-through + Hyprland blur, like rofi */
+  /* the card frame (theme_css.LayerCard, shared .card) draws the glass, outline and corners */
   color: @foreground;
   font-family: "SF Pro Text";
   font-size: 13px;
 }
 .sidebar {
-  background: alpha(@foreground, 0.03);
+  background: @fill;
   border: none;            /* GTK's theme gives .sidebar its own edge line */
   box-shadow: none;
 }
 .sidebar entry.search, .sidebar searchentry {
   margin: 14px 12px 10px 12px;
   min-height: 34px;
-  border-radius: 12px;
-  background: alpha(@foreground, 0.07);
+  border-radius: var(--r-card);
+  background: @fill;
   border: none;
   outline: none;
   box-shadow: none;
-  color: @foreground;
+  color: @fg;
   font-weight: 700;
 }
 .sidebar entry.search > image:first-child { margin-left: 4px; margin-right: 10px; }   /* room between the magnifier and the text */
@@ -79,49 +83,49 @@ window.clip {
 .sidebar row {
   margin: 1px 12px;
   padding: 7px 10px;
-  border-radius: 12px;
+  border-radius: var(--r-card);
   background: transparent;
   outline: none;
 }
-.sidebar row:hover { background: alpha(@foreground, 0.05); }
-.sidebar row:selected { background: alpha(@foreground, 0.10); color: @foreground; }
-.sidebar row .kind { color: alpha(@foreground, 0.45); font-family: "tabler-icons"; font-size: 16px; }
-.sidebar row image.thumb { border-radius: 7px; }
-.count { color: alpha(@foreground, 0.45); font-size: 11px; margin: 8px 22px 14px 22px; }
+.sidebar row:hover { background: @hover; }
+.sidebar row:selected { background: @selected; color: @fg; }
+.sidebar row .kind { color: @text3; font-family: "tabler-icons"; font-size: 16px; }
+.sidebar row image.thumb { border-radius: var(--r-chip); }
+.count { color: @text3; font-size: 11px; margin: 8px 22px 14px 22px; }
 
 .detail { padding: 14px 16px 14px 16px; }
 .title { font-size: 15px; font-weight: 700; margin-top: 2px; }
-.meta { color: alpha(@foreground, 0.55); font-size: 12px; }
-.edited { color: #f0aa50; font-size: 12px; }
-.card {
-  background: alpha(@foreground, 0.05);
+.meta { color: @text2; font-size: 12px; }
+.edited { color: @amber; font-size: 12px; }
+.pane {
+  background: @fill;
   border: none;
-  border-radius: 12px;
+  border-radius: var(--r-card);
 }
-.card textview, .card textview text {
+.pane textview, .pane textview text {
   background: transparent;
-  color: @foreground;
+  color: @fg;
   font-family: "JetBrainsMono Nerd Font", monospace;
   font-size: 12px;
 }
-.card picture { margin: 10px; }
-.empty { color: alpha(@foreground, 0.45); font-size: 13px; }
+.pane picture { margin: 10px; }
+.empty { color: @text3; font-size: 13px; }
 
 button.pill {
   min-height: 30px;
   padding: 0 16px;
   border-radius: 999px;
-  background: alpha(@foreground, 0.08);
+  background: @selected;
   border: none;
   box-shadow: none;
-  color: @foreground;
+  color: @fg;
   font-weight: 600;
 }
-button.pill:hover { background: alpha(@foreground, 0.14); }
-button.primary { background: @foreground; color: @background; border-color: transparent; }
-button.primary:hover { background: alpha(@foreground, 0.85); }
-button.danger:hover { background: alpha(#ed5f6e, 0.28); }
-.hint { color: alpha(@foreground, 0.40); font-size: 11px; margin-left: 2px; }
+button.pill:hover { background: @hover; }
+button.primary { background: @fg; color: @bg; border-color: transparent; }
+button.primary:hover { background: @hover; }
+button.danger:hover { background: alpha(@red, 0.28); }
+.hint { color: @text3; font-size: 11px; margin-left: 2px; }
 .chips { margin: 0 12px 8px 12px; }
 .chips button {
   min-height: 22px;
@@ -130,73 +134,74 @@ button.danger:hover { background: alpha(#ed5f6e, 0.28); }
   border-radius: 999px;
   border: none;
   box-shadow: none;
-  color: alpha(@foreground, 0.70);
+  color: @fg;
   font-size: 11px;
   font-weight: 600;
 }
-.chips button { background: alpha(@foreground, 0.05); }
-.chips button:hover { background: alpha(@foreground, 0.09); }
-.chips button:checked { background: alpha(@foreground, 0.14); color: @foreground; border-color: transparent; }
+.chips button { background: @fill; }
+.chips button:hover { background: @hover; }
+.chips button:checked { background: @selected; color: @fg; border-color: transparent; }
 button.icon {
   min-width: 30px;
   min-height: 30px;
   padding: 0;
   border-radius: 999px;
-  background: alpha(@foreground, 0.08);
+  background: @selected;
   border: none;
   box-shadow: none;
-  color: @foreground;
+  color: @fg;
   font-family: "tabler-icons";
   font-size: 16px;
 }
-button.icon:hover { background: alpha(@foreground, 0.14); }
-button.icon.danger:hover { background: alpha(#ed5f6e, 0.28); }
+button.icon:hover { background: @hover; }
+button.icon.danger:hover { background: alpha(@red, 0.28); }
 .footer { margin: 8px 12px 12px 22px; }
 .footer .count { margin: 0; }
 button.link {
   min-height: 22px;
   padding: 0 8px;
-  border-radius: 8px;
+  border-radius: var(--r-chip);
   background: transparent;
   border: none;
   box-shadow: none;
-  color: alpha(@foreground, 0.50);
+  color: @text2;
   font-size: 11px;
 }
-button.link:hover { background: alpha(#ed5f6e, 0.18); color: @foreground; }
+button.link:hover { background: alpha(@red, 0.18); color: @fg; }
+button.link.armed { background: alpha(@red, 0.35); color: @fg; }   /* pressed once: press again to delete */
 
 /* what this entry is + what fits it (clip-actions.py) */
 .smart button.mini, .smart menubutton > button {
   min-height: 23px;
   padding: 3px 12px 0 12px;   /* 26px tall, text 1.5px lower so it looks centred (see .chips) */
   border-radius: 999px;
-  background: alpha(@foreground, 0.06);
+  background: @fill;
   border: none;
   box-shadow: none;
-  color: @foreground;
+  color: @fg;
   font-size: 12px;
   font-weight: 600;
 }
-.smart button.mini:hover, .smart menubutton > button:hover { background: alpha(@foreground, 0.12); }
-.smart menubutton > button { background: alpha(@foreground, 0.10); }
+.smart button.mini:hover, .smart menubutton > button:hover { background: @hover; }
+.smart menubutton > button { background: @selected; }
 .sidebar row .swatch { min-width: 14px; min-height: 14px; margin: 0 9px; border-radius: 999px; }
-.title-swatch { min-width: 18px; min-height: 18px; border-radius: 6px; margin-top: 3px; }
+.title-swatch { min-width: 18px; min-height: 18px; border-radius: var(--r-chip); margin-top: 3px; }
 popover.askmenu > contents {
-  background: alpha(@background, 0.97);
-  border: 1px solid alpha(#ffffff, 0.12);
-  border-radius: 12px;
+  background: @solid;
+  border: 1px solid @line;
+  border-radius: var(--r-card);
   padding: 6px;
 }
 popover.askmenu button {
   background: transparent;
   border: none;
   box-shadow: none;
-  border-radius: 8px;
+  border-radius: var(--r-chip);
   padding: 6px 12px;
-  color: @foreground;
+  color: @fg;
   font-weight: 500;
 }
-popover.askmenu button:hover { background: alpha(@foreground, 0.10); }
+popover.askmenu button:hover { background: @hover; }
 """
 
 
@@ -253,9 +258,6 @@ def link_target(item):
     return None
 
 
-TERMINALS = {"kitty", "kitty-scratch", "com.mitchellh.ghostty", "org.wezfurlong.wezterm", "Alacritty", "foot"}
-
-
 def decode(cid):
     return run(["cliphist", "decode"], f"{cid}\t\n".encode())
 
@@ -291,14 +293,15 @@ class Window(Gtk.ApplicationWindow):
     def __init__(self, app):
         super().__init__(application=app, title="Clipboard")
         self.add_css_class("clip")
-        self.set_decorated(False)
-        self.set_default_size(950, 560)
         self.items = history()
         self.current = None
         self.original_text = None
 
         root = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
         self.set_child(root)
+        # a card like Start: rises in at the keyboard spot, a click outside closes it
+        self.card = LayerCard(self, "clipboard", app, (950, 560), on_outside=self.close)
+        self.card.wrap()
 
         # ── left: search + list ──
         side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
@@ -329,6 +332,9 @@ class Window(Gtk.ApplicationWindow):
         self.listbox.set_filter_func(self.filter_row)
         self.listbox.connect("row-selected", self.on_select)
         self.listbox.connect("row-activated", lambda *_: self.paste())
+        right = Gtk.GestureClick(button=Gdk.BUTTON_SECONDARY)     # right-click a row: what you can do with it
+        right.connect("released", lambda _g, _n, x, y: self.menu_for(self.listbox.get_row_at_y(int(y))))
+        self.listbox.add_controller(right)
         for item in self.items:
             self.listbox.append(self.make_row(item))
         scroll = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
@@ -339,10 +345,12 @@ class Window(Gtk.ApplicationWindow):
         self.count = Gtk.Label(xalign=0, hexpand=True, valign=Gtk.Align.CENTER)
         self.count.add_css_class("count")
         footer.append(self.count)
-        clear = Gtk.Button(label="Clear all")
+        self.clear_btn = clear = Gtk.Button(label="Clear all")
         clear.add_css_class("link")
         clear.connect("clicked", lambda *_: self.clear_all())
         footer.append(clear)
+        self.armed_clear = 0
+        self.menu = None
         side.append(footer)
         root.append(side)
 
@@ -366,7 +374,7 @@ class Window(Gtk.ApplicationWindow):
         detail.append(head)
 
         self.stack = Gtk.Stack(vexpand=True)
-        self.stack.add_css_class("card")
+        self.stack.add_css_class("pane")   # not "card": that's the frame every card shares
         self.text = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR, left_margin=14, right_margin=14,
                                  top_margin=12, bottom_margin=12)
         self.text.get_buffer().connect("changed", self.on_text_changed)
@@ -422,7 +430,7 @@ class Window(Gtk.ApplicationWindow):
         paste.add_css_class("primary")
         actions.append(paste)
         detail.append(actions)
-        self.prev_class = ""
+        self.prev_addr = ""
         root.append(detail)
 
         keys = Gtk.EventControllerKey()
@@ -466,11 +474,11 @@ class Window(Gtk.ApplicationWindow):
         adj = self.listbox.get_parent().get_vadjustment() if isinstance(self.listbox.get_parent(), Gtk.Viewport) else None
         if adj:
             adj.set_value(0)
-        self.present()
+        self.card.show()
         self.search.grab_focus()
 
     def close(self):
-        self.set_visible(False)
+        self.card.hide()
 
     # ── building blocks ──
     def icon_btn(self, icon, tip, cb):
@@ -678,8 +686,9 @@ class Window(Gtk.ApplicationWindow):
         """Copy, hide, then paste into the app that was focused before Super+V."""
         if not self.copy(close=True):
             return
-        keys = "-M ctrl -M shift -k v -m shift -m ctrl" if self.prev_class in TERMINALS else "-M ctrl -k v -m ctrl"
-        subprocess.Popen(["sh", "-c", f"sleep 0.18; wtype {keys}"], start_new_session=True)
+        # hypr/scripts/paste.sh: Ctrl+Shift+V in terminals, Ctrl+V elsewhere, pressed by Hyprland
+        paste = os.path.expanduser("~/.config/hypr/scripts/paste.sh")
+        subprocess.Popen([paste, "key", self.prev_addr], start_new_session=True)
 
     def open_item(self):
         it = self.current
@@ -698,7 +707,7 @@ class Window(Gtk.ApplicationWindow):
         self.close()
 
     def notify(self, title, body=""):
-        subprocess.Popen(["notify-send", "-a", "Clipboard", "-i", "edit-paste", title, body])
+        subprocess.Popen(["notify-send", "-a", "Clipboard", "-i", "edit-paste", "-t", "2500", "-h", "string:x-canonical-private-synchronous:copied", title, body])
 
     def send_to_phone(self):
         it = self.current
@@ -734,25 +743,44 @@ class Window(Gtk.ApplicationWindow):
         self.ocr_btn.set_visible(False)
         self.update_smart(text, keep_title=True)
 
+    def menu_for(self, row):
+        """Right-click (or the Menu key) on an item: every action, with its key."""
+        if row is None:
+            return
+        self.listbox.select_row(row)
+        it = self.current
+        text = bool(it) and it["kind"] == "text"
+        self.menu = popover_menu(row, [
+            ("\uea6f", "Paste", self.paste, "Enter"),
+            ("\uea7a", "Copy", self.copy, "Shift+Enter"),
+            ("\ueb04", "Edit", self.text.grab_focus, "Ctrl+E") if text else None,
+            ("\uea99", "Open", self.open_item, "Ctrl+O") if it and link_target(it) else None,
+            ("\uf6d7", "Ask Claude…", self.ask_btn.popup, "Ctrl+K") if self.ask_btn.get_visible() else None,
+            ("\ueb41", "Delete", self.delete, "Delete", True),
+        ])
+        self.menu.connect("closed", lambda *_: setattr(self, "menu", None))
+
     def clear_all(self):
+        """Press twice: the first press arms it (red, "Click again"), like removing a wallpaper."""
         n = len(self.items)
         if not n:
             return
-        dlg = Gtk.AlertDialog(message="Clear clipboard history?",
-                              detail=f"This permanently deletes all {n} items.",
-                              buttons=["Cancel", "Clear all"], cancel_button=0, default_button=0)
+        if time.monotonic() - self.armed_clear > 4:
+            self.armed_clear = time.monotonic()
+            self.clear_btn.add_css_class("armed")
+            self.clear_btn.set_label(f"Click again to delete all {n}")
+            GLib.timeout_add_seconds(4, self.disarm_clear)
+            return
+        self.disarm_clear()
+        run(["cliphist", "wipe"])
+        self.refresh()
+        self.select_first_visible()
 
-        def done(d, res):
-            try:
-                choice = d.choose_finish(res)
-            except GLib.Error:
-                return
-            if choice == 1:
-                run(["cliphist", "wipe"])
-                self.refresh()
-                self.select_first_visible()
-
-        dlg.choose(self, None, done)
+    def disarm_clear(self):
+        self.armed_clear = 0
+        self.clear_btn.remove_css_class("armed")
+        self.clear_btn.set_label("Clear all")
+        return False
 
     def delete(self):
         row = self.listbox.get_selected_row()
@@ -792,9 +820,17 @@ class Window(Gtk.ApplicationWindow):
     def on_key(self, _ctrl, keyval, _code, state):
         ctrl = state & Gdk.ModifierType.CONTROL_MASK
         in_text = self.text.has_focus()
-        if keyval == Gdk.KEY_Escape:
+        if self.menu is not None:                          # the menu handles its own keys
+            return False
+        if keyval == Gdk.KEY_Menu or (keyval == Gdk.KEY_F10 and state & Gdk.ModifierType.SHIFT_MASK):
+            self.menu_for(self.listbox.get_selected_row())
+            return True
+        if keyval == Gdk.KEY_Escape:                       # editor -> search -> clear search -> close
             if in_text:
                 self.search.grab_focus()
+                return True
+            if self.search.get_text():
+                self.search.set_text("")
                 return True
             self.close()
             return True
@@ -826,25 +862,14 @@ class App(Gtk.Application):
         super().__init__(application_id=APP_ID, flags=Gio.ApplicationFlags.DEFAULT_FLAGS)
         self.win = None
         self.daemon = daemon
-        self.provider = None
-        self.css_mtime = None
+        self.theme = None
 
     def load_css(self):
-        """(Re)load pywal colours + styles; cheap, so it runs on every open (wallpaper changes)."""
-        try:
-            mtime = os.path.getmtime(WAL_CSS)
-            css = open(WAL_CSS).read()
-        except OSError:
-            mtime, css = 0, "@define-color background #101014;\n@define-color foreground #e6e6e6;\n"
-        if mtime == self.css_mtime:
-            return
-        self.css_mtime = mtime
-        display = Gdk.Display.get_default()
-        if self.provider:
-            Gtk.StyleContext.remove_provider_for_display(display, self.provider)
-        self.provider = Gtk.CssProvider()
-        self.provider.load_from_string(css + CSS)
-        Gtk.StyleContext.add_provider_for_display(display, self.provider, Gtk.STYLE_PROVIDER_PRIORITY_USER)
+        """The shared design values + this card's CSS; cheap, so it runs on every open (a new
+        wallpaper's colours show up next time)."""
+        if self.theme is None:
+            self.theme = Theme(CSS)
+        self.theme.load()
 
     def do_startup(self):
         Gtk.Application.do_startup(self)
@@ -863,9 +888,10 @@ class App(Gtk.Application):
         self.load_css()
         try:
             import json
-            self.win.prev_class = json.loads(run(["hyprctl", "-j", "activewindow"]) or b"{}").get("class", "")
+            active = json.loads(run(["hyprctl", "-j", "activewindow"]) or b"{}")
+            self.win.prev_addr = active.get("address", "")
         except Exception:
-            self.win.prev_class = ""
+            self.win.prev_addr = ""
         self.win.open()
 
 

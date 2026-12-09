@@ -52,6 +52,7 @@ hide)
     signal ;;
 
 menu)
+    pidof -q rofi && { pkill -x rofi; exit 0; }   # its key (or pill) again: close the open menu instead
     list=$(stashed); n=$(jq length <<<"$list")
     if [ "$n" -eq 0 ]; then notify-send -a Windows -i window -t 2500 "No hidden windows" "Super+H hides the focused window"; exit 0; fi
     rows=(); addrs=()
@@ -59,7 +60,7 @@ menu)
         rows+=("$(row "$(icon_for "$class")" "${title:-$class}" "$class")"); addrs+=("$addr")
     done < <(jq -r '.[] | [.address, .class, .title] | @tsv' <<<"$list")
     [ "$n" -gt 1 ] && rows+=("$(row  'Bring all back')")
-    i=$(printf '%s\n' "${rows[@]}" | menu "Hidden windows · $n · pick one to bring it back" 480 $((n + (n > 1))))
+    i=$(printf '%s\n' "${rows[@]}" | menu "Hidden windows · $n · pick one to bring it back" quick $((n + (n > 1))))
     [ -n "$i" ] || exit 0
     cur=$(hyprctl activeworkspace -j | jq -r .id)
     if [ "$i" -ge "$n" ]; then pick=("${addrs[@]}"); else pick=("${addrs[$i]}"); fi

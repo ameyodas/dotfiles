@@ -14,13 +14,9 @@ Click it to open btop.  Everything is read from /proc and /sys once a second.
 import os
 import sys
 
-# gtk4-layer-shell has to be loaded before libwayland-client: re-exec with it preloaded.
-LS = "/usr/lib/libgtk4-layer-shell.so"
-if "libgtk4-layer-shell" not in os.environ.get("LD_PRELOAD", "") and os.path.exists(LS):
-    os.environ["LD_PRELOAD"] = (LS + " " + os.environ.get("LD_PRELOAD", "")).strip()
-    os.execv(sys.executable, [sys.executable] + sys.argv)
-# GTK 4.24 + Hyprland: an empty background-effect would switch off the layer blur
-os.environ.setdefault("GDK_WAYLAND_DISABLE", "ext_background_effect_manager_v1")
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import layer_shell  # noqa: E402   gtk4-layer-shell: preloaded before GTK (layer_shell.py)
+layer_shell.preload()
 
 import math
 import json
@@ -38,6 +34,11 @@ gi.require_version("GLibUnix", "2.0")
 import cairo  # noqa: E402  (python-cairo: lets GTK hand Python a drawing context)
 from gi.repository import Gdk, GLib, GLibUnix, Gtk, Pango, PangoCairo  # noqa: E402
 from gi.repository import Gtk4LayerShell as LayerShell  # noqa: E402
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from theme_css import Theme  # noqa: E402
+
+layer_shell.forget()   # programs started from here get the LD_PRELOAD we started with
 
 HOME = os.path.expanduser("~")
 DISKS = [("/", "System"), ("/mnt/data", "Data")]      # mount point, label (missing ones are skipped)
@@ -58,40 +59,39 @@ window.sysmon, window.sysmon.background {
   border: none;
 }
 .card {
-  background-color: rgba(14, 14, 18, 0.34);
-  background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.015) 55%);
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  border-radius: 26px;
-  color: #ffffff;
+  background-color: @glass;
+  border: 1px solid @border;
+  border-radius: var(--r-panel);
+  color: @fg;
   font-family: "SF Pro Text";
 }
-.metric-name { color: rgba(255, 255, 255, 0.62); font-size: 12px; font-weight: 500; }
+.metric-name { color: @text2; font-size: 12px; font-weight: 500; }
 .metric-value { font-family: "SF Pro Display"; font-size: 17px; font-weight: 700; font-feature-settings: "tnum"; }
-.metric-unit { color: rgba(255, 255, 255, 0.45); font-size: 11px; font-weight: 600; }
-.caption { color: rgba(255, 255, 255, 0.42); font-size: 10.5px; font-weight: 600; letter-spacing: 0.4px; font-feature-settings: "tnum"; }
+.metric-unit { color: @text3; font-size: 11px; font-weight: 600; }
+.caption { color: @text3; font-size: 11px; font-weight: 600; letter-spacing: 0.4px; font-feature-settings: "tnum"; }
 .foot-value { font-size: 12.5px; font-weight: 600; font-feature-settings: "tnum"; }
-.foot-sub { color: rgba(255, 255, 255, 0.45); font-size: 10.5px; font-feature-settings: "tnum"; }
-.foot-icon { font-family: "tabler-icons"; font-size: 15px; color: rgba(255, 255, 255, 0.55); }
+.foot-sub { color: @text3; font-size: 11px; font-feature-settings: "tnum"; }
+.foot-icon { font-family: "tabler-icons"; font-size: 15px; color: @text2; }
 .card.mini { border-radius: 999px; }
-.card.unlocked { border-color: rgba(255, 255, 255, 0.30); }
-.mini-name { color: rgba(255, 255, 255, 0.55); font-size: 10.5px; font-weight: 600; }
+.card.unlocked { border-color: @text3; }   /* draggable: a brighter outline */
+.mini-name { color: @text2; font-size: 11px; font-weight: 600; }
 .mini-value { font-size: 12.5px; font-weight: 700; font-feature-settings: "tnum"; }
-.mini-values { transition: opacity 160ms ease; }
+.mini-values { transition: opacity 150ms ease; }
 .card.hover .mini-values { opacity: 0.18; }
 /* hover controls: invisible until the pointer is over the card */
 button.ctl {
   min-width: 24px; min-height: 24px; padding: 0;
   border-radius: 999px; border: none; box-shadow: none; outline: none;
-  background: rgba(255, 255, 255, 0.10);
-  color: rgba(255, 255, 255, 0.80);
+  background: @selected;
+  color: @fg;
   font-family: "tabler-icons"; font-size: 12px;
   opacity: 0;
-  transition: opacity 160ms ease, background 120ms ease;
+  transition: opacity 150ms ease, background 150ms ease;
 }
 .card.hover button.ctl { opacity: 1; }
-button.ctl:hover { background: rgba(255, 255, 255, 0.20); color: #ffffff; }
-button.ctl.active { background: rgba(255, 255, 255, 0.22); color: #ffffff; }
-.hairline { background-color: rgba(255, 255, 255, 0.09); min-height: 1px; }
+button.ctl:hover { background: @hover; color: @fg; }
+button.ctl.active { background: @selected; color: @fg; }
+.hairline { background-color: @line; min-height: 1px; }
 """
 
 
@@ -444,12 +444,8 @@ class Widget(Gtk.Application):
 
     # ── build
     def do_activate(self):
-        prov = Gtk.CssProvider()
-        prov.load_from_string(CSS)
-        # above USER priority: ~/.config/gtk-4.0/gtk.css is the whole Breeze theme, and at the
-        # normal app priority its window background would paint the corners around the card
-        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), prov,
-                                                  Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
+        # the shared look (~/.cache/theme/gtk4.css) with this widget's own CSS on top
+        self.theme = Theme(CSS)
         win = Gtk.ApplicationWindow(application=self)
         win.add_css_class("sysmon")
         LayerShell.init_for_window(win)

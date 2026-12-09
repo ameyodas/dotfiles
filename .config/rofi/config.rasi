@@ -2,7 +2,7 @@ configuration {
     modi: "drun";
     show-icons: true;
     icon-theme: "WhiteSur-dark";     /* the system icon theme (WhiteSur, dark) */
-    font: "SF Display Pro 13";
+    font: "SF Pro Display 11";       /* theme.rasi sets the real font; this only names it right */
 
     width: 500;
     lines: 8;
@@ -14,7 +14,8 @@ configuration {
 
     drun-display-format: "{name}";
 
-    /* rofi 2.1+: click-to-exit makes the Wayland surface fullscreen,
-       which breaks Hyprland's layer slide animation. */
+    /* rofi 2.1+: click-to-exit makes the Wayland surface fullscreen, which breaks Hyprland's
+       layer animation. A click outside still closes the menu: Start (hypr/scripts/start-menu.py)
+       puts an invisible click-catcher under every open rofi menu. */
     click-to-exit: false;
 }

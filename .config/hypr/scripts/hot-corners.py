@@ -17,11 +17,9 @@ Runs as hot-corners.service; the command palette's "Hot corners" entry turns it 
 import os
 import sys
 
-# gtk4-layer-shell has to be loaded before libwayland-client: re-exec with it preloaded.
-LS = "/usr/lib/libgtk4-layer-shell.so"
-if "libgtk4-layer-shell" not in os.environ.get("LD_PRELOAD", "") and os.path.exists(LS):
-    os.environ["LD_PRELOAD"] = (LS + " " + os.environ.get("LD_PRELOAD", "")).strip()
-    os.execv(sys.executable, [sys.executable] + sys.argv)
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import layer_shell  # noqa: E402   gtk4-layer-shell: preloaded before GTK (layer_shell.py)
+layer_shell.preload()
 
 import subprocess  # noqa: E402
 import time  # noqa: E402
@@ -33,10 +31,14 @@ gi.require_version("Gtk4LayerShell", "1.0")
 from gi.repository import Gdk, GLib, Gtk  # noqa: E402
 from gi.repository import Gtk4LayerShell as LayerShell  # noqa: E402
 
-CORNERS = {                       # corner -> keybind (any spelling: "SUPER + N" = "super + n"), None = off
+layer_shell.forget()   # programs started from here get the LD_PRELOAD we started with
+
+CORNERS = {                       # corner -> keybind (any spelling: "SUPER + N" = "super + n"),
+                                  #           "exec:<command>", or None = off
     "top-left": "SUPER + CTRL + up",
     "top-right": "SUPER + N",
-    "bottom-left": "SUPER + SPACE",
+    # Start: what the Super tap does (a release bind, which palette.lua can't run)
+    "bottom-left": "exec:systemctl --user kill -s USR1 start-menu.service",
     "bottom-right": None,
 }
 DWELL_MS = 150                    # rest this long in the corner; just passing through does nothing
@@ -45,9 +47,11 @@ COOLDOWN = 1.0                    # s after firing before the same corner can fi
 
 
 def run_bind(keys):
-    lua = f'require("modules.palette").run("{keys}")'
-    subprocess.Popen(["hyprctl", "dispatch", lua], stdout=subprocess.DEVNULL,
-                     stderr=subprocess.DEVNULL, start_new_session=True)
+    if keys.startswith("exec:"):
+        cmd = ["sh", "-c", keys[len("exec:"):]]
+    else:
+        cmd = ["hyprctl", "dispatch", f'require("modules.palette").run("{keys}")']
+    subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
 
 
 class Corner:

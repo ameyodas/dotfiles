@@ -46,7 +46,7 @@ start() {
     signal
     if [ -n "$(pid)" ]; then
         "$HOME/.config/hypr/scripts/sound.sh" record-start   # not in the video: wf-recorder records no audio
-        notify-send -a "Screen recorder" -i media-record -t 2500 "Recording…" "Click the red REC pill or press Super+R to stop"
+        notify-send -a "Screen recorder" -i media-record -t 2500 -h string:x-canonical-private-synchronous:recording "Recording…" "Click the red REC pill or press Super+R to stop"
     else
         "$HOME/.config/hypr/scripts/sound.sh" error
         notify-send -a "Screen recorder" -i dialog-error "Couldn't start recording"

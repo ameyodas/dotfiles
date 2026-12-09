@@ -7,6 +7,8 @@ After=graphical-session.target
 ExecStart=/usr/bin/python3 %h/.config/hypr/scripts/clipboard-manager.py --daemon
 Restart=on-failure
 RestartSec=2
+# a restart stops only this, not the wl-copy holding what it pasted or copied (that would empty the clipboard)
+KillMode=process
 
 [Install]
 WantedBy=graphical-session.target

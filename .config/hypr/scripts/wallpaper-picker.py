@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Wallpaper picker (Super+W): a frosted window with your wallpapers as 16:9 cards.
+"""Wallpaper picker (Super+W): a card like Start (theme_css.LayerCard) with your wallpapers as 16:9 tiles.
 
 Left : search, All / Favorites, the grid (current wallpaper marked, favourites starred)
 Right: big preview, name and size, the colour palette the desktop will get, and actions
 Enter (or Apply) sets the selected wallpaper and recolours everything (walset); Esc closes.
-Keys : type to search, arrows to move, Enter = apply, Esc = cancel, Ctrl+D = favourite,
-       Ctrl+R = shuffle, Delete = remove (asks first; it goes to the Trash).
+Keys : type to search, arrows to move, Enter = apply, Esc = clear the search / close, Ctrl+D = favourite,
+       Ctrl+R = shuffle, Delete = remove (press twice; it goes to the Trash), right-click = options.
 Extra: Shuffle, Auto-rotate (off / 30 min / 1 h / 3 h / daily, via wallpaper-rotate.timer),
        Add from a file or from the clipboard image, Open folder.
 Speed: runs resident (wallpaper-picker.service, --daemon); Super+W toggles it over D-Bus.
+Looks: the shared design values (~/.cache/theme/gtk4.css); a click outside closes it.
 
   wallpaper-picker.py --random   apply a random wallpaper (favourites if you have 2+); used by the timer
 """
@@ -101,77 +102,82 @@ if __name__ == "__main__" and "--random" in sys.argv:
 
 # ── GTK app ──────────────────────────────────────────────────────────────────
 
-os.environ.setdefault("GDK_WAYLAND_DISABLE", "ext_background_effect_manager_v1")
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import layer_shell  # noqa: E402   gtk4-layer-shell: preloaded before GTK (layer_shell.py)
+layer_shell.preload()
 import gi  # noqa: E402
 gi.require_version("Gtk", "4.0")
 gi.require_version("Gdk", "4.0")
 gi.require_version("GdkPixbuf", "2.0")
 from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk  # noqa: E402
 
-WAL_CSS = os.path.join(HOME, ".cache", "wal", "colors-waybar.css")
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+from theme_css import LayerCard, Theme, key_hints, popover_menu  # noqa: E402   the shared card, footer and menu
+layer_shell.forget()   # programs started from here get the LD_PRELOAD we started with
+
 THUMB, PREVIEW = (432, 243), (960, 540)
 
 CSS = """
 window.wp {
-  background: alpha(@background, 0.52);
-  color: @foreground;
+  /* the card frame (theme_css.LayerCard, shared .card) draws the glass, outline and corners */
+  color: @fg;
   font-family: "SF Pro Text";
   font-size: 13px;
 }
-.side { background: alpha(@foreground, 0.03); border: none; box-shadow: none; }
+.side { background: @fill; border: none; box-shadow: none; }
 .side entry.search {
-  min-height: 34px; border-radius: 12px; border: none; outline: none; box-shadow: none;
-  background: alpha(@foreground, 0.07); color: @foreground; font-weight: 700;
+  min-height: 34px; border-radius: var(--r-card); border: none; outline: none; box-shadow: none;
+  background: @fill; color: @fg; font-weight: 700;
 }
 .side entry.search > image:first-child { margin-left: 4px; margin-right: 10px; }
 .chips button {
   min-height: 26px; padding: 0 12px; border-radius: 999px; border: none; box-shadow: none;
-  background: alpha(@foreground, 0.05); color: alpha(@foreground, 0.70); font-size: 11.5px; font-weight: 600;
+  background: @fill; color: @fg; font-size: 11px; font-weight: 600;
 }
-.chips button:hover { background: alpha(@foreground, 0.09); }
-.chips button:checked { background: alpha(@foreground, 0.14); color: @foreground; }
+.chips button:hover { background: @hover; }
+.chips button:checked { background: @selected; color: @fg; }
 scrolledwindow, viewport, flowbox { background: transparent; }
-flowboxchild { padding: 0; margin: 0; border-radius: 14px; outline: none; background: transparent; }
-.wcard { padding: 6px; border-radius: 14px; }
-flowboxchild:hover .wcard { background: alpha(@foreground, 0.06); }
-flowboxchild:selected .wcard { background: alpha(@foreground, 0.13); }
+flowboxchild { padding: 0; margin: 0; border-radius: var(--r-card); outline: none; background: transparent; }
+.wcard { padding: 6px; border-radius: var(--r-card); }
+flowboxchild:hover .wcard { background: @hover; }
+flowboxchild:selected .wcard { background: @selected; }
 flowboxchild:selected { background: transparent; }
-.thumb { border-radius: 10px; }
-.wname { color: alpha(@foreground, 0.80); font-size: 11.5px; margin: 6px 2px 1px 2px; }
-flowboxchild:selected .wname { color: @foreground; font-weight: 600; }
+.thumb { border-radius: var(--r-chip); }
+.wname { color: @fg; font-size: 11px; margin: 6px 2px 1px 2px; }
+flowboxchild:selected .wname { color: @fg; font-weight: 600; }
 .badge {
   min-width: 20px; min-height: 20px; border-radius: 999px; margin: 6px;
-  background: alpha(#000000, 0.45); color: #ffffff;
+  background: alpha(@bg, 0.6); color: @fg;
   font-family: "tabler-icons"; font-size: 14px;
 }
-.badge.now { background: alpha(@foreground, 0.92); color: @background; }
-.count { color: alpha(@foreground, 0.45); font-size: 11px; }
+.badge.now { background: @border; color: @bg; }
+.count { color: @text3; font-size: 11px; }
 .detail { padding: 16px 18px; }
-.big { border-radius: 14px; }
+.big { border-radius: var(--r-card); }
 .title { font-size: 16px; font-weight: 700; }
-.meta { color: alpha(@foreground, 0.55); font-size: 12px; }
-.section { color: alpha(@foreground, 0.45); font-size: 10.5px; font-weight: 700; letter-spacing: 0.8px; }
-.swatch { border-radius: 8px; min-width: 30px; min-height: 30px; }
+.meta { color: @text2; font-size: 12px; }
+.section { color: @text3; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; }
+.swatch { border-radius: var(--r-chip); min-width: 30px; min-height: 30px; }
 button.pill {
   min-height: 32px; padding: 0 16px; border-radius: 999px; border: none; box-shadow: none;
-  background: alpha(@foreground, 0.08); color: @foreground; font-weight: 600;
+  background: @selected; color: @fg; font-weight: 600;
 }
-button.pill:hover { background: alpha(@foreground, 0.14); }
+button.pill:hover { background: @hover; }
 
-button.primary { background: @foreground; color: @background; }
-button.primary:hover { background: alpha(@foreground, 0.85); }
-button.danger:hover, button.danger.armed { background: alpha(#ed5f6e, 0.35); }
+button.primary { background: @fg; color: @bg; }
+button.primary:hover { background: @hover; }
+button.danger:hover, button.danger.armed { background: alpha(@red, 0.35); }
 button.icon {
   min-width: 32px; min-height: 32px; padding: 0; border-radius: 999px; border: none; box-shadow: none;
-  background: alpha(@foreground, 0.08); color: @foreground;
+  background: @selected; color: @fg;
   font-family: "tabler-icons"; font-size: 16px;
 }
-button.icon:hover { background: alpha(@foreground, 0.14); }
-button.icon.on { background: alpha(@foreground, 0.20); color: #ffd36b; }
+button.icon:hover { background: @hover; }
+button.icon.on { background: @selected; color: @amber; }
 dropdown > button { min-height: 30px; border-radius: 999px; border: none; box-shadow: none;
-  background: alpha(@foreground, 0.08); color: @foreground; padding: 0 12px; }
-popover contents { border-radius: 14px; }
-.hint { color: alpha(@foreground, 0.40); font-size: 11px; }
+  background: @selected; color: @fg; padding: 0 12px; }
+popover contents { border-radius: var(--r-card); }
+.hint { color: @text3; font-size: 11px; }
 """
 
 
@@ -243,7 +249,6 @@ class Window(Gtk.ApplicationWindow):
         super().__init__(application=app, title="Wallpapers")
         self.app = app
         self.add_css_class("wp")
-        self.set_default_size(1120, 660)
         self.state = load_state()
         self.cards = {}
         self.palette_timer = 0
@@ -253,6 +258,9 @@ class Window(Gtk.ApplicationWindow):
 
         root = Gtk.Box()
         self.set_child(root)
+        # a card like Start: rises in at the keyboard spot, a click outside closes it
+        self.card = LayerCard(self, "wallpapers", app, (1120, 660), on_outside=self.cancel)
+        self.card.wrap()
 
         # ── left: search, filters, grid
         side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, hexpand=True)
@@ -283,6 +291,10 @@ class Window(Gtk.ApplicationWindow):
         self.flow.set_filter_func(self.filter)
         self.flow.connect("selected-children-changed", self.on_select)
         self.flow.connect("child-activated", lambda *_: self.apply())
+        right = Gtk.GestureClick(button=Gdk.BUTTON_SECONDARY)     # right-click a wallpaper: its actions
+        right.connect("released", lambda _g, _n, x, y: self.menu_for(self.flow.get_child_at_pos(int(x), int(y))))
+        self.flow.add_controller(right)
+        self.menu = None
         scroller.set_child(self.flow)
         side.append(scroller)
 
@@ -373,7 +385,8 @@ class Window(Gtk.ApplicationWindow):
         acts.append(shuf)
         acts.append(self.apply_btn)
         det.append(acts)
-        hint = Gtk.Label(label="Enter apply · Esc cancel · Ctrl+D favourite · Ctrl+R shuffle", xalign=0.5)
+        hint = Gtk.Label(label=key_hints("Enter", "apply", "Ctrl+D", "favourite", "Ctrl+R", "shuffle",
+                                    "right-click", "more", "Esc", "close"), xalign=0.5)
         hint.add_css_class("hint")
         det.append(hint)
 
@@ -535,7 +548,7 @@ class Window(Gtk.ApplicationWindow):
         if self.palette_timer:
             GLib.source_remove(self.palette_timer)
             self.palette_timer = 0
-        self.set_visible(False)
+        self.card.hide()
 
     def on_close(self, *_):
         self.hide_window()
@@ -547,6 +560,22 @@ class Window(Gtk.ApplicationWindow):
             name = random.choice(visible)
             self.flow.select_child(self.cards[name])
             self.cards[name].grab_focus()
+
+    def menu_for(self, card):
+        """Right-click (or the Menu key) on a wallpaper: every action, with its key."""
+        if card is None:
+            return
+        self.flow.select_child(card)
+        fav = card.name in self.state["favorites"]
+        self.menu = popover_menu(card, [
+            ("\uea5e", "Use as wallpaper", self.apply, "Enter"),
+            ("\ued62" if fav else "\ueb2e", "Remove from favourites" if fav else "Add to favourites",
+             self.toggle_fav, "Ctrl+D"),
+            # picked from the menu it's already the second, deliberate step: no "press again" here
+            ("\ueb41", "Move to Trash", lambda: (setattr(self, "armed_remove", time.monotonic()), self.remove()),
+             "Delete", True) if os.path.join(WALLS, card.name) != current_path() else None,
+        ])
+        self.menu.connect("closed", lambda *_: setattr(self, "menu", None))
 
     def toggle_fav(self):
         name = self.selected()
@@ -611,19 +640,23 @@ class Window(Gtk.ApplicationWindow):
         dlg.set_filters(store)
 
         def done(d, res):
+            self.card.show()                              # back, now that the chooser has closed
             try:
                 f = d.open_finish(res)
             except GLib.Error:
                 return
             if f and f.get_path():
                 self.add_file(f.get_path())
-        dlg.open(self, None, done)
+        # the chooser is a normal window: the card sits above windows and holds the keyboard, so
+        # it steps aside while the chooser is open
+        self.card.hide()
+        dlg.open(None, None, done)
 
     def add_from_clipboard(self):
         types = subprocess.run(["wl-paste", "--list-types"], capture_output=True, text=True).stdout.split()
         mime = next((t for t in ("image/png", "image/jpeg", "image/webp") if t in types), None)
         if not mime:
-            subprocess.Popen(["notify-send", "-a", "Wallpapers", "-t", "2500", "No image on the clipboard"])
+            subprocess.Popen(["notify-send", "-a", "Wallpapers", "-i", "dialog-information", "-t", "2500", "No image on the clipboard"])
             return
         ext = {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp"}[mime]
         dst = os.path.join(WALLS, time.strftime(f"Pasted %Y-%m-%d %H-%M-%S{ext}"))
@@ -648,6 +681,12 @@ class Window(Gtk.ApplicationWindow):
 
     def on_key(self, _ctl, keyval, _code, mods):
         ctrl = mods & Gdk.ModifierType.CONTROL_MASK
+        if self.menu is not None:                          # the menu handles its own keys
+            return False
+        if keyval == Gdk.KEY_Menu or (keyval == Gdk.KEY_F10 and mods & Gdk.ModifierType.SHIFT_MASK):
+            sel = self.flow.get_selected_children()
+            self.menu_for(sel[0] if sel else None)
+            return True
         if keyval == Gdk.KEY_Escape:
             if self.search.get_text():
                 self.search.set_text("")
@@ -691,7 +730,7 @@ class Window(Gtk.ApplicationWindow):
         self.search.set_text("")
         self.chip_all.set_active(True)
         self.refresh()
-        self.present()
+        self.card.show()
         GLib.timeout_add(60, self.focus_selected)      # arrows work straight away
 
     def focus_selected(self):
@@ -704,24 +743,14 @@ class Window(Gtk.ApplicationWindow):
 class App(Gtk.Application):
     def __init__(self, daemon=False):
         super().__init__(application_id=APP_ID, flags=Gio.ApplicationFlags.DEFAULT_FLAGS)
-        self.daemon, self.provider, self.css_mtime, self.win = daemon, None, None, None
+        self.daemon, self.theme, self.win = daemon, None, None
 
     def load_css(self):
-        try:
-            mtime = os.path.getmtime(WAL_CSS)
-            css = open(WAL_CSS).read()
-        except OSError:
-            mtime, css = 0, "@define-color background #101014;\n@define-color foreground #e6e6e6;\n"
-        if mtime == self.css_mtime:
-            return
-        self.css_mtime = mtime
-        display = Gdk.Display.get_default()
-        if self.provider:
-            Gtk.StyleContext.remove_provider_for_display(display, self.provider)
-        self.provider = Gtk.CssProvider()
-        self.provider.load_from_string(css + CSS)
-        # above USER priority: ~/.config/gtk-4.0/gtk.css is the whole Breeze theme
-        Gtk.StyleContext.add_provider_for_display(display, self.provider, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
+        """The shared design values + this card's CSS; cheap, so it runs on every open (a new
+        wallpaper's colours show up next time)."""
+        if self.theme is None:
+            self.theme = Theme(CSS)
+        self.theme.load()
 
     def do_startup(self):
         Gtk.Application.do_startup(self)

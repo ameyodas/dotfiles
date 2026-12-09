@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Text snippets (Super+;): pick one in rofi and it's typed into the app you were in (wtype).
+"""Text snippets (Super+;): pick one in rofi and it's pasted into the app you were in (hypr/scripts/paste.sh).
   Enter          type it
   Shift+Enter    copy it to the clipboard instead
   Ctrl+E         edit the snippets (snippets.toml)
@@ -61,7 +61,7 @@ def sh(*cmd):
 
 
 def notify(msg):
-    subprocess.Popen(["notify-send", "-a", "Snippets", "Snippets", msg])
+    subprocess.Popen(["notify-send", "-a", "Snippets", "-i", "accessories-text-editor", msg])
 
 
 def load_file(path, required, private):
@@ -199,8 +199,9 @@ def icon(s, filled):
 
 
 def type_text(text):
-    time.sleep(0.15)                          # let rofi close and focus return to the app
-    subprocess.run(["wtype", "--", text])
+    """Pasted, not typed (hypr/scripts/paste.sh): typed keys reach Windsurf / VS Code as the wrong
+    keys and Chromium apps drop typed emoji. The clipboard gets back what it had."""
+    subprocess.run([os.path.expanduser("~/.config/hypr/scripts/paste.sh"), "text"], input=text.encode())
 
 
 def preview(text):
@@ -214,13 +215,16 @@ def row(s, filled, width):
     if s.get("desc") and (not filled.strip() or "\n" in filled.strip()):
         hint = s["desc"]
     lock = LOCK if s["private"] else " "
-    return (f'<span font_family="{ICONS}" size="12.6pt" rise="-1398" alpha="55%">{html.escape(icon(s, filled))}</span>   '
+    return (f'<span font_family="{ICONS}" size="13.2pt" rise="-1464" alpha="55%">{html.escape(icon(s, filled))}</span>   '
             f'<span font_family="{MONO}" size="small">{html.escape(s["key"].ljust(width))}</span>'
-            f'<span font_family="{ICONS}" size="10.5pt" rise="-1165" alpha="45%"> {lock}</span>   '
+            f'<span font_family="{ICONS}" size="11pt" rise="-1220" alpha="45%"> {lock}</span>   '
             f'<span alpha="55%">{html.escape(hint)}</span>')
 
 
 def main():
+    if subprocess.run(["pidof", "-q", "rofi"]).returncode == 0:   # Super+; again: close the open menu
+        subprocess.run(["pkill", "-x", "rofi"])
+        return
     snippets = load()
     fill = Filler()
     if len(sys.argv) > 1:
@@ -238,12 +242,11 @@ def main():
          "-kb-accept-alt", "", "-kb-custom-1", "Shift+Return",
          "-kb-move-end", "", "-kb-custom-2", "Control+e", "-kb-custom-3", "Control+Shift+e",
          "-theme", THEME, "-theme-str", """
-            window   { width: 560px; }
-            entry    { placeholder: "Snippets..."; }
-            listview { lines: 10; spacing: 2px; }
-            element  { padding: 7px 12px; }
+            entry    { placeholder: "Search snippets…"; }
+            mainbox  { children: [ inputbar, listview, textbox-keys ]; }
+            textbox-keys { content: "Enter paste  ·  Shift+Enter copy  ·  Ctrl+E edit  ·  Esc close"; }
+            listview { lines: 10; }
             element-icon { enabled: false; }
-            element-text { font: "SF Pro Text 10.5"; }
          """],
         input="\n".join(rows), capture_output=True, text=True)
     if r.returncode == 11:                    # Ctrl+E

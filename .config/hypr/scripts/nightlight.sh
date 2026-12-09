@@ -13,7 +13,7 @@ esac
 want=${SWAYNC_TOGGLE_STATE:-$(running && echo false || echo true)}
 if [ "$want" = true ]; then
     if ! command -v hyprsunset >/dev/null; then
-        notify-send -a "Night light" "hyprsunset isn't installed" "Install it with: sudo pacman -S hyprsunset"
+        notify-send -a "Night light" -i dialog-warning "hyprsunset isn't installed" "Install it with: sudo pacman -S hyprsunset"
         exit 1
     fi
     running || setsid hyprsunset -t "$TEMP" >/dev/null 2>&1 < /dev/null &

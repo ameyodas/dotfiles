@@ -22,7 +22,6 @@ systemd instead, which doesn't wake it, and picks Docker up within 10 s once som
 import json
 import os
 import re
-import shlex
 import shutil
 import subprocess
 
@@ -62,7 +61,7 @@ def term(title, *cmd, hold=False):
 
 
 def notify(text, icon="dialog-warning-symbolic"):
-    subprocess.Popen(["notify-send", "-a", "Docker", "-i", icon, "Docker", text],
+    subprocess.Popen(["notify-send", "-a", "Docker", "-i", icon, text],
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 

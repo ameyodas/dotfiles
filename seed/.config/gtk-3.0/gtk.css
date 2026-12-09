@@ -1,16 +1,17 @@
 @import 'colors.css';
+@import url("../../.cache/theme/gtk3.css");   /* the design values (hypr/scripts/wal-theme.py) */
 
 /* ── Glass right-click menus ─────────────────────────────────────────────────
    Translucent and rounded; Hyprland blurs what's behind them (decoration.blur.popups).
    No drawn shadow: it would pad the surface and Hyprland would blur that margin too.
    Also styles the tray menus in waybar (it's GTK 3). Kept in dotfiles: seed/.config/gtk-3.0. */
-.csd.popup decoration, .popup decoration { border-radius: 11px; box-shadow: none; border: none; background: transparent; }
+.csd.popup decoration, .popup decoration { border-radius: 12px; box-shadow: none; border: none; background: transparent; }
 window.popup, window.csd.popup { background: transparent; }
 
 menu, .menu, .context-menu {
-    background-color: rgba(20, 21, 26, 0.62);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 11px;
+    background-color: @glass;
+    border: 1px solid @border;
+    border-radius: 12px;
     padding: 5px;
     margin: 0;
 }
@@ -18,20 +19,20 @@ menu menuitem, .menu menuitem, .context-menu menuitem {
     padding: 6px 12px;
     margin: 1px 0;
     min-height: 18px;
-    border-radius: 7px;
-    color: #ececec;
+    border-radius: 8px;
+    color: @fg;
     text-shadow: none;
 }
 menu menuitem:hover, .menu menuitem:hover, .context-menu menuitem:hover {
-    background-color: rgba(255, 255, 255, 0.11);
-    color: #ffffff;
+    background-color: @hover;
+    color: @fg;
     border: none; outline: none; box-shadow: none;    /* no Breeze focus ring */
 }
-menu menuitem:disabled, menu menuitem:disabled label { color: rgba(255, 255, 255, 0.38); }
-menu menuitem accelerator { color: rgba(255, 255, 255, 0.45); }
-menu menuitem arrow { min-width: 14px; color: rgba(255, 255, 255, 0.55); }
-menu separator, .menu separator { background-color: rgba(255, 255, 255, 0.10); min-height: 1px; margin: 4px 8px; }
-menu check, menu radio { color: #ffffff; }
+menu menuitem:disabled, menu menuitem:disabled label { color: @text3; }
+menu menuitem accelerator { color: @text3; }
+menu menuitem arrow { min-width: 14px; color: @text2; }
+menu separator, .menu separator { background-color: @line; min-height: 1px; margin: 4px 8px; }
+menu check, menu radio { color: @fg; }
 
 /* ── Selected rows: a soft tint, like Darkly's in Qt apps ────────────────────
    The selection colour is the wallpaper accent (hypr/scripts/wal-qt.py -> colors.css). Breeze GTK

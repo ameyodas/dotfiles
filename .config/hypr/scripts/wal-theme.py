@@ -1,0 +1,190 @@
+#!/usr/bin/env -S python3 -I
+"""The desktop's design values, in one place, tinted by the wallpaper (run by walset after `wal`).
+
+Every menu, card and panel takes its glass, borders, corners, fonts and colours from here, so
+they look like one thing. TOKENS below is the source; this writes it, filled in with the pywal
+palette (~/.cache/wal/colors.json), as:
+
+  ~/.cache/theme/rofi.rasi     rofi variables (@glass, @r-panel, ...), imported by rofi/theme.rasi
+  ~/.cache/theme/gtk4.css      @define-color + --custom properties for the GTK 4 widgets (Start,
+                               characters, projects, clipboard, Ask Claude, keyboard window,
+                               wallpaper picker, shelf, system widget)
+  ~/.cache/theme/gtk3.css      @define-color names for GTK 3: waybar, swaync, app menus (gtk.css)
+  ~/.config/snappy-switcher/themes/wal-glass.ini   the Alt+Tab switcher's colours (not in git)
+
+Change a value here, run this (or pick a wallpaper), and everything follows. Waybar, swaync and
+the switcher restart to read it; the GTK 4 widgets reload it the next time they open.
+"""
+import json
+import os
+
+TOKENS = {
+    # surfaces (alpha over the wallpaper's background colour; Hyprland blurs what's behind)
+    "glass": 0.28,        # panels, menus, cards floating over the desktop: light, so the
+                          # blurred wallpaper (Hyprland blur + vibrancy) shows through
+    "sheen": 0.06,        # a faint highlight across the top of a floating card, like glass
+    "solid": 0.92,        # popovers and tooltips: nothing is blurred behind them
+    "fill": 0.05,         # cards inside a panel (foreground colour)
+    # lines and states (alpha of the foreground colour)
+    "border": 0.24,       # the outline of a panel: subtle, but it holds the edge over bright wallpapers
+    "line": 0.08,         # inner borders, dividers
+    "hover": 0.06,
+    "selected": 0.12,
+    "text2": 0.62,        # secondary text: details, captions, tabs
+    "text3": 0.48,        # quietest text: key hints, placeholders
+    "whiten": 0.75,       # text: the wallpaper's foreground taken this far toward white (crisp, still tinted)
+    # corners
+    "r-panel": 18,        # anything floating: menus, cards, windows' frames, notifications
+    "r-card": 12,         # rows, inner cards, inputs, bar pills, tooltips
+    "r-chip": 8,          # small buttons, chips, thumbnails
+    # type
+    "font": "SF Pro Text",
+    "font-display": "SF Pro Display",   # only for big numbers (clocks) and search boxes
+    "size-small": 11,     # px: captions, key hints, meta
+    "size-body": 13,      # px: body text, bar
+    "size-row": 11,       # pt: list rows (14.7 px)
+    "size-search": 12,    # pt: search boxes
+    # sizes and places
+    "w-search": 680,      # px: Spotlight, Start, characters, projects, snippets, clipboard actions
+    "w-quick": 440,       # px: Wi-Fi, Bluetooth, sound, power, window, hidden windows, phone
+    "top": 200,           # px below the bar: where keyboard-opened cards sit
+    "bar-gap": 6,         # px below the bar: where menus opened from a bar pill sit
+    # status colours (the same everywhere)
+    "amber": "#f0aa50",   # warnings, "changed", new, caps lock
+    "red": "#ed5f6e",     # errors, recording, danger (Shut down, Close)
+}
+
+HOME = os.path.expanduser("~")
+OUT = os.path.join(HOME, ".cache", "theme")
+
+
+def rgb(h):
+    h = h.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def rgba(h, a):
+    r, g, b = rgb(h)
+    return f"rgba({r}, {g}, {b}, {a})"
+
+
+def hex8(h, a):
+    return "#" + h.lstrip("#")[:6].lower() + f"{round(a * 255):02x}"
+
+
+def palette():
+    try:
+        with open(os.path.join(HOME, ".cache", "wal", "colors.json")) as f:
+            w = json.load(f)
+        return w["special"]["background"], w["special"]["foreground"]
+    except (OSError, ValueError, KeyError):
+        return "#0a0d10", "#d8d4cc"
+
+
+def mix(a, b, t):
+    ra, rb = rgb(a), rgb(b)
+    return "#" + "".join(f"{round(x + (y - x) * t):02x}" for x, y in zip(ra, rb))
+
+
+def colours(bg, fg):
+    t = TOKENS
+    fg = mix(fg, "#ffffff", t["whiten"])
+    return {
+        "bg": bg, "fg": fg,
+        "glass": rgba(bg, t["glass"]), "solid": rgba(bg, t["solid"]), "fill": rgba(fg, t["fill"]),
+        "border": rgba(fg, t["border"]), "line": rgba(fg, t["line"]),
+        "hover": rgba(fg, t["hover"]), "selected": rgba(fg, t["selected"]),
+        "text2": rgba(fg, t["text2"]), "text3": rgba(fg, t["text3"]),
+        "sheen": rgba("#ffffff", t["sheen"]), "clear": rgba("#ffffff", 0),
+        "amber": t["amber"], "red": t["red"],
+    }
+
+
+def write(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w") as f:
+        f.write(text)
+    os.replace(tmp, path)
+
+
+def main():
+    bg, fg = palette()
+    wal_fg = fg                       # the wallpaper's own text colour (the bar keeps it)
+    c = colours(bg, fg)
+    fg = c["fg"]
+    t = TOKENS
+    head = "/* generated by ~/.config/hypr/scripts/wal-theme.py from the wallpaper: edit TOKENS there */\n"
+
+    # rofi: variables referenced as @name in rofi/theme.rasi and the menus' -theme-str
+    # "border" is a real rofi property (its width), so the outline colour is "edge" there
+    rofi = [f"    {'edge' if k == 'border' else k}: {v};" for k, v in c.items()]
+    rofi += [f"    {k}: {t[k]}px;" for k in ("r-panel", "r-card", "r-chip", "w-search", "w-quick", "top", "bar-gap")]
+    rofi += [f'    font-ui: "{t["font"]} {t["size-row"]}";',
+             f'    font-small: "{t["font"]} {round(t["size-small"] * 0.75, 1)}";',
+             f'    font-body: "{t["font"]} {round(t["size-body"] * 0.75, 1)}";',
+             f'    font-search: "{t["font-display"]} Bold {t["size-search"]}";']
+    write(os.path.join(OUT, "rofi.rasi"), head + "* {\n" + "\n".join(rofi) + "\n}\n")
+
+    # GTK 3 (waybar, swaync, app menus): colours only (GTK 3 CSS has no variables for sizes)
+    gtk3 = "".join(f"@define-color {k} {v};\n" for k, v in c.items())
+    gtk3 += f"@define-color foreground {fg};\n@define-color background {bg};\n"
+    gtk3 += f"@define-color walfg {wal_fg};\n"   # pywal's foreground as is (not whitened): the bar's text   # pywal's names, for older CSS
+    write(os.path.join(OUT, "gtk3.css"), head + gtk3)
+
+    # GTK 4 widgets: the colours, the sizes as custom properties, and the shared pieces
+    sizes = "".join(f"  --{k}: {t[k]}px;\n" for k in ("r-panel", "r-card", "r-chip", "size-small", "size-body"))
+    shared = f"""
+:root {{
+{sizes}  --size-row: {t["size-row"]}pt;
+  --size-search: {t["size-search"]}pt;
+}}
+/* the card every layer widget draws (Start, characters, projects) */
+.card {{
+  background-color: @glass; border: 1px solid @border; border-radius: var(--r-panel);
+  background-image: linear-gradient(to bottom, @sheen, @clear 120px);   /* a band, whatever the card's height */
+  color: @fg; font-family: "{t["font"]}";
+}}
+popover.menu > contents {{
+  background-color: @solid; border: 1px solid @border; border-radius: var(--r-card);
+  padding: 5px; box-shadow: none; color: @fg;
+}}
+popover.menu > arrow {{ background: none; border: none; }}
+/* a right-click menu's rows (theme_css.popover_menu) */
+popover.menu button.item {{
+  min-height: 0; padding: 6px 10px; border-radius: var(--r-chip); border: none; box-shadow: none;
+  outline: none; background: none; color: @fg; font-size: var(--size-body); font-weight: 400;
+}}
+popover.menu button.item:hover, popover.menu button.item:focus {{ background: @hover; }}
+popover.menu .item-icon {{ font-family: "tabler-icons"; font-size: 15.6px; color: @fg; }}
+popover.menu .item-icon.danger {{ color: @red; }}
+popover.menu .item-meta {{ color: @text3; font-size: var(--size-small); }}
+/* a window made a card (theme_css.LayerCard): the frame draws, the window doesn't */
+window.layer-card, window.layer-card.background {{ background: none; box-shadow: none; border: none; }}
+scrolledwindow.card-fit, scrolledwindow.card-fit > viewport {{ background: none; }}   /* only the glass behind */
+.card-catcher {{ background-color: rgba(0, 0, 0, 0.01); }}
+/* key hints under a card: "Enter open  ·  Esc close" */
+.keys {{ color: @text3; font-size: var(--size-small); }}
+"""
+    write(os.path.join(OUT, "gtk4.css"), head + gtk3 + shared)
+
+    # Alt+Tab switcher (snappy-switcher): a theme file it loads by name
+    snappy = f"""# generated by ~/.config/hypr/scripts/wal-theme.py (not in git)
+[colors]
+background = {hex8(bg, t["glass"])}
+card_bg = {hex8(fg, t["fill"])}
+card_selected = {hex8(fg, t["selected"])}
+border_color = {hex8(fg, t["border"])}
+text_color = {hex8(fg, 1)}
+subtext_color = {hex8(fg, t["text2"])}
+bundle_bg = {hex8(fg, t["line"])}
+badge_bg = {hex8(fg, t["border"])}
+badge_text_color = {hex8(fg, 1)}
+badge_bg_selected = {hex8(fg, 0.9)}
+badge_text_color_selected = {hex8(bg, 1)}
+"""
+    write(os.path.join(HOME, ".config", "snappy-switcher", "themes", "wal-glass.ini"), snappy)
+
+
+if __name__ == "__main__":
+    main()

@@ -5,5 +5,5 @@ color=$(hyprpicker -a -f hex 2>/dev/null) || exit 0
 [ -n "$color" ] || exit 0
 swatch="${XDG_RUNTIME_DIR:-/tmp}/colorpick-swatch.png"
 magick -size 64x64 "xc:$color" "$swatch" 2>/dev/null
-notify-send -a "Color picker" -i "$swatch" -h string:x-canonical-private-synchronous:colorpick \
+notify-send -a "Colour picker" -t 2500 -i "$swatch" -h string:x-canonical-private-synchronous:colorpick \
     "Color copied · $color" "Paste it anywhere with Ctrl+V"

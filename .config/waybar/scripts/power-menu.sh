@@ -1,21 +1,15 @@
 #!/bin/bash
-# Power menu (waybar power button). Rofi, using the launcher's theme (theme.rasi) so it
-# matches everything else: SF Pro labels, Tabler line icons
-# (in a fixed-width face so every label starts at the same x), uptime as a quiet header.
+# Power menu (waybar power button, Super+Escape): the shared short menu (rofi/scripts/menu-lib.sh),
+# uptime as its header. Shut down, restart and log out ask first.
 #
 #   POWER_MENU_DRY=1 power-menu.sh   -> print the chosen action instead of running it
 
-ICON_FONT="tabler-icons"
+pidof -q rofi && { pkill -x rofi; exit 0; }   # its key (or pill) again: close the open menu instead
+source ~/.config/rofi/scripts/menu-lib.sh   # row, pick: the shared menu look
 
-row() { # row <glyph> <label> [icon colour]
-    local color=""
-    [ -n "$3" ] && color=" foreground=\"$3\""
-    printf '<span font_family="%s" size="13.2pt" rise="-1464"%s>%s</span>   %s\n' "$ICON_FONT" "$color" "$1" "$2"
-}
-
-entries="$(row  'Shut Down' '#ed5f6e')
+entries="$(row  'Shut down' '' '#ed5f6e')
 $(row  'Restart')
-$(row  'Log Out')
+$(row  'Log out')
 $(row  'Suspend')
 $(row  'Lock')"
 
@@ -23,26 +17,15 @@ $(row  'Lock')"
 uptime_text=$(awk '{ s=int($1); d=int(s/86400); h=int(s%86400/3600); m=int(s%3600/60);
     out = (d ? d "d " : "") (h ? h "h " : "") m "m"; print "Up " out }' /proc/uptime)
 
-choice=$(printf '%s\n' "$entries" | rofi -dmenu -i -no-custom -markup-rows -format i \
-    -mesg "$uptime_text" \
-    -theme ~/.config/rofi/theme.rasi \
-    -theme-str '
-        window   { width: 280px; }
-        mainbox  { children: [ message, listview ]; spacing: 2px; padding: 10px; }
-        message  { padding: 4px 14px 8px 14px; background-color: transparent; border: 0; }
-        textbox  { font: "SF Pro Text 10"; text-color: rgba(255, 255, 255, 0.5); background-color: transparent; }
-        listview { lines: 5; spacing: 2px; margin: 0; }
-        element  { padding: 9px 14px; border-radius: 12px; }
-        element-icon { enabled: false; }
-        element-text { font: "SF Pro Text 11"; vertical-align: 0.5; }
-    ')
+choice=$(printf '%s\n' "$entries" | pick "$uptime_text" quick 5)
 
 run() { if [ -n "$POWER_MENU_DRY" ]; then echo "would run: $*"; else "$@"; fi; }
 
 case "$choice" in
-0) run systemctl poweroff ;;
-1) run systemctl reboot ;;
-2) run hyprctl dispatch 'hl.dsp.exit()' ;; # Lua-config syntax ("dispatch exit" no longer works)
+0) confirm 'Shut down? Open apps close without saving' $'\ueb0d' 'Shut down' && run systemctl poweroff ;;
+1) confirm 'Restart? Open apps close without saving' $'\ueb15' 'Restart' && run systemctl reboot ;;
+2) confirm 'Log out? Open apps close without saving' $'\ueba8' 'Log out' &&
+       run hyprctl dispatch 'hl.dsp.exit()' ;; # Lua-config syntax ("dispatch exit" no longer works)
 3) run systemctl suspend ;;
 4) run sh -c 'pidof hyprlock || hyprlock' ;;
 esac

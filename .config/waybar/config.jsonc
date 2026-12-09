@@ -22,7 +22,7 @@
     // Tray icons hide behind a small chevron and slide out to its left while the mouse is over it
     "group/traydrawer": {
         "orientation": "inherit",
-        "drawer": { "transition-duration": 250, "children-class": "tray-child", "transition-left-to-right": false },
+        "drawer": { "transition-duration": 150, "children-class": "tray-child", "transition-left-to-right": false },
         "modules": ["custom/trayhandle", "tray"]
     },
     "custom/trayhandle": { "format": "<span font_family='tabler-icons' size='120%' rise='-1298'>\uea60</span>", "tooltip": false },
@@ -76,7 +76,7 @@
         "return-type": "json",
         "interval": 5,
         "signal": 10,
-        "on-click": "~/.config/hypr/scripts/stash.sh menu",
+        "on-click": "MENU_FROM_BAR=1 ~/.config/hypr/scripts/stash.sh menu",
         "tooltip": true
     },
 
@@ -87,7 +87,7 @@
     // last one's result; the "(?:a){0}" ... "(?:f){0}" tags match nothing and only set that order.
     "hyprland/window": {
         "format": "{class}|{title}",
-        "on-click": "~/.config/hypr/scripts/window-menu.sh",   // window menu: float, pin, move, hide, close
+        "on-click": "MENU_FROM_BAR=1 ~/.config/hypr/scripts/window-menu.sh",   // window menu: float, pin, move, hide, close
         "on-click-middle": "~/.config/hypr/scripts/window-menu.sh close",   // close it, like a browser tab
         "max-length": 80,
         "icon": true,          // the app's own icon from the icon theme (WhiteSur), drawn by waybar beside the text
@@ -198,7 +198,7 @@
     // On its own, without a pill: it's a different kind of button from the rest
     "custom/power": {
         "format": "<span font_family='tabler-icons' size='120%' rise='-1298'>\ueb0d</span>",
-        "on-click": "~/.config/waybar/scripts/power-menu.sh",
+        "on-click": "MENU_FROM_BAR=1 ~/.config/waybar/scripts/power-menu.sh",
         "on-click-right": "sh -c 'pidof hyprlock || hyprlock'",   // lock now, skipping the menu
         "tooltip-format": "<b>Power</b>\n<span size='small' alpha='45%'>click  menu   ·   right-click  lock</span>"
     },
@@ -288,7 +288,7 @@
         "tooltip-format": "<b>{desc}</b>  ·  {volume}%\n<span size='small' alpha='45%'>scroll  adjust   ·   click  mute   ·   right-click  outputs</span>",
         "format-muted": "<span font_family='WifiLevels' size='120%' rise='-1298' alpha='35%'>\ue010</span>  <span alpha='60%'>Muted</span>",
         "on-click": "pamixer -t",
-        "on-click-right": "~/.config/rofi/scripts/audio.sh",   // pick the output / microphone, sound settings
+        "on-click-right": "MENU_FROM_BAR=1 ~/.config/rofi/scripts/audio.sh",   // pick the output / microphone, sound settings
         "on-scroll-up": "pamixer -i 5",
         "on-scroll-down": "pamixer -d 5",
         "scroll-step": 5,
@@ -325,7 +325,7 @@
         "tooltip": true,
         // click: Wi-Fi menu (networks, connect, disconnect, Wi-Fi off, hidden network, settings),
         // in place of nm-applet's tray icon. Right-click: network settings.
-        "on-click": "~/.config/rofi/scripts/wifi.sh",
+        "on-click": "MENU_FROM_BAR=1 ~/.config/rofi/scripts/wifi.sh",
         "on-click-right": "nm-connection-editor"
     },
 
@@ -333,7 +333,7 @@
         "format": "<span font_family='tabler-icons' size='120%' rise='-1298'>\uea37</span>",   // with nothing connected: just the icon, dimmed (style.css)
         "format-disabled": "", // an empty format will hide the module
         "format-connected": "<span font_family='tabler-icons' size='120%' rise='-1298'>\uea37</span>  {num_connections}",
-        "on-click": "~/.config/rofi/scripts/bluetooth.sh",   // devices: connect, disconnect, turn off
+        "on-click": "MENU_FROM_BAR=1 ~/.config/rofi/scripts/bluetooth.sh",   // devices: connect, disconnect, turn off
         "on-click-right": "systemsettings kcm_bluetooth",    // KDE's Bluetooth settings: pairing
         "tooltip-format": "<b>Bluetooth</b>  ·  {status}\n<span size='small' alpha='45%'>click  devices   ·   right-click  settings</span>",
         "tooltip-format-connected": "<b>Bluetooth</b>  ·  {num_connections} connected\n{device_enumerate}\n<span size='small' alpha='45%'>click  devices   ·   right-click  settings</span>",

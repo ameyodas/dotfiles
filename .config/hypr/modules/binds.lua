@@ -16,7 +16,7 @@ local function key(k) return mainMod .. " + " .. k end
 local exec = hl.dsp.exec_cmd
 
 local function notify(msg)
-    hl.exec_cmd("notify-send -u critical -a Hyprland 'Keybinds' '" .. msg:gsub("'", "'\\''") .. "'")
+    hl.exec_cmd("notify-send -u critical -a Keybinds -i dialog-error 'Keyboard shortcuts' '" .. msg:gsub("'", "'\\''") .. "'")
 end
 
 -- ---------------------------------------------------------------------------------------------
@@ -67,7 +67,7 @@ else
     -- keep a way in to fix it: a terminal and the keyboard window
     notify(err .. "\nOnly Super+Enter and Super+/ are bound.")
     hl.bind(key("RETURN"), exec("kitty"), { description = "Terminal" })
-    hl.bind(key("slash"), exec("~/.config/rofi/scripts/keybinds.sh"), { description = "Keyboard shortcuts" })
+    hl.bind(key("slash"), exec("~/.config/hypr/scripts/keybinds-ui.py"), { description = "Keyboard shortcuts" })
 end
 
 -- Key capture for the keyboard window: while it records a new shortcut, Hyprland is put in this
@@ -93,6 +93,19 @@ hl.bind(key("grave"), function()
         size = "monitor_w*0.7 monitor_h*0.45", move = "monitor_w*0.15 50",
     }))
 end, { description = "Drop-down terminal" })
+
+-- Start: tap Super on its own (hypr/scripts/start-menu.py). A release bind on the Super key itself:
+-- Hyprland only fires it when no other key or button was pressed while Super was down, so
+-- Super+anything still works. With Spotlight (rofi) open, the tap closes it instead.
+hl.bind("SUPER + Super_L", function()
+    for _, l in ipairs(hl.get_layers() or {}) do
+        if l.namespace == "rofi" then
+            hl.exec_cmd("pkill -x rofi")
+            return
+        end
+    end
+    hl.exec_cmd("systemctl --user kill -s USR1 start-menu.service")
+end, { release = true, description = "Start: pinned apps, all apps, projects, recent files" })
 
 -- Voice commands: hold Super+G, speak, let go (hypr/scripts/voice.sh; Hex transcribes)
 hl.bind(key("G"), exec("~/.config/hypr/scripts/voice.sh start"), { description = "Voice command (hold and speak)" })
@@ -143,8 +156,6 @@ local function popup_window(class, size)
     for k, v in pairs(frame) do r[k] = v end
     hl.window_rule(r)
 end
-popup_window("^dev\\.ameyo\\.ClipboardManager$", "950 560") -- Super+V
+-- (Super+V clipboard, Super+A Ask Claude, Super+W wallpapers and Super+/ keyboard are cards now,
+--  like Start: hypr/scripts/theme_css.LayerCard. The cat's settings is a window you work in for a while)
 popup_window("^dev\\.ameyo\\.ManulSettings$",    "920 620") -- Pallas cat settings (right-click the cat)
-popup_window("^dev\\.ameyo\\.AskClaude$",        "680 520") -- Super+A
-popup_window("^dev\\.ameyo\\.WallpaperPicker$",  "1120 660") -- Super+W
-popup_window("^dev\\.ameyo\\.Keybinds$",         "1180 800") -- Super+/ keyboard window

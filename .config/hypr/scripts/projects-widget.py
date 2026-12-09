@@ -9,19 +9,14 @@ and an amber "N changed" when there are uncommitted files. Type to filter (fuzzy
   Ctrl+C          copy path                 Esc / Super+O / click outside   close
 
 Hover a row for the same actions as buttons. Runs resident as projects-widget.service so it
-opens instantly: Super+O sends it SIGUSR1 (show / hide). The rofi picker is on Super+Shift+O.
+opens instantly: Super+O sends it SIGUSR1 (show / hide).
 """
 import os
 import sys
 
-# gtk4-layer-shell has to be loaded before libwayland-client: re-exec with it preloaded.
-LS = "/usr/lib/libgtk4-layer-shell.so"
-if "libgtk4-layer-shell" not in os.environ.get("LD_PRELOAD", "") and os.path.exists(LS):
-    os.environ["PROJECTS_LD_PRELOAD"] = os.environ.get("LD_PRELOAD", "")   # what the apps we open get back
-    os.environ["LD_PRELOAD"] = (LS + " " + os.environ.get("LD_PRELOAD", "")).strip()
-    os.execv(sys.executable, [sys.executable] + sys.argv)
-# GTK 4.24 + Hyprland: an empty background-effect would switch off the layer blur
-os.environ.setdefault("GDK_WAYLAND_DISABLE", "ext_background_effect_manager_v1")
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import layer_shell  # noqa: E402   gtk4-layer-shell: preloaded before GTK (layer_shell.py)
+layer_shell.preload()
 
 import signal
 import subprocess
@@ -37,8 +32,13 @@ gi.require_version("GLibUnix", "2.0")
 from gi.repository import Gdk, GLib, GLibUnix, Gtk, Pango  # noqa: E402
 from gi.repository import Gtk4LayerShell as LayerShell  # noqa: E402
 
+layer_shell.forget()   # programs started from here get the LD_PRELOAD we started with
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from theme_css import Theme, key_hints, popover_menu  # noqa: E402
+from projects_lib import ROOT, ago, scan  # noqa: E402
+
 HOME = os.path.expanduser("~")
-ROOT = os.path.realpath(os.path.join(HOME, "dev"))
 EDITOR = "windsurf"
 WIDTH = 520                   # same as the rofi project menu
 ROWS = 8                      # rows visible before the list scrolls
@@ -53,38 +53,31 @@ CSS = """
 window.projects, window.projects.background {
   background: none; background-color: transparent; box-shadow: none; border: none;
 }
-.card {
-  background-color: rgba(0, 0, 0, 0.14);          /* same as the rofi theme: the blur does the rest */
-  border: 1px solid rgba(255, 255, 255, 0.20);
-  border-radius: 18px;
-  color: #ffffff;
-  font-family: "SF Pro Text";
-}
-.caption { color: rgba(255, 255, 255, 0.50); font-size: 11px; font-weight: 500; font-feature-settings: "tnum"; }
-.search { background: rgba(255, 255, 255, 0.07); border-radius: 12px; padding: 0 12px; min-height: 40px; }
-.search-icon { font-family: "tabler-icons"; font-size: 17px; color: rgba(255, 255, 255, 0.55); }
+.caption { color: @text2; font-size: 11px; font-weight: 500; font-feature-settings: "tnum"; }
+.search { background: @fill; border-radius: var(--r-card); padding: 0 12px; min-height: 40px; }
+.search-icon { font-family: "tabler-icons"; font-size: 17px; color: @text2; }
 entry.search-entry {
-  background: none; border: none; box-shadow: none; outline: none; color: #ffffff;
-  font-size: 14px; caret-color: #ffffff; min-height: 38px; padding: 0;
+  background: none; border: none; box-shadow: none; outline: none; color: @fg;
+  font-size: 14px; caret-color: @fg; min-height: 38px; padding: 0;
 }
-entry.search-entry > text > placeholder { color: rgba(255, 255, 255, 0.38); }
-.row { border-radius: 12px; padding: 7px 10px; }
-.row.hover { background: rgba(255, 255, 255, 0.06); }
-.row.selected { background: rgba(255, 255, 255, 0.12); }
-.tile { min-width: 32px; min-height: 32px; border-radius: 10px; font-size: 12px; font-weight: 700; }
+entry.search-entry > text > placeholder { color: @text3; }
+.row { border-radius: var(--r-card); padding: 7px 10px; }
+.row.hover { background: @hover; }
+.row.selected { background: @selected; }
+.tile { min-width: 32px; min-height: 32px; border-radius: var(--r-chip); font-size: 12px; font-weight: 700; }
 .name { font-size: 13px; font-weight: 600; }
-.sub { color: rgba(255, 255, 255, 0.45); font-size: 11px; }
-.changed { color: #fbb85c; font-size: 11px; }
-.age { color: rgba(255, 255, 255, 0.45); font-size: 11px; font-feature-settings: "tnum"; }
+.sub { color: @text3; font-size: 11px; }
+.changed { color: @amber; font-size: 11px; }
+.age { color: @text3; font-size: 11px; font-feature-settings: "tnum"; }
 button.act {
   min-height: 20px; padding: 0 8px; border-radius: 999px; border: none; box-shadow: none; outline: none;
-  background: rgba(255, 255, 255, 0.10); color: rgba(255, 255, 255, 0.88); font-size: 11px;
+  background: @selected; color: @fg; font-size: 11px;
 }
-button.act:hover { background: rgba(255, 255, 255, 0.22); color: #ffffff; }
+button.act:hover { background: @hover; color: @fg; }
 .icon { font-family: "tabler-icons"; font-size: 16px; }
-.empty { color: rgba(255, 255, 255, 0.45); font-size: 12px; padding: 18px; }
-.keys { color: rgba(255, 255, 255, 0.42); font-size: 10.5px; }
-.hairline { background-color: rgba(255, 255, 255, 0.09); min-height: 1px; }
+.empty { color: @text3; font-size: 12px; padding: 18px; }
+.keys { color: @text3; font-size: 11px; }
+.hairline { background-color: @line; min-height: 1px; }
 .backdrop { background-color: rgba(0, 0, 0, 0.01); }
 scrolledwindow, scrolledwindow > viewport { background: none; }
 scrollbar slider { min-width: 4px; min-height: 24px; margin: 0; }
@@ -92,50 +85,7 @@ scrollbar slider { min-width: 4px; min-height: 24px; margin: 0; }
 
 
 # ── data ─────────────────────────────────────────────────────────────────────
-
-def scan():
-    """[(path, last activity epoch, branch, changed files)], newest first. Same rule as the
-    rofi picker: .git/index changes on most git activity (HEAD when there's no index yet)."""
-    try:
-        out = subprocess.run(["fd", "-H", "-t", "d", "^\\.git$", ROOT, "--max-depth", "4",
-                              "--exclude", "node_modules"], capture_output=True, text=True, timeout=10).stdout
-    except (OSError, subprocess.TimeoutExpired):
-        return []
-    repos = []
-    for g in out.split():
-        g = g.rstrip("/")
-        t = 0
-        for f in ("index", "HEAD"):
-            try:
-                t = os.stat(os.path.join(g, f)).st_mtime
-                break
-            except OSError:
-                pass
-        try:
-            with open(os.path.join(g, "HEAD")) as f:
-                head = f.read().strip()
-            branch = head.removeprefix("ref: refs/heads/") if head.startswith("ref:") else "detached"
-        except OSError:
-            branch = "?"
-        repos.append([g[: -len("/.git")], t, branch, 0])
-    repos.sort(key=lambda r: -r[1])
-    for r in repos:
-        try:
-            # GIT_OPTIONAL_LOCKS=0: never rewrite .git/index, whose mtime is the recency signal
-            st = subprocess.run(["git", "-C", r[0], "status", "--porcelain"], capture_output=True, text=True,
-                                timeout=3, env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"})
-            r[3] = len([ln for ln in st.stdout.splitlines() if ln.strip()])
-        except (OSError, subprocess.TimeoutExpired):
-            pass
-    return [tuple(r) for r in repos]
-
-
-def ago(t):
-    s = max(0, time.time() - t)
-    for size, unit in ((86400 * 365, "y"), (86400 * 30, "mo"), (86400, "d"), (3600, "h"), (60, "m")):
-        if s >= size:
-            return f"{int(s // size)}{unit}"
-    return "now"
+# scan() and ago() live in projects_lib.py (Start uses them too)
 
 
 def initials(name):
@@ -152,9 +102,7 @@ def fuzzy(query, text):
 def app_env():
     """Our environment minus what only this launcher needs: the layer-shell preload (Electron
     apps like Windsurf open no window with it) and the GTK blur workaround."""
-    env = {k: v for k, v in os.environ.items() if k not in ("LD_PRELOAD", "GDK_WAYLAND_DISABLE", "PROJECTS_LD_PRELOAD")}
-    if os.environ.get("PROJECTS_LD_PRELOAD"):
-        env["LD_PRELOAD"] = os.environ["PROJECTS_LD_PRELOAD"]
+    env = {k: v for k, v in os.environ.items() if k != "GDK_WAYLAND_DISABLE"}   # LD_PRELOAD is ours again (layer_shell.forget)
     return env
 
 
@@ -203,7 +151,7 @@ class Row(Gtk.Box):
         mid = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3, hexpand=True, valign=Gtk.Align.CENTER)
         mid.append(label(self.name, "name", ellipsize=Pango.EllipsizeMode.END))
         self.below = Gtk.Stack(hhomogeneous=False, vhomogeneous=True,
-                               transition_type=Gtk.StackTransitionType.CROSSFADE, transition_duration=120)
+                               transition_type=Gtk.StackTransitionType.CROSSFADE, transition_duration=150)
         info = Gtk.Box()
         info.append(label(" · ".join(x for x in (parent if parent != "." else "", branch) if x), "sub",
                           ellipsize=Pango.EllipsizeMode.END))
@@ -229,6 +177,9 @@ class Row(Gtk.Box):
         click = Gtk.GestureClick()
         click.connect("released", self.on_click)
         self.add_controller(click)
+        right = Gtk.GestureClick(button=Gdk.BUTTON_SECONDARY)     # right-click: the same actions as a menu
+        right.connect("released", lambda *_: self.app.menu_for(self))
+        self.add_controller(right)
 
     def hover(self, on):
         (self.add_css_class if on else self.remove_css_class)("hover")
@@ -262,7 +213,7 @@ class Row(Gtk.Box):
 
     def copy(self):
         subprocess.run(["wl-copy"], input=self.path, text=True, env=app_env())
-        launch("notify-send", "-a", "Projects", "-i", "folder-development", "Copied path", self.path)
+        launch("notify-send", "-a", "Projects", "-i", "edit-copy", "-t", "2500", "-h", "string:x-canonical-private-synchronous:copied", "Copied path", self.path)
         self.app.close()
 
 
@@ -271,13 +222,12 @@ class Launcher(Gtk.Application):
         super().__init__(application_id="dev.ameyo.ProjectsLauncher")
         self.repos, self.rows, self.visible_rows = [], [], []
         self.selected, self.last_input, self.scanning = 0, 0, False
+        self.menu = None
 
     def do_activate(self):
         self.hold()                                   # keep running while hidden
-        prov = Gtk.CssProvider()
-        prov.load_from_string(CSS)
-        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), prov,
-                                                  Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
+        # the shared look (~/.cache/theme/gtk4.css) with this widget's own CSS on top
+        self.theme = Theme(CSS)
         win = Gtk.ApplicationWindow(application=self)
         win.add_css_class("projects")
         LayerShell.init_for_window(win)
@@ -317,7 +267,7 @@ class Launcher(Gtk.Application):
         search = Gtk.Box(spacing=10)
         search.add_css_class("search")
         search.append(label(I_SEARCH, "search-icon"))
-        self.entry = Gtk.Entry(placeholder_text="Search projects", hexpand=True)
+        self.entry = Gtk.Entry(placeholder_text="Search projects…", hexpand=True)
         self.entry.add_css_class("search-entry")
         self.entry.connect("changed", lambda *_: self.apply_filter())
         search.append(self.entry)
@@ -336,7 +286,7 @@ class Launcher(Gtk.Application):
         line = Gtk.Box(margin_start=6, margin_end=6)
         line.add_css_class("hairline")
         inner.append(line)
-        inner.append(label("Enter  Windsurf    ⌃T  terminal    ⌃B  both    ⌃E  files    ⌃C  copy path    Esc  close",
+        inner.append(label(key_hints("Enter", "Windsurf", "Ctrl+Enter", "terminal", "right-click", "more", "Esc", "close"),
                            "keys", xalign=0.5, ellipsize=Pango.EllipsizeMode.END))
 
         # keys first (capture phase), so the search box only gets the typing
@@ -357,12 +307,15 @@ class Launcher(Gtk.Application):
         return True
 
     def show(self):
+        self.theme.load()                             # a new wallpaper's colours
         self.entry.set_text("")
         self.apply_filter()
         self.select(0)
         self.touch()
         self.backdrop.present()
         self.win.present()
+        # if the card didn't come up, don't leave its invisible catcher over the screen (it eats clicks)
+        GLib.timeout_add(1500, lambda: (self.win.get_mapped() or self.backdrop.set_visible(False), False)[1])
         self.entry.grab_focus()
         self.refresh()                                # catch up on anything that changed since
 
@@ -442,13 +395,31 @@ class Launcher(Gtk.Application):
         if self.selected < len(self.visible_rows):
             getattr(self.visible_rows[self.selected], what)()
 
+    def menu_for(self, row):
+        """Right-click (or the Menu key) on a project: every action, with its key."""
+        if row in self.visible_rows:
+            self.select(self.visible_rows.index(row))
+        self.menu = popover_menu(row, [
+            (I_CODE, "Open in Windsurf", row.open, "Enter"),
+            (I_TERM, "Terminal here", row.terminal, "Ctrl+Enter"),
+            (I_CODE, "Windsurf and a terminal", row.both, "Ctrl+B"),
+            (I_FOLDER, "Show in Files", row.files, "Ctrl+E"),
+            (I_COPY, "Copy path", row.copy, "Ctrl+C"),
+        ])
+        self.menu.connect("closed", lambda *_: setattr(self, "menu", None))
+
     def on_key(self, _c, keyval, _code, state):
         self.touch()
+        if self.menu is not None:                     # the menu handles its own keys (Esc closes it)
+            return False
         name = Gdk.keyval_name(keyval)
         ctrl = bool(state & Gdk.ModifierType.CONTROL_MASK)
         n = len(self.visible_rows)
-        if name == "Escape":
-            self.close()
+        if name == "Escape":                          # clear the search first, then close
+            if self.entry.get_text():
+                self.entry.set_text("")
+            else:
+                self.close()
         elif name in ("Down", "Tab") or (ctrl and name in ("j", "n")):
             if n:
                 self.select((self.selected + 1) % n)
@@ -458,7 +429,10 @@ class Launcher(Gtk.Application):
         elif name in ("Page_Down", "Page_Up"):
             self.select(self.selected + (ROWS if name == "Page_Down" else -ROWS))
         elif name in ("Return", "KP_Enter"):
-            self.act("open")
+            self.act("terminal" if ctrl else "open")  # Ctrl+Enter: the alternative (a terminal there)
+        elif name == "Menu" or (name == "F10" and state & Gdk.ModifierType.SHIFT_MASK):
+            if self.selected < len(self.visible_rows):
+                self.menu_for(self.visible_rows[self.selected])
         elif ctrl and name in ("t", "b", "e", "c"):
             self.act({"t": "terminal", "b": "both", "e": "files", "c": "copy"}[name])
         else:

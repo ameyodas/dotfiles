@@ -1,0 +1,14 @@
+[Unit]
+Description=Ask Claude (Super+A shows it; kept resident so it opens at once)
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/python3 %h/.config/hypr/scripts/ask-claude.py --daemon
+Restart=on-failure
+RestartSec=3
+# a restart stops only this, not the wl-copy holding an answer it copied (that would empty the clipboard)
+KillMode=process
+
+[Install]
+WantedBy=graphical-session.target

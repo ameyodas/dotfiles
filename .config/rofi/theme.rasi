@@ -1,6 +1,12 @@
+/* Every rofi menu's look. The values (@glass, @r-panel, @font-ui, ...) come from the desktop's
+   design values, tinted by the wallpaper: ~/.cache/theme/rofi.rasi, written by
+   hypr/scripts/wal-theme.py (edit TOKENS there). Menus only set what's theirs: width, rows,
+   a header line; bar menus also their place under the pill (scripts/menu-lib.sh). */
+@import "~/.cache/theme/rofi.rasi"
+
 * {
-    font: "SF Pro Display 11";
-    text-color: #ffffff;
+    font: @font-ui;
+    text-color: @fg;
     background-color: transparent;
     margin: 0;
     padding: 0;
@@ -11,26 +17,45 @@ configuration {
     show-icons: true;
 }
 
+/* where keyboard-opened cards sit: centred, the same distance below the bar as Start */
 window {
-    width: 500px;
+    location: north;
+    anchor: north;
+    y-offset: @top;
+    width: @w-search;
     border: 1px;
-    border-color: rgba(255, 255, 255, 0.2);
-    border-radius: 18px;
-    background-color: #00000024;
+    border-color: @edge;
+    border-radius: @r-panel;
+    background-color: @glass;
+    /* light on the top edge (literal: rofi takes no @variables inside a gradient; wal-theme.py sheen) */
+    background-image: linear-gradient(to bottom, rgba(255,255,255,0.06), transparent, transparent);
     transparency: "real";
 }
 
 mainbox {
     children: [ inputbar, listview ];
     background-color: transparent;
-    spacing: 6px;
-    padding: 8px;
+    spacing: 2px;
+    padding: 10px;
+}
+
+/* a header line (rofi -mesg): quiet, above the search box */
+message {
+    padding: 4px 14px 6px 14px;
+    background-color: transparent;
+    border: 0;
+}
+
+textbox {
+    font: @font-body;
+    text-color: @text2;
+    background-color: transparent;
 }
 
 inputbar {
-    children: [ entry ]; 
+    children: [ entry ];
     padding: 10px;
-    margin: 6px;
+    margin: 2px 4px 6px 4px;
     background-color: transparent;
 }
 
@@ -39,26 +64,26 @@ prompt {
 }
 
 entry {
-    placeholder: "Search...";
-    placeholder-color: rgba(255, 255, 255, 0.5);
-    text-color: #ffffff;
-    font: "SF Pro Display Bold 11";
+    placeholder: "Search…";
+    placeholder-color: @text3;
+    text-color: @fg;
+    font: @font-search;
 }
 
 listview {
     fixed-height: false;
     lines: 8;
     border: 0px;
-    spacing: 6px;
-    margin: 6px;
+    spacing: 2px;
+    margin: 0;
     scrollbar: false;
 }
 
 element {
-    padding: 6px 10px;
-    border-radius: 12px;
+    padding: 8px 14px;
+    border-radius: @r-card;
     background-color: transparent;
-    text-color: #ffffff;
+    text-color: @fg;
 }
 
 element normal.normal,
@@ -68,14 +93,14 @@ element alternate.normal,
 element alternate.urgent,
 element alternate.active {
     background-color: transparent;
-    text-color: #ffffff;
+    text-color: @fg;
 }
 
 element selected.normal,
 element selected.urgent,
 element selected.active {
-    background-color: rgba(255, 255, 255, 0.1);
-    text-color: #ffffff;
+    background-color: @selected;
+    text-color: @fg;
 }
 
 element-icon {
@@ -88,4 +113,33 @@ element-text {
     vertical-align: 0.5;
     background-color: transparent;
     text-color: inherit;
+}
+
+/* key hints under the list (search menus add it to mainbox and set its content):
+   "Enter open  ·  Esc close", the same format as the cards' footers */
+textbox-keys {
+    expand: false;
+    font: @font-small;
+    text-color: @text3;
+    horizontal-align: 0.5;
+    padding: 8px 0px 2px 0px;
+}
+
+/* tabs (Spotlight) */
+mode-switcher {
+    spacing: 6px;
+    margin: 0px 6px 4px 6px;
+}
+
+button {
+    padding: 6px 0px;
+    border-radius: @r-chip;
+    font: @font-body;
+    text-color: @text2;
+    background-color: transparent;
+}
+
+button selected {
+    background-color: @selected;
+    text-color: @fg;
 }

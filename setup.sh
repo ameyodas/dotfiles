@@ -35,7 +35,7 @@ FEATURES=(
     "windsurf|on|Windsurf editor|the projects launcher opens it (AUR)"
     "overview|on|Workspace overview|Super+Ctrl+Up: all workspaces with live previews (Hyprspace plugin via hyprpm)"
     "sounds|on|System sounds|notifications, volume, screenshots, charger, USB, login (Ocean sound theme)"
-    "corners|on|Hot corners|pointer into a corner: overview (top-left), notifications (top-right), launcher (bottom-left)"
+    "corners|on|Hot corners|pointer into a corner: overview (top-left), notifications (top-right), Start (bottom-left)"
     "dockertray|on|Docker tray icon|shows in the tray only while containers run; right-click to manage them"
     "shelf|on|Shelf|drag files to the right screen edge to park them, drag them out into any app (Super+K)"
     "manul|on|Pallas cat|a small fat pixel cat that lives on workspace 5: walks on your windows, grooms, naps"
@@ -59,7 +59,7 @@ declare -A FEATURE_SERVICES=(
 # the Pallas cat is its own package (code, launchers, its user service); this repo only wires it in
 MANUL_DIR="${MANUL_DIR:-$HOME/dev/personal/manul}"
 MANUL_GIT="https://github.com/ameyodas/manul.git"
-CORE_SERVICES="waybar.service swaync.service swayosd.service hypridle.service battery-notify.service snappy-switcher.service"
+CORE_SERVICES="waybar.service swaync.service swayosd.service hypridle.service battery-notify.service snappy-switcher.service start-menu.service char-picker.service ask-claude.service"
 SELECTED="" PREVIOUS=""   # PREVIOUS = the ticks saved by an earlier run (empty on a first run)
 
 # ── output helpers ───────────────────────────────────────────────────────────
@@ -298,7 +298,7 @@ step_7() {
     say "Symlinks every config to this repo, so editing either place edits both:"
     say "  .config/*          -> ~/.config/*         (Hyprland, waybar, rofi, swaync, kitty, fish, …)"
     say "  .config/systemd/…  -> ~/.config/systemd/… (one link per unit, so enablement links stay put)"
-    say "  .local/bin/*       -> ~/.local/bin/*      (walset, wallpaper-picker, …)"
+    say "  .local/bin/*       -> ~/.local/bin/*      (walset, tidy, …)"
     say "  .local/share/icons/* -> ~/.local/share/icons/* (tray icons the bar uses by name)"
     on manul && say "  Pallas cat         -> its own repo (${MANUL_DIR/#$HOME/\~}), linked by its install.sh"
     say "Anything already there is moved to the backup folder, not deleted."
@@ -315,6 +315,14 @@ step_7() {
         link "$item" "$HOME/${item#$REPO/}"
     done < <(find "$REPO/.config/systemd" -type f -print0)
     for item in "$REPO"/.local/bin/*; do link "$item" "$HOME/.local/bin/$(basename "$item")"; done
+    # this repo is the only source: drop links into the retired scripts repo (~/dev/personal/scripts),
+    # whose scripts now live in .local/bin here or were retired
+    for item in "$HOME"/.local/bin/*; do
+        if [ -L "$item" ] && [[ $(readlink "$item") == */personal/scripts/* ]]; then
+            qrun rm "$item"
+            ok "$([ "$DRY" = 1 ] && echo "would remove" || echo removed) old link ${item/#$HOME/\~} (retired scripts repo)"
+        fi
+    done
     for item in "$REPO"/.local/share/icons/*; do link "$item" "$HOME/.local/share/icons/$(basename "$item")"; done
 
     # wallpapers stay in the repo (wallpapers/): the picker and walset read them from there
@@ -388,6 +396,8 @@ step_9() {
     run wal -q -n -i "$wp" && ok "palette generated from $(basename "$wp")"
     # wal-border.py writes the window-border tint, the btop and yazi themes (wal-btop.py, wal-yazi.py) and the Qt / GTK colours (wal-qt.py)
     run python3 "$REPO/.config/hypr/scripts/wal-border.py" >/dev/null && ok "border tint, btop and yazi themes, Qt / GTK colours generated"
+    # the design values every menu, card and panel reads (rofi, GTK widgets, bar, notifications, Alt+Tab)
+    run python3 "$REPO/.config/hypr/scripts/wal-theme.py" && ok "menu and panel design values generated"
     on wallpicker && note "Change it any time with Super+W (wallpaper picker)."
 }
 

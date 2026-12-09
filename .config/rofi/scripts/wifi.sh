@@ -6,6 +6,7 @@
 # secured ones ask for the password right here. Pick the connected one for Disconnect · Forget ·
 # Copy IP · Details. Bottom rows: Wi-Fi off/on · Rescan · Hidden network… · VPNs (if you have any)
 # · Network settings (nm-connection-editor). Right-click the pill opens the settings directly.
+pidof -q rofi && { pkill -x rofi; exit 0; }   # its key (or pill) again: close the open menu instead
 here="$(dirname "$(readlink -f "$0")")"
 source "$here/menu-lib.sh"
 NOTE_APP="Wi-Fi"; NOTE_ICON="network-wireless"
@@ -30,14 +31,20 @@ bars() {
 # saved Wi-Fi profiles: ssid -> profile name; VPN profiles: name -> type
 declare -A SAVED VPNS
 load_profiles() {
-    local line type name
+    local line type name ssid wifi=()
     while IFS= read -r line; do
         type=${line##*:}; name=$(unesc "${line%:*}")
         case "$type" in
-            802-11-wireless) SAVED["$(unesc "$(nmcli -g 802-11-wireless.ssid connection show "$name" 2>/dev/null)")"]=$name ;;
+            802-11-wireless) wifi+=("$name") ;;
             vpn|wireguard)   VPNS["$name"]=$type ;;
         esac
     done < <(nmcli -t -f NAME,TYPE connection show)
+    # each saved network's SSID: all at once, not one nmcli after another (the menu waited on them)
+    while IFS=$'\t' read -r name ssid; do
+        SAVED["$(unesc "$ssid")"]=$name
+    done < <(for name in "${wifi[@]}"; do
+                 printf '%s\t%s\n' "$name" "$(nmcli -g 802-11-wireless.ssid connection show "$name" 2>/dev/null)" &
+             done; wait)
 }
 
 # connect / disconnect run after the menu has closed; the result comes as a notification
@@ -75,16 +82,14 @@ current_menu() {   # current_menu <ssid> <signal> <security>
     dns=$(nmcli -g IP4.DNS device show "$IFACE" | paste -sd ' ' | sed 's/ | /, /g')
     local acts=("$(row "$I_DISC" 'Disconnect')" "$(row "$I_COPY" 'Copy IP address' "$ip")"
                 "$(row "$I_INFO" 'Connection details')" "$(row "$I_FORGET" 'Forget this network' '' "$RED")")
-    case $(printf '%s\n' "${acts[@]}" | menu "$ssid · connected" 380 4) in
+    case $(printf '%s\n' "${acts[@]}" | menu "$ssid · connected" quick 4) in
         0) attempt "Disconnecting from $ssid" "Disconnected from $ssid" nmcli device disconnect "$IFACE" ;;
         1) printf '%s' "$ip" | wl-copy && note "Copied IP address" "$ip" ;;
         2) note "$ssid" "Signal $2% · ${3:-open}
 IP $ip · gateway ${gw:-–}
 DNS ${dns:-–} · $IFACE" ;;
-        3) local yes
-           yes=$(printf '%s\n' "$(row "$I_FORGET" "Forget $ssid" '' "$RED")" "$(row '' 'Keep it')" |
-                 menu "Forget $ssid? Its saved password is deleted" 380 2)
-           [ "$yes" = 0 ] && attempt "Forgetting $ssid" "Forgot $ssid" nmcli connection delete id "${SAVED[$ssid]:-$ssid}" ;;
+        3) confirm "Forget $ssid? Its saved password is deleted" "$I_FORGET" "Forget $ssid" &&
+               attempt "Forgetting $ssid" "Forgot $ssid" nmcli connection delete id "${SAVED[$ssid]:-$ssid}" ;;
     esac
 }
 
@@ -156,7 +161,7 @@ main() {
     rows+=("$(row "$I_SET" 'Network settings')"); kinds+=("act:settings")
 
     local i lines=$(( ${#rows[@]} < 12 ? ${#rows[@]} : 12 ))
-    i=$(printf '%s\n' "${rows[@]}" | menu "$header" 460 "$lines" -no-custom)
+    i=$(printf '%s\n' "${rows[@]}" | menu "$header" quick "$lines" -no-custom)
     [ -n "$i" ] && [ "$i" -ge 0 ] 2>/dev/null || exit 0
     local kind=${kinds[$i]}
 
