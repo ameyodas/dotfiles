@@ -15,7 +15,7 @@ Smart : each entry knows what it is (link, colour, path, git commit, error, emai
        Same detection and actions as the copy notifications (clip-actions.py).
 Speed: runs resident (clipboard-manager.service, started with --daemon); Super+V only
        shows/hides the ready window over D-Bus, and new history is added on each open.
-Looks: a card like Start (theme_css.LayerCard): the shared design values (~/.cache/theme/gtk4.css).
+Looks: a card like Spotlight (theme_css.LayerCard): the shared design values (~/.cache/theme/gtk4.css).
 """
 import os
 import re
@@ -299,7 +299,7 @@ class Window(Gtk.ApplicationWindow):
 
         root = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
         self.set_child(root)
-        # a card like Start: rises in at the keyboard spot, a click outside closes it
+        # a card like Spotlight: rises in at the keyboard spot, a click outside closes it
         self.card = LayerCard(self, "clipboard", app, (950, 560), on_outside=self.close)
         self.card.wrap()
 

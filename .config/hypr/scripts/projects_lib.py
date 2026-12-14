@@ -1,5 +1,4 @@
-"""Git projects under ~/dev, shared by the projects launcher (Super+O, projects-widget.py) and
-Start (tap Super, start-menu.py)."""
+"""Git projects under ~/dev, for Spotlight's Projects mode (type "#", spotlight.py)."""
 import os
 import subprocess
 import time

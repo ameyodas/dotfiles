@@ -52,9 +52,9 @@ def key_hints(*pairs):
     return "  ·  ".join(f"{k} {a}" for k, a in zip(pairs[::2], pairs[1::2]))
 
 
-def popover_menu(parent, entries, width=240):
+def popover_menu(parent, entries, width=240, at=None):
     """The right-click menu every widget uses. entries: (glyph, label, callback[, key hint[, danger]]),
-    or None for nothing (skipped). Picks run after the menu closes."""
+    or None for nothing (skipped). Picks run after the menu closes. at: (x, y) in parent to hang it from."""
     pop = Gtk.Popover(has_arrow=False, position=Gtk.PositionType.BOTTOM)
     pop.add_css_class("menu")
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1, width_request=width)
@@ -85,6 +85,10 @@ def popover_menu(parent, entries, width=240):
         box.append(b)
         first = first or b
     pop.set_parent(parent)
+    if at:
+        r = Gdk.Rectangle()
+        r.x, r.y, r.width, r.height = int(at[0]), int(at[1]), 1, 1
+        pop.set_pointing_to(r)
     pop.connect("closed", lambda p: GLib.idle_add(lambda: (p.unparent(), False)[1]))
     pop.popup()
     if first:
@@ -92,7 +96,7 @@ def popover_menu(parent, entries, width=240):
     return pop
 
 
-# ── cards: the layer surface every launcher-like tool is (Start, characters, projects, clipboard,
+# ── cards: the layer surface every launcher-like tool is (Spotlight, characters, clipboard,
 #    wallpapers, Ask Claude): the same pop-in, place, frame and click-outside-closes ──
 
 def card_top():

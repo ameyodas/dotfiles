@@ -1,4 +1,4 @@
--- Command palette (Super+Shift+Space, ~/.config/rofi/scripts/palette.py): every keybind plus
+-- Command palette (Spotlight's ">" actions, ~/.config/rofi/scripts/palette.py): every keybind plus
 -- toggles and actions that have no key, searchable by name.
 --
 -- So the palette can run a keybind exactly as pressing it would (dispatchers and Lua functions

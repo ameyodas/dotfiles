@@ -1,6 +1,7 @@
 #!/bin/bash
-# SSH_ASKPASS helper for the SSH menu (ssh.sh). ssh runs it with its prompt as $1 and reads the answer.
-#  - The password typed in the menu is handed over once: it sits in a 0600 file in $XDG_RUNTIME_DIR
+# SSH_ASKPASS helper for Spotlight's SSH mode (port forwards). ssh runs it with its prompt as $1 and
+# reads the answer.
+#  - The password typed in Spotlight is handed over once: it sits in a 0600 file in $XDG_RUNTIME_DIR
 #    (path in $SSH_MENU_PW) and is deleted as soon as it's read. Nothing is ever stored.
 #  - Any further prompt (wrong password, key passphrase, unknown host key) pops up a rofi box instead.
 source "$(dirname "$(readlink -f "$0")")/menu-lib.sh"

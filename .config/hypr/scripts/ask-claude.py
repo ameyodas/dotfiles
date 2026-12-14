@@ -7,13 +7,15 @@ Reply, or type your own question (Enter). The answer streams in; then
   Replace   (Ctrl+R)  pastes the answer over your selection in the window you came from
                       (only for a selection: with --clipboard / --file there's nothing to replace)
 and you can keep asking follow-ups. Esc clears what you're typing, then closes; so do Super+A again
-and a click outside (it's a card like Start). With nothing selected it's a plain question box.
+and a click outside (it's a card like Spotlight). With nothing selected it's a plain question box.
 
   ask-claude.py --daemon           resident (ask-claude.service); Super+A sends it SIGUSR1
   ask-claude.py                    the selected text (primary selection)
   ask-claude.py --clipboard        the clipboard instead
   ask-claude.py --file PATH        the text in a file (the clipboard manager and clipboard actions)
   ask-claude.py ... --do fix       start an action right away (explain/fix/translate/shorten/reply)
+  ask-claude.py --ask "question"   ask it right away (Spotlight's "?" when the service isn't running;
+                                   the service takes it as SIGUSR2 + $XDG_RUNTIME_DIR/ask-claude.question)
 
 Uses the `claude` command (your Claude Code sign-in), the fast model, no tools, no saved
 session. Nothing leaves the machine until you pick an action or ask.
@@ -42,7 +44,8 @@ from gi.repository import Gdk, Gio, GLib, GLibUnix, Gtk  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 from theme_css import LayerCard, Theme  # noqa: E402   the shared card and look
 layer_shell.forget()   # programs started from here get the LD_PRELOAD we started with
-PIDFILE = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "ask-claude.pid")   # Super+A again closes this one
+PIDFILE = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "ask-claude.pid")
+QUESTION = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "ask-claude.question")   # from Spotlight   # Super+A again closes this one
 
 APP_ID = "dev.ameyo.AskClaude"
 MODEL = "haiku"
@@ -186,6 +189,7 @@ class Ask(Gtk.Application):
         self.answer = ""
         self.replaceable = False
         self.started = 0.0
+        self.start_question = None  # asked as soon as the card is up (Spotlight's "?")
 
     def do_activate(self):
         self.theme = Theme(CSS)                       # the shared design values + this card's own CSS
@@ -194,6 +198,7 @@ class Ask(Gtk.Application):
             # at once instead of after ~0.4 s of start-up; a fresh card is built for every question
             self.hold()
             GLibUnix.signal_add(GLib.PRIORITY_DEFAULT, signal.SIGUSR1, self.toggle)
+            GLibUnix.signal_add(GLib.PRIORITY_DEFAULT, signal.SIGUSR2, self.handed_question)
             return
         self.open_card()
 
@@ -206,6 +211,21 @@ class Ask(Gtk.Application):
             self.open_card()
         return True
 
+    def handed_question(self):
+        """Spotlight's "?": a question handed over in a file, asked in a fresh card."""
+        try:
+            with open(QUESTION) as f:
+                q = f.read().strip()
+            os.remove(QUESTION)
+        except OSError:
+            return True
+        if self.win is not None and self.win.get_visible():
+            self.close()
+        self.reset("", {}, None, "question")
+        self.start_question = q or None
+        self.open_card()
+        return True
+
     def open_card(self):
         self.theme.load()                             # a new wallpaper's colours
         win = Gtk.ApplicationWindow(application=self, title="Ask Claude")
@@ -215,7 +235,7 @@ class Ask(Gtk.Application):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12,
                       margin_top=16, margin_bottom=14, margin_start=18, margin_end=18)
         win.set_child(box)
-        # a card like Start: rises in at the keyboard spot, a click outside closes it
+        # a card like Spotlight: rises in at the keyboard spot, a click outside closes it
         self.card = LayerCard(win, "ask", self, (680, 520), on_outside=self.close)
         self.card.wrap()
         if not self.daemon:
@@ -285,6 +305,9 @@ class Ask(Gtk.Application):
         self.entry.grab_focus()
         if self.start_action in ACTIONS and self.text:
             self.ask_action(self.start_action)
+        elif self.start_question:
+            self.ask_custom(self.start_question)
+            self.start_question = None
 
     # ── keys
     def on_key(self, ctl, keyval, code, state):
@@ -475,6 +498,11 @@ def main():
     # With --do / --file (clip-actions hands over a specific text) a new window always opens.
     if not args and (pid := running()):
         os.kill(pid, signal.SIGTERM)          # it closes itself (and stops a running answer)
+        return
+    if "--ask" in args:                       # a question from Spotlight ("?"), asked right away
+        ask = Ask("", {}, None, "question")
+        ask.start_question = " ".join(args[args.index("--ask") + 1:]).strip() or None
+        ask.run([])
         return
     action = args[args.index("--do") + 1] if "--do" in args and args.index("--do") + 1 < len(args) else None
     origin = active_window()

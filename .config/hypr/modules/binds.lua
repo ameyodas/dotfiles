@@ -94,18 +94,6 @@ hl.bind(key("grave"), function()
     }))
 end, { description = "Drop-down terminal" })
 
--- Start: tap Super on its own (hypr/scripts/start-menu.py). A release bind on the Super key itself:
--- Hyprland only fires it when no other key or button was pressed while Super was down, so
--- Super+anything still works. With Spotlight (rofi) open, the tap closes it instead.
-hl.bind("SUPER + Super_L", function()
-    for _, l in ipairs(hl.get_layers() or {}) do
-        if l.namespace == "rofi" then
-            hl.exec_cmd("pkill -x rofi")
-            return
-        end
-    end
-    hl.exec_cmd("systemctl --user kill -s USR1 start-menu.service")
-end, { release = true, description = "Start: pinned apps, all apps, projects, recent files" })
 
 -- Voice commands: hold Super+G, speak, let go (hypr/scripts/voice.sh; Hex transcribes)
 hl.bind(key("G"), exec("~/.config/hypr/scripts/voice.sh start"), { description = "Voice command (hold and speak)" })
@@ -157,5 +145,6 @@ local function popup_window(class, size)
     hl.window_rule(r)
 end
 -- (Super+V clipboard, Super+A Ask Claude, Super+W wallpapers and Super+/ keyboard are cards now,
---  like Start: hypr/scripts/theme_css.LayerCard. The cat's settings is a window you work in for a while)
+--  like Spotlight: hypr/scripts/theme_css.LayerCard. The cat's settings is a window you work in for a while)
 popup_window("^dev\\.ameyo\\.ManulSettings$",    "920 620") -- Pallas cat settings (right-click the cat)
+popup_window("^spotlight-shell$",                "1000 600") -- Spotlight's "!": a command in a terminal

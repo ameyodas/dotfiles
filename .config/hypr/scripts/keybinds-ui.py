@@ -14,7 +14,7 @@ Edit : select a key, then Add / Edit / turn off / delete. The shortcut can be re
        with Undo. Binds that are code (modules/binds.lua) are shown but read-only.
 Shape: the drawn board is ANSI, or ISO for layouts usually sold on ISO boards (gb, de, fr, ...);
        KEYBINDS_SHAPE=ansi|iso overrides.
-Looks: a card like Start (theme_css.LayerCard): the shared design values, the same rise-in, a click
+Looks: a card like Spotlight (theme_css.LayerCard): the shared design values, the same rise-in, a click
        outside closes it.
 """
 import copy
@@ -455,7 +455,7 @@ class Window(Gtk.ApplicationWindow):
 
         overlay = Gtk.Overlay()
         self.set_child(overlay)
-        # a card like Start: rises in, a click outside closes it (too tall for the usual spot: it's
+        # a card like Spotlight: rises in, a click outside closes it (too tall for the usual spot: it's
         # centred under the bar instead)
         self.card = None
         if not shot:

@@ -1,4 +1,4 @@
-"""gtk4-layer-shell for the widgets that are layers (Start, characters, projects, clipboard,
+"""gtk4-layer-shell for the widgets that are layers (Spotlight, characters, clipboard,
 wallpapers, Ask Claude, shelf, system widget, island, hot corners). Import this first, before gi:
 
     sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))

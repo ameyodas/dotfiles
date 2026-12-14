@@ -3,7 +3,7 @@
 # Their look is rofi/theme.rasi, from the desktop's design values (hypr/scripts/wal-theme.py);
 # this adds the rows (SF Pro label, Tabler icon, a dim detail), a quiet header line, the size, and
 # the place: menus opened from a bar pill (MENU_FROM_BAR=1, set in waybar's config) drop down
-# under it; everything else sits where Start and Spotlight do.
+# under it; everything else sits where Spotlight does.
 #   source menu-lib.sh
 #   printf '%s\n' "$(row <glyph> 'Label' 'dim detail')" ... | menu "Header text" [quick|search|px] [lines]
 #       -> prints the chosen index

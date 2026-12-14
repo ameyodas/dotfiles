@@ -6,7 +6,7 @@ they look like one thing. TOKENS below is the source; this writes it, filled in 
 palette (~/.cache/wal/colors.json), as:
 
   ~/.cache/theme/rofi.rasi     rofi variables (@glass, @r-panel, ...), imported by rofi/theme.rasi
-  ~/.cache/theme/gtk4.css      @define-color + --custom properties for the GTK 4 widgets (Start,
+  ~/.cache/theme/gtk4.css      @define-color + --custom properties for the GTK 4 widgets (Spotlight,
                                characters, projects, clipboard, Ask Claude, keyboard window,
                                wallpaper picker, shelf, system widget)
   ~/.cache/theme/gtk3.css      @define-color names for GTK 3: waybar, swaync, app menus (gtk.css)
@@ -45,7 +45,7 @@ TOKENS = {
     "size-row": 11,       # pt: list rows (14.7 px)
     "size-search": 12,    # pt: search boxes
     # sizes and places
-    "w-search": 680,      # px: Spotlight, Start, characters, projects, snippets, clipboard actions
+    "w-search": 680,      # px: Spotlight, characters, snippets, clipboard actions
     "w-quick": 440,       # px: Wi-Fi, Bluetooth, sound, power, window, hidden windows, phone
     "top": 200,           # px below the bar: where keyboard-opened cards sit
     "bar-gap": 6,         # px below the bar: where menus opened from a bar pill sit
@@ -139,7 +139,7 @@ def main():
 {sizes}  --size-row: {t["size-row"]}pt;
   --size-search: {t["size-search"]}pt;
 }}
-/* the card every layer widget draws (Start, characters, projects) */
+/* the card every layer widget draws (Spotlight, characters, clipboard...) */
 .card {{
   background-color: @glass; border: 1px solid @border; border-radius: var(--r-panel);
   background-image: linear-gradient(to bottom, @sheen, @clear 120px);   /* a band, whatever the card's height */

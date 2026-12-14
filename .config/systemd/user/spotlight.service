@@ -1,10 +1,10 @@
 [Unit]
-Description=Start (tap Super shows it: pinned apps, all apps, projects, recent files)
+Description=Spotlight (Super+Space: apps, files, actions, calculator, shell, web)
 PartOf=graphical-session.target
 After=graphical-session.target
 
 [Service]
-ExecStart=/usr/bin/python3 %h/.config/hypr/scripts/start-menu.py
+ExecStart=/usr/bin/python3 %h/.config/hypr/scripts/spotlight.py --daemon
 Restart=on-failure
 RestartSec=3
 

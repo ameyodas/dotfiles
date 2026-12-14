@@ -48,7 +48,7 @@ layer_shell.forget()   # programs started from here get the LD_PRELOAD we starte
 
 HOME = os.path.expanduser("~")
 HERE = os.path.dirname(os.path.abspath(__file__))
-WIDTH = 680                   # same card as Start and Spotlight
+WIDTH = 680                   # the same width as Spotlight's search
 TOP = 200
 GRID_H = 330                  # the grid scrolls inside this
 IDLE_CLOSE = 60

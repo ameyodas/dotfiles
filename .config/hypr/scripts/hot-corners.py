@@ -37,8 +37,8 @@ CORNERS = {                       # corner -> keybind (any spelling: "SUPER + N"
                                   #           "exec:<command>", or None = off
     "top-left": "SUPER + CTRL + up",
     "top-right": "SUPER + N",
-    # Start: what the Super tap does (a release bind, which palette.lua can't run)
-    "bottom-left": "exec:systemctl --user kill -s USR1 start-menu.service",
+    # Spotlight (its toggle; Super+Space is a keybind, but exec: needs no palette round trip)
+    "bottom-left": "exec:~/.config/hypr/scripts/spotlight.py",
     "bottom-right": None,
 }
 DWELL_MS = 150                    # rest this long in the corner; just passing through does nothing

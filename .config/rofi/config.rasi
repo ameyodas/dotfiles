@@ -15,7 +15,7 @@ configuration {
     drun-display-format: "{name}";
 
     /* rofi 2.1+: click-to-exit makes the Wayland surface fullscreen, which breaks Hyprland's
-       layer animation. A click outside still closes the menu: Start (hypr/scripts/start-menu.py)
-       puts an invisible click-catcher under every open rofi menu. */
+       layer animation. A click outside still closes the menu: Spotlight (hypr/scripts/spotlight.py,
+       resident) puts an invisible click-catcher under every open rofi menu. */
     click-to-exit: false;
 }

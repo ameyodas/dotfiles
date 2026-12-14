@@ -53,17 +53,16 @@ checklist; type numbers to toggle them, Enter to continue:
 | Voice commands | hold Super+G, say "night light on", "next wallpaper", "open zen", "workspace three" (Hex transcribes; drastic or unsure ones ask first) |
 | Wallpaper picker | Super+W: palette preview, favourites, shuffle, auto-rotate |
 | Desktop system widget | CPU / memory / GPU rings on the desktop (Super+Shift+W) |
-| Projects launcher | Super+O: your git projects in Windsurf, a terminal or Dolphin |
 | KDE Connect | send the clipboard or files to your phone |
 | Hex voice dictation | Super+D hold to talk |
 | Terminal dev tools | tmux, Neovim, yazi, atuin, WezTerm (+ their plugins) |
-| Zen / limusic / Windsurf | the apps behind Super+Z, Super+M and the projects launcher |
+| Zen / limusic / Windsurf | the apps behind Super+Z, Super+M and Spotlight's projects |
 | Workspace overview | Super+Ctrl+↑: every workspace with live previews; drag windows between them (Hyprspace, built by `hyprpm`) |
 | System sounds | notifications, volume ticks, screenshot shutter, recording, charger, USB devices, low battery, login; Ocean theme; quiet in do-not-disturb; on/off and theme in the command palette (`hypr/scripts/sound.sh`) |
 | Deep clean | `tidy` in a terminal: one area at a time (package cache, orphans, AUR builds, unused Flatpaks, journal, crash dumps, dev caches like uv/pip/npm/Go/Cargo, browser caches, thumbnails, the biggest other caches, Docker, trash, broken links), shows the size, asks first; `--dry-run` changes nothing, ends with where your space goes (`.local/bin/tidy`) |
 | Docker tray | a monochrome Docker whale in the tray, only while containers run (orange dot: one is unhealthy or restarting). Right-click: containers grouped by Compose project, each with its ports to open, logs, shell, live stats, pause, restart, stop, copy name/ID; whole-project logs, restart, stop; stopped containers to start or remove; stop all, lazydocker, Docker clean-up (`hypr/scripts/docker-tray.py`). Works with Docker started on demand (`docker.socket`): the tray never wakes Docker itself |
 | Glass look for KDE apps | Qt / KDE apps (Dolphin, Kate, Okular, …) use the **Darkly** style (`seed/.config/darklyrc`): 10px corners like the windows, translucent menus, toolbars and tab bars, a glass Dolphin sidebar and view with solid text; pictures and video stay solid. Their colours follow the wallpaper (`hypr/scripts/wal-qt.py`, see Notes): neutral greys, and a grey accent (selection, focus rings, checkboxes, links). Tweak it in Darkly Settings (`darkly-settings6`). GTK 3 and the tray's menus get the same glass from `seed/.config/gtk-3.0/gtk.css`; Hyprland blurs behind them all |
-| Hot corners | rest the pointer in a corner: overview (top-left), notification centre (top-right), Start (bottom-left); never in fullscreen; switch off in the command palette |
+| Hot corners | rest the pointer in a corner: overview (top-left), notification centre (top-right), Spotlight (bottom-left); never in fullscreen; switch off in the command palette |
 | Pallas cat | its own package, [manul](https://github.com/ameyodas/manul): setup.sh clones it to `~/dev/personal/manul` and runs its `install.sh` (links `~/.local/bin/manul` and `manul.service`); this repo only wires it in (hypridle, Hyprland rules, palette and voice). A small, fat pixel Pallas cat that lives on workspace 5, on top of your windows: walks their top edges, hops between them, falls when its window closes, sits and washes its face, yawns, loafs, naps with its tail as a scarf when you're away (hypridle) and wakes with a stretch; perks up at notifications, bobs to music, its eyes follow the pointer around the screen. Hover to make it happy and see a little card with its name, mood and the weather; click to pet (three quick pets: belly up); drag to carry it, fling it and it flies, bonks off the screen edges and lands dizzy. It rides a window you move (bracing itself) and falls with a "!" when its window closes. Now and then a moth flutters in: it stalks, wiggles, pounces, and usually misses. Weather (Open-Meteo, your timezone's city or one you set): puffs up in the cold, goes under a window in rain or snow, flops flat in the heat. Say "(its name), come here" by voice: come, treat, play, nap, wake up, pet, moth. Hidden in fullscreen and while screen sharing; on/off in the command palette (`MANUL_WORKSPACE` to move a test cat). Right-click it (or "Pallas cat settings" in the palette) for its settings: live preview and moods, pet / come here / treat / nap / hide, which workspaces or follow you, energy, sleep, reactions, quiet hours, hiding in calls, size, coats (classic, winter, seasonal, wallpaper), collar, Santa hat, play chase and tricks, its name, stats and diary (`manul settings`) |
 | SDDM login screen | Glass theme: same blurred wallpaper, clock and password pill as the lock screen. Untick if you use another login manager |
 | Boot splash | Plymouth: the Arch logo and a spinner while booting. Adds the `plymouth` hook and `quiet splash` (GRUB is edited for you) |
@@ -94,7 +93,7 @@ dotfiles/
 │   │                     theme_css.py   the GTK look: Theme, LayerCard (cards), popover_menu, key_hints
 │   │                     layer_shell.py loads gtk4-layer-shell for the layer widgets
 │   │                     paste.sh       pastes into the app you were in (picker, snippets, clipboard)
-│   ├── waybar/  swaync/  swayosd/  rofi/        bar, notification centre, OSD, launcher + menus
+│   ├── waybar/  swaync/  swayosd/  rofi/        bar, notification centre, OSD, bar menus
 │   │                   (rofi/scripts/menu-lib.sh: the shared menu rows, sizes, place, confirm step)
 │   ├── kitty/  fish/  starship.toml  tmux/  nvim/  yazi/  btop/  fastfetch/  wezterm/  …
 │   ├── herdr-app/  herdr-core/   Herdr: glass layout, settings, shell (the rest is Herdr's own
@@ -143,9 +142,7 @@ relative to its own file.
 
 | Keys | |
 |---|---|
-| Super (tap) | Start: pinned apps (yours, then the ones you open most; 1-9 open them), all apps by category with a dot on ones installed this week, your three latest projects and recent files. Typing hands over to Spotlight. Right-click an app: pin, its own actions (new private window...), open on a workspace, hide, which package installed it. Super again or Esc closes |
-| Super+Space | Spotlight: apps (ranked by launches, shared with Start), actions, files, calculator; Shift+Left/Right switch tabs, ">" jumps to Actions |
-| Super+Shift+Space | Spotlight's Actions tab (the command palette): every shortcut plus toggles with no key (night light, do not disturb, blur, gaps, dim other windows, random wallpaper, power profile, restart the bar...), with their current state; things you use often float to the top |
+| Super+Space | Spotlight. Nothing typed: your pinned apps as a row of icons (Ctrl+1-9; pin or unpin from an app's options), recent picks (Delete removes one, Clear beside the heading empties it), then all apps A to Z. Typing: one list of apps (an open one says "Switch to"), files and actions, ranked by what you pick; `=` calculator (qalc), `>` actions, `!` a shell command in a floating terminal, `~` or `/` browse folders (Tab completes), `?` ask Claude, `@` search a site (`@yt`, `@gh`, `@w`, `@maps`, `@r`, `@aw`, `@aur`; `@` and a space: the web only), `#` projects, `ssh ` hosts (each prefix becomes a chip in the box; Backspace on an empty box leaves it), and a DuckDuckGo row (first when nothing here matches well) with DuckDuckGo's or Wikipedia's answer, a picture and suggestions; Ctrl+Enter on it goes to the first result. A preview on the right (images, video, PDF, text, folders; Shift+Space makes it big) with what you can do with the row at its foot (the same list as Tab or a right-click); Esc clears then closes |
 | Super+. | characters: emoji (with a remembered skin tone), kaomoji (`hypr/scripts/chars/kaomoji.tsv`, add your own), symbols (arrows, maths, currency, typography, keyboard keys, Greek, marks, box drawing) and any Unicode character by name; recent first, type to search; Enter puts it into the app you were in (pasted, so Slack and other Chromium apps take emoji; your clipboard comes back), Shift+Enter copies |
 | Super+Enter / Super+` | terminal / drop-down terminal |
 | Super+arrows / Super+Ctrl+←→ | focus windows / previous or next workspace |
@@ -161,8 +158,6 @@ relative to its own file.
 | Super+R | screen recording; click the red REC pill to stop |
 | Super+X / Super+C | copy text from screen (OCR) / colour picker |
 | Super+I | quick note to your Notes inbox; Enter on an empty box browses all notes |
-| Super+T | SSH menu: hosts with online dots, connect, files, port forwards, keys |
-| Super+O | project launcher: your git repos in `~/dev`, newest first, with branch and uncommitted changes; type to filter, Enter opens in Windsurf, Ctrl+T terminal, Ctrl+B both, Ctrl+E files, Ctrl+C copy path |
 | Super+W | wallpaper picker: 16:9 cards, palette preview, favourites, shuffle, auto-rotate; Enter recolours the whole desktop |
 | Super+Shift+W | show / hide the desktop system widget (drag it when unlocked; minimize to a pill) |
 | Super+H / Super+Shift+H | hide a window / bring hidden windows back (count shows on the bar) |
@@ -211,13 +206,13 @@ terminal commands, mouse back/forward buttons in every app, battery and media on
 - Notifications follow one style: an app name per feature in plain words, always an icon, no emoji
   in titles, sentence case; confirmations (copied, saved, toggled) last 2.5 s and replace the last
   one of their kind (`-h string:x-canonical-private-synchronous:<kind>`); critical ones stay.
-- Launcher-like tools are cards, not windows: Start, characters, projects, clipboard (Super+V),
+- Launcher-like tools are cards, not windows: Spotlight, characters, projects, clipboard (Super+V),
   wallpapers (Super+W), Ask Claude (Super+A) and the keyboard window (Super+/) are overlay layers made by
   `hypr/scripts/theme_css.LayerCard`: the same frame, place, motion and click-outside-closes.
 - Every menu and card behaves the same: its key (or bar pill) again closes it; Esc clears the
   search, then goes back, then closes; Enter is the main action, Ctrl+Enter the alternative,
   Shift+Enter copies; right-click or the Menu key shows the options (`theme_css.popover_menu`);
-  a click outside closes it (rofi too: Start shows a click-catcher under an open rofi menu);
+  a click outside closes it (rofi too: Spotlight puts a click-catcher under an open rofi menu);
   search is fuzzy; footers read "Enter open  ·  Esc close"; what can't be undone (shut down,
   restart, log out, closing a window, forgetting a network, deleting a note) asks once more with
   the action in red or Cancel (`confirm` in `rofi/scripts/menu-lib.sh`), and Clear all / removing
@@ -228,8 +223,8 @@ terminal commands, mouse back/forward buttons in every app, battery and media on
   and it writes them tinted by the wallpaper to `~/.cache/theme/` (rofi variables, GTK 4 and GTK 3
   stylesheets) plus the Alt+Tab theme. rofi (`rofi/theme.rasi`), the GTK widgets
   (`hypr/scripts/theme_css.py`), waybar, swaync and app menus read them. Menus opened from a bar
-  pill drop down under it (`MENU_FROM_BAR=1`, `rofi/scripts/menu-lib.sh`); the rest sit with
-  Start and Spotlight.
+  pill drop down under it (`MENU_FROM_BAR=1`, `rofi/scripts/menu-lib.sh`); the rest sit where
+  Spotlight does.
 - Hyprland reads `hypr/hyprland.lua` and `hypr/modules/*.lua` (0.57's Lua config). The old hyprlang
   `.conf` files are gone; they're in the git history before v1.12.0.
 - tmux plugins aren't stored here; step 12 installs TPM, which fetches them.
@@ -270,8 +265,6 @@ terminal commands, mouse back/forward buttons in every app, battery and media on
   palette built from `~/.cache/wal/colors.json`, and open Neovims recolour when it changes.
 - The wallpaper picker runs in the background too (`wallpaper-picker.service`); auto-rotate is
   `wallpaper-rotate.timer`, whose interval the picker writes to a local drop-in.
-- The project launcher (`hypr/scripts/projects-widget.py`, `projects-widget.service`) stays
-  running in the background so Super+O opens instantly; it's hidden until then.
 - Ask Claude (`ask-claude.service`, Super+A) runs the same way, so it opens at once; clip-actions and
   the clipboard manager start their own one-off card with the text they hand over.
 - The character picker (`hypr/scripts/char-picker.py`, `char-picker.service`, Super+.) too; kaomoji
@@ -281,10 +274,15 @@ terminal commands, mouse back/forward buttons in every app, battery and media on
   Ctrl+V (Ctrl+Shift+V in terminals) with the real keyboard's keys, and the clipboard gets back what
   it had. Not `wtype`: its virtual keyboard's Ctrl+V reaches Windsurf / VS Code as Ctrl+Escape, and
   Chromium apps drop emoji typed through it.
-- Start (`hypr/scripts/start-menu.py`, `start-menu.service`) runs the same way: the Super tap
-  (a release bind in `hypr/modules/binds.lua`) sends it SIGUSR1. It sits where Spotlight does and
-  shares its app history (`~/.cache/rofi3.druncache`), so typing in Start, which opens Spotlight
-  with that letter, looks like one card. Pins and hidden apps: `~/.local/state/start-menu.json`.
+- Spotlight (`hypr/scripts/spotlight.py`, `spotlight.service`) is resident GTK too: Super+Space runs
+  `spotlight.py`, which only tells the running one over `$XDG_RUNTIME_DIR/spotlight.sock`. Its
+  pinned apps and recent picks: `~/.local/state/spotlight.json`; app launch counts:
+  `~/.cache/rofi3.druncache` (rofi's format); its files
+  index: `~/.cache/spotlight/`. The DuckDuckGo instant answer is fetched only when you rest on the
+  web row. If the service isn't running, `spotlight.py` starts it. Projects mode reads
+  `hypr/scripts/projects_lib.py`, SSH mode `hypr/scripts/ssh_hosts.py` (hosts from `~/.ssh/config`
+  and your history, reachability, port forwards; a password for a forward goes to ssh once through
+  `rofi/scripts/ssh-askpass.sh`, never stored).
 - nm-applet's tray icon is hidden (`seed/.config/autostart/nm-applet.desktop`): the waybar Wi-Fi
   pill has its menu (`rofi/scripts/wifi.sh`). To get the tray icon back, delete
   `~/.config/autostart/nm-applet.desktop`. Networks that need more than a password (802.1X)

@@ -17,7 +17,7 @@ configuration {
     show-icons: true;
 }
 
-/* where keyboard-opened cards sit: centred, the same distance below the bar as Start */
+/* where keyboard-opened cards sit: centred, the same distance below the bar as Spotlight */
 window {
     location: north;
     anchor: north;

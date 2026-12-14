@@ -26,16 +26,15 @@ FEATURES=(
     "clipboard|on|Clipboard manager|Super+V: history with preview, edit, paste, OCR, send to phone"
     "wallpicker|on|Wallpaper picker|Super+W: palette preview, favourites, shuffle, auto-rotate"
     "widget|on|Desktop system widget|CPU / memory / GPU rings on the desktop (Super+Shift+W)"
-    "projects|on|Projects launcher|Super+O: your git projects in Windsurf, a terminal or Dolphin"
     "phone|on|KDE Connect|send the clipboard or files to your phone"
     "dictation|on|Hex voice dictation|Super+D hold to talk (AUR; downloads a speech model)"
     "dev|on|Terminal dev tools|tmux (+plugins), Neovim (+plugins), yazi, atuin, WezTerm"
     "zen|on|Zen browser|Flatpak, Super+Z"
     "music|on|limusic|music player, Super+M (AUR)"
-    "windsurf|on|Windsurf editor|the projects launcher opens it (AUR)"
+    "windsurf|on|Windsurf editor|Spotlight's projects open in it (AUR)"
     "overview|on|Workspace overview|Super+Ctrl+Up: all workspaces with live previews (Hyprspace plugin via hyprpm)"
     "sounds|on|System sounds|notifications, volume, screenshots, charger, USB, login (Ocean sound theme)"
-    "corners|on|Hot corners|pointer into a corner: overview (top-left), notifications (top-right), Start (bottom-left)"
+    "corners|on|Hot corners|pointer into a corner: overview (top-left), notifications (top-right), Spotlight (bottom-left)"
     "dockertray|on|Docker tray icon|shows in the tray only while containers run; right-click to manage them"
     "shelf|on|Shelf|drag files to the right screen edge to park them, drag them out into any app (Super+K)"
     "manul|on|Pallas cat|a small fat pixel cat that lives on workspace 5: walks on your windows, grooms, naps"
@@ -48,7 +47,6 @@ declare -A FEATURE_SERVICES=(
     [clipboard]="clipboard-manager.service clip-actions.service"
     [wallpicker]="wallpaper-picker.service"
     [widget]="sysmon-widget.service"
-    [projects]="projects-widget.service"
     [corners]="hot-corners.service"
     [sounds]="sound-events.service"
     [dockertray]="docker-tray.service"
@@ -59,7 +57,7 @@ declare -A FEATURE_SERVICES=(
 # the Pallas cat is its own package (code, launchers, its user service); this repo only wires it in
 MANUL_DIR="${MANUL_DIR:-$HOME/dev/personal/manul}"
 MANUL_GIT="https://github.com/ameyodas/manul.git"
-CORE_SERVICES="waybar.service swaync.service swayosd.service hypridle.service battery-notify.service snappy-switcher.service start-menu.service char-picker.service ask-claude.service"
+CORE_SERVICES="waybar.service swaync.service swayosd.service hypridle.service battery-notify.service snappy-switcher.service spotlight.service char-picker.service ask-claude.service"
 SELECTED="" PREVIOUS=""   # PREVIOUS = the ticks saved by an earlier run (empty on a first run)
 
 # ── output helpers ───────────────────────────────────────────────────────────

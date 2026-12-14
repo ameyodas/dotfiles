@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Command palette (Super+Shift+Space): one searchable list of everything this setup can do.
+# Command palette (Spotlight's ">" actions): one searchable list of everything this setup can do.
 #   - toggles and actions that have no key (night light, do not disturb, blur, gaps, random
 #     wallpaper, power profile, restart the bar, ...), showing their current state
 #   - every keybind (live from Hyprland, via binds.py), with its key, run exactly as pressing the key would
@@ -8,8 +8,8 @@
 # Fuzzy search: "nl" finds Night light, "rw" Random wallpaper.
 #   palette.py           open it
 #   palette.py --list    print the entries instead (id, title, state/key, command)
-# Spotlight's Actions tab (Super+Shift+Space, or ">" in Spotlight) runs this as a rofi script mode:
-# rofi sets ROFI_RETV, and the list is printed for rofi instead of opening a menu of its own.
+# Spotlight (hypr/scripts/spotlight.py, ">") reads the list it keeps (--refresh) and runs entries
+# through run_entry(). Run by rofi as a script mode (ROFI_RETV set), it prints the list for rofi.
 import difflib, glob, html, json, os, re, shlex, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 

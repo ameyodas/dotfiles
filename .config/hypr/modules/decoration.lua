@@ -25,7 +25,7 @@ hl.config({
 })
 
 -- Same blur behind the bar, launcher and notifications (ignore_alpha = 0: only visible pixels)
-for _, ns in ipairs({ "waybar", "rofi", "swaync-notification-window", "swaync-control-center", "swayosd", "snappy-switcher", "sysmon", "^projects$", "^start$", "^chars$", "^clipboard$", "^wallpapers$", "^ask$", "^keybinds$", "^island$", "^shelf$" }) do
+for _, ns in ipairs({ "waybar", "rofi", "swaync-notification-window", "swaync-control-center", "swayosd", "snappy-switcher", "sysmon", "^projects$", "^spotlight$", "^chars$", "^clipboard$", "^wallpapers$", "^ask$", "^keybinds$", "^island$", "^shelf$" }) do
     hl.layer_rule({ match = { namespace = ns }, blur = true, ignore_alpha = 0 })
 end
 -- No blur on waybar's tooltips (blur_popups): Hyprland blurs a padded box around them, ~40px past
@@ -45,19 +45,17 @@ hl.layer_rule({ match = { namespace = "^hyprpicker$" }, no_anim = true })
 hl.layer_rule({ match = { namespace = "sysmon" }, animation = "fade" })
 -- Shelf (hypr/scripts/shelf.py) slides in from the right edge
 hl.layer_rule({ match = { namespace = "^shelf$" }, animation = "slide right" })
--- Every card and menu (rofi, Start, characters, projects, Alt+Tab, clipboard, wallpapers,
+-- Every card and menu (rofi, Spotlight, characters, projects, Alt+Tab, clipboard, wallpapers,
 -- Ask Claude) rises from the bottom and settles; the motion itself is layersIn/Out (animations.lua).
--- Start and Spotlight share one spot and this motion, so typing in Start (which hands over to
--- Spotlight) looks like one card changing.
-hl.layer_rule({ match = { namespace = "^(rofi|start|chars|projects|snappy-switcher|clipboard|wallpapers|ask|keybinds)$" },
+hl.layer_rule({ match = { namespace = "^(rofi|spotlight|chars|projects|snappy-switcher|clipboard|wallpapers|ask|keybinds)$" },
                 animation = "slide bottom" })
 -- ...except rofi menus opened from a bar pill: they drop down from the bar. rofi has one layer
 -- name for every menu, so this rule is off until a bar menu opens: rofi/scripts/menu-lib.sh turns
 -- it on just before (hyprctl dispatch 'function() rofi_from_bar:set_enabled(true) end') and off after.
 rofi_from_bar = hl.layer_rule({ match = { namespace = "^rofi$" }, animation = "slide top", enabled = false })
 -- The cards' invisible click-catchers (a click outside closes the card) never animate, and nor
--- does the one Start puts under an open rofi menu
-hl.layer_rule({ match = { namespace = "^(start|chars|projects|clipboard|wallpapers|ask|keybinds|rofi)-backdrop$" }, no_anim = true })
+-- does the one Spotlight puts under an open rofi menu
+hl.layer_rule({ match = { namespace = "^(spotlight|chars|projects|clipboard|wallpapers|ask|keybinds|rofi)-backdrop$" }, no_anim = true })
 -- Dynamic island (island.py) animates itself; its surface never opens or closes visibly
 hl.layer_rule({ match = { namespace = "^island$" }, no_anim = true })
 -- Pallas cat (the manul package): it, its hover card, the moth and the treat move every frame: never animate them

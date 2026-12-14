@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Wallpaper picker (Super+W): a card like Start (theme_css.LayerCard) with your wallpapers as 16:9 tiles.
+"""Wallpaper picker (Super+W): a card like Spotlight (theme_css.LayerCard) with your wallpapers as 16:9 tiles.
 
 Left : search, All / Favorites, the grid (current wallpaper marked, favourites starred)
 Right: big preview, name and size, the colour palette the desktop will get, and actions
@@ -258,7 +258,7 @@ class Window(Gtk.ApplicationWindow):
 
         root = Gtk.Box()
         self.set_child(root)
-        # a card like Start: rises in at the keyboard spot, a click outside closes it
+        # a card like Spotlight: rises in at the keyboard spot, a click outside closes it
         self.card = LayerCard(self, "wallpapers", app, (1120, 660), on_outside=self.cancel)
         self.card.wrap()
 
