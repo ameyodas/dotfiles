@@ -10,7 +10,7 @@
 #   palette.py --list     print the entries instead (id, title, state/key, command)
 #   palette.py --refresh  work out the list (states, binds, ranking) into ~/.cache/palette/listed.json
 #   palette.py --voice T  run what T says ("night light on", "Polash, come here")
-# Spotlight (hypr/scripts/spotlight.py, ">") reads that list and runs entries through run_entry();
+# Spotlight (its own repo, ~/dev/personal/spotlight; ">") reads that list and runs entries through run_entry();
 # GROUP puts set-once settings and the cat's commands in their own small lists there.
 import difflib, glob, html, json, os, re, shlex, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor

@@ -58,9 +58,11 @@ declare -A FEATURE_SERVICES=(
     [manul]="manul.service"
     [gdrive]="rclone.service"
 )
-# the Pallas cat is its own package (code, launchers, its user service); this repo only wires it in
+# the Pallas cat and Spotlight are their own repos (code, launchers, user service); this one only wires them in
 MANUL_DIR="${MANUL_DIR:-$HOME/dev/personal/manul}"
 MANUL_GIT="https://github.com/ameyodas/manul.git"
+SPOTLIGHT_DIR="${SPOTLIGHT_DIR:-$HOME/dev/personal/spotlight}"
+SPOTLIGHT_GIT="https://github.com/ameyodas/spotlight.git"
 CORE_SERVICES="waybar.service swaync.service swayosd.service hypridle.service battery-notify.service snappy-switcher.service spotlight.service char-picker.service ask-claude.service"
 SELECTED="" PREVIOUS=""   # PREVIOUS = the ticks saved by an earlier run (empty on a first run)
 
@@ -302,6 +304,7 @@ step_7() {
     say "  .config/systemd/…  -> ~/.config/systemd/… (one link per unit, so enablement links stay put)"
     say "  .local/bin/*       -> ~/.local/bin/*      (walset, tidy, …)"
     say "  .local/share/icons/* -> ~/.local/share/icons/* (tray icons the bar uses by name)"
+    say "  Spotlight          -> its own repo (${SPOTLIGHT_DIR/#$HOME/\~}), linked by its install.sh"
     on manul && say "  Pallas cat         -> its own repo (${MANUL_DIR/#$HOME/\~}), linked by its install.sh"
     say "Anything already there is moved to the backup folder, not deleted."
     ask "Create the links?" Y || return 0
@@ -332,18 +335,21 @@ step_7() {
 
     # wallpapers stay in the repo (wallpapers/): the picker and walset read them from there
 
-    if on manul; then setup_manul; fi
+    own_repo Spotlight "$SPOTLIGHT_DIR" "$SPOTLIGHT_GIT"
+    if on manul; then own_repo "Pallas cat" "$MANUL_DIR" "$MANUL_GIT"; fi
 }
 
-# The Pallas cat: clone its repo if needed, then its install.sh links ~/.local/bin/manul,
-# manul-settings and manul.service back into that checkout (step 11 enables the service).
-setup_manul() {
-    if [ ! -d "$MANUL_DIR/.git" ]; then
-        say "The Pallas cat lives in its own repo: $MANUL_GIT"
-        ask "Clone it to ${MANUL_DIR/#$HOME/\~}?" Y || return 0
-        run git clone "$MANUL_GIT" "$MANUL_DIR" || { warn "couldn't clone it; skipped the cat"; return 0; }
+# own_repo NAME DIR GIT: something that lives in its own repo (Spotlight, the Pallas cat). Clone it
+# if needed, then its install.sh links its command and user service back into that checkout
+# (step 11 enables the service).
+own_repo() {
+    local name="$1" dir="$2" url="$3"
+    if [ ! -d "$dir/.git" ]; then
+        say "$name lives in its own repo: $url"
+        ask "Clone it to ${dir/#$HOME/\~}?" Y || return 0
+        run git clone "$url" "$dir" || { warn "couldn't clone it; skipped $name"; return 0; }
     fi
-    run "$MANUL_DIR/install.sh" && ok "Pallas cat installed from ${MANUL_DIR/#$HOME/\~}"
+    run "$dir/install.sh" && ok "$name installed from ${dir/#$HOME/\~}"
 }
 
 step_8() {

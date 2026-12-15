@@ -276,15 +276,14 @@ terminal commands, mouse back/forward buttons in every app, battery and media on
   Ctrl+V (Ctrl+Shift+V in terminals) with the real keyboard's keys, and the clipboard gets back what
   it had. Not `wtype`: its virtual keyboard's Ctrl+V reaches Windsurf / VS Code as Ctrl+Escape, and
   Chromium apps drop emoji typed through it.
-- Spotlight (`hypr/scripts/spotlight.py`, `spotlight.service`) is resident GTK too: Super+Space runs
-  `spotlight.py`, which only tells the running one over `$XDG_RUNTIME_DIR/spotlight.sock`. Its
-  pinned apps and recent picks: `~/.local/state/spotlight.json`; app launch counts:
-  `~/.cache/rofi3.druncache` (rofi's format); its files
-  index: `~/.cache/spotlight/`. The DuckDuckGo instant answer is fetched only when you rest on the
-  web row. If the service isn't running, `spotlight.py` starts it. Projects mode reads
-  `hypr/scripts/projects_lib.py`, SSH mode `hypr/scripts/ssh_hosts.py` (hosts from `~/.ssh/config`
-  and your history, reachability, port forwards; a password for a forward goes to ssh once through
-  `rofi/scripts/ssh-askpass.sh`, never stored).
+- Spotlight lives in its own repo, [ameyodas/spotlight](https://github.com/ameyodas/spotlight)
+  (`~/dev/personal/spotlight`; setup.sh clones it and runs its `install.sh`, which links
+  `~/.local/bin/spotlight` and `spotlight.service` into that checkout). It is resident GTK too:
+  Super+Space runs `~/.local/bin/spotlight`, which only tells the running one over
+  `$XDG_RUNTIME_DIR/spotlight.sock`. From this repo it uses the shared card look
+  (`hypr/scripts/theme_css.py`), the command palette for its actions (`rofi/scripts/palette.py`),
+  Ask Claude, the rofi menu style for SSH prompts, and its Hyprland rules (`spotlight` layer,
+  `spotlight-shell` window).
 - Pushes from this repo are checked for your private details: `.githooks/pre-push` (enabled by
   setup.sh) stops a push whose commits add any value from the gitignored
   `.config/hypr/snippets.local.toml` (email, phone…), without printing it. `git push --no-verify`

@@ -5,7 +5,7 @@
     {"keys": "SUPER + E", "desc": "Files (Dolphin)", "group": "Apps", "exec": "dolphin"},
     {"keys": "SUPER + Z", "desc": "Zen Browser", "group": "Apps", "exec": "flatpak run app.zen_browser.zen"},
     {"keys": "SUPER + M", "desc": "Music (limusic)", "group": "Apps", "exec": "limusic-app"},
-    {"keys": "SUPER + SPACE", "desc": "Spotlight: apps, files, actions; = calc, ! shell, ? ask Claude, web", "group": "Apps", "exec": "~/.config/hypr/scripts/spotlight.py"},
+    {"keys": "SUPER + SPACE", "desc": "Spotlight: apps, files, actions; = calc, ! shell, ? ask Claude, web", "group": "Apps", "exec": "~/.local/bin/spotlight"},
     {"keys": "SUPER + PERIOD", "desc": "Characters: emoji, kaomoji, symbols, any Unicode character", "group": "Apps", "exec": "systemctl --user kill -s USR1 char-picker.service"},
     {"keys": "SUPER + SHIFT + Escape", "desc": "System monitor (btop drop-down)", "group": "Apps", "exec": "~/.config/hypr/scripts/btop-dropdown.sh"},
 

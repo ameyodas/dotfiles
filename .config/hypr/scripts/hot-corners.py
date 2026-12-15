@@ -38,7 +38,7 @@ CORNERS = {                       # corner -> keybind (any spelling: "SUPER + N"
     "top-left": "SUPER + CTRL + up",
     "top-right": "SUPER + N",
     # Spotlight (its toggle; Super+Space is a keybind, but exec: needs no palette round trip)
-    "bottom-left": "exec:~/.config/hypr/scripts/spotlight.py",
+    "bottom-left": "exec:~/.local/bin/spotlight",
     "bottom-right": None,
 }
 DWELL_MS = 150                    # rest this long in the corner; just passing through does nothing
