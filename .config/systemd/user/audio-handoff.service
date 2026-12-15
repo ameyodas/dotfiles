@@ -1,0 +1,12 @@
+[Unit]
+Description=Headphone handoff (Bluetooth output takes over; pause when it goes)
+PartOf=graphical-session.target
+After=graphical-session.target pipewire.service swaync.service
+
+[Service]
+ExecStart=/usr/bin/python3 %h/.config/hypr/scripts/audio-handoff.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=graphical-session.target

@@ -6,10 +6,12 @@
 #     (through hypr/modules/palette.lua)
 # Things you run often float to the top (history in ~/.cache/palette/history.json).
 # Fuzzy search: "nl" finds Night light, "rw" Random wallpaper.
-#   palette.py           open it
-#   palette.py --list    print the entries instead (id, title, state/key, command)
-# Spotlight (hypr/scripts/spotlight.py, ">") reads the list it keeps (--refresh) and runs entries
-# through run_entry(). Run by rofi as a script mode (ROFI_RETV set), it prints the list for rofi.
+#   palette.py            the list in rofi (voice commands show it too when unsure what you said)
+#   palette.py --list     print the entries instead (id, title, state/key, command)
+#   palette.py --refresh  work out the list (states, binds, ranking) into ~/.cache/palette/listed.json
+#   palette.py --voice T  run what T says ("night light on", "Polash, come here")
+# Spotlight (hypr/scripts/spotlight.py, ">") reads that list and runs entries through run_entry();
+# GROUP puts set-once settings and the cat's commands in their own small lists there.
 import difflib, glob, html, json, os, re, shlex, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 
@@ -20,9 +22,28 @@ HOME = os.path.expanduser("~")
 HYPR = f"{HOME}/.config/hypr/scripts"
 ROFI = f"{HOME}/.config/rofi/scripts"
 HISTORY = f"{HOME}/.cache/palette/history.json"
-LISTED = f"{HOME}/.cache/palette/listed.json"   # what the Actions tab last showed: id -> entry
-SHOWN = f"{HOME}/.cache/palette/shown.txt"      # ...and the rows as rofi got them (printed at once next time)
+# Spotlight shows these in their own small lists ("Settings…", the cat's), not in the main one;
+# typing their name still finds them there. Voice commands see every entry.
+GROUP = {**{k: "settings" for k in ("blur", "animations", "gaps", "dim", "island", "handoff", "digest", "corners",
+                                    "sounds", "sound-theme")},
+         "manul": "cat", "manul-settings": "cat"}
+
+
+def group_of(entry_id):
+    """"settings", "cat" or None (the main list)."""
+    return GROUP.get(entry_id) or ("cat" if entry_id.startswith("manul-") else None)
+
+
+LISTED = f"{HOME}/.cache/palette/listed.json"   # the list as last worked out: id -> entry
 ICON_FONT = "tabler-icons"
+
+
+def toggle_unit(name):
+    """On/off for a user service; off stays off after a restart. Not `systemctl disable`: that
+    also deletes the unit's symlink into the dotfiles repo, so only the autostart link goes."""
+    return (f"sh -c 'if systemctl --user is-active -q {name}.service; then systemctl --user stop {name}.service;"
+            f" rm -f ~/.config/systemd/user/graphical-session.target.wants/{name}.service;"
+            f" else systemctl --user enable --now {name}.service; fi'")
 
 
 def sh(cmd, timeout=1.0):
@@ -84,6 +105,8 @@ def entries():
         "corners": lambda: sh("systemctl --user is-active hot-corners.service") == "active",
         "sounds": lambda: sh(f"{HYPR}/sound.sh status") == "on",
         "manul": lambda: sh("systemctl --user is-active manul.service") == "active",
+        "handoff": lambda: sh("systemctl --user is-active audio-handoff.service") == "active",
+        "digest": lambda: sh("systemctl --user is-active notify-digest.service") == "active",
         "sound_theme": lambda: sh(f"{HYPR}/sound.sh theme"),
     }
     with ThreadPoolExecutor(len(queries)) as pool:
@@ -95,8 +118,7 @@ def entries():
     rows = [
         ("nightlight", "", "Night light", on_off(st["night"]), f"{HYPR}/nightlight.sh"),
         ("dnd", "", "Do not disturb", on_off(st["dnd"]), "swaync-client -d -sw"),
-        ("caffeine", "", "Caffeine (next mode)", st["caffeine"].replace("-", " "), f"{HYPR}/caffeine.sh next"),
-        ("caffeine-off", "", "Caffeine off", "", f"{HYPR}/caffeine.sh off"),
+        ("caffeine", "", "Caffeine (next mode, then off)", st["caffeine"].replace("-", " "), f"{HYPR}/caffeine.sh next"),
         ("profile", "", "Power profile (next)", profile, f"{HOME}/.config/waybar/scripts/power-profile.sh"),
         ("bluetooth", "", "Bluetooth", on_off(st["bt"]),
          "sh -c 'if bluetoothctl show | grep -q \"Powered: yes\"; then bluetoothctl power off; else bluetoothctl power on; fi'"),
@@ -111,16 +133,11 @@ def entries():
         ("dim", "", "Dim other windows", on_off(st["dim"]),
          lua('require("modules.palette").toggle("dim")')),
         ("island", "﫢", "Dynamic island", on_off(st["island"]), f"{HYPR}/island.sh toggle"),
-        # off stays off after a restart. Not `systemctl disable`: that also deletes the unit's
-        # symlink into the dotfiles repo, so only the autostart link is removed.
-        ("corners", "", "Hot corners", on_off(st["corners"]),
-         "sh -c 'if systemctl --user is-active -q hot-corners.service; then systemctl --user stop hot-corners.service;"
-         " rm -f ~/.config/systemd/user/graphical-session.target.wants/hot-corners.service;"
-         " else systemctl --user enable --now hot-corners.service; fi'"),
-        ("manul", "", "Pallas cat (desktop pet)", on_off(st["manul"]),
-         "sh -c 'if systemctl --user is-active -q manul.service; then systemctl --user stop manul.service;"
-         " rm -f ~/.config/systemd/user/graphical-session.target.wants/manul.service;"
-         " else systemctl --user enable --now manul.service; fi'"),
+        ("handoff", "", "Headphone handoff", on_off(st["handoff"]), toggle_unit("audio-handoff")),
+        ("digest", "", "Notification digest after Do Not Disturb", on_off(st["digest"]),
+         toggle_unit("notify-digest")),
+        ("corners", "", "Hot corners", on_off(st["corners"]), toggle_unit("hot-corners")),
+        ("manul", "", "Pallas cat (desktop pet)", on_off(st["manul"]), toggle_unit("manul")),
         ("manul-settings", "", "Pallas cat settings", "", f"{HOME}/.local/bin/manul settings"),
     ]
     cat = cat_name()
@@ -139,7 +156,9 @@ def entries():
         ("poweroff", "", "Shut down", "", "systemctl poweroff"),
     ]
 
-    skip = {"ALT + Tab", "ALT + SHIFT + Tab", "SUPER + SHIFT + SPACE"}  # need a held key / is this palette
+    rows += [("group:settings", "\ueb20", "Settings…", "", ""),
+             ("group:cat", "\uf65b", f"{cat or 'Cat'}…", "", "")]
+    skip = {"ALT + Tab", "ALT + SHIFT + Tab"}                      # need a held key
     for raw, label, desc, runnable in binds.binds():
         if not runnable or raw in skip:
             continue
@@ -252,13 +271,13 @@ ON, OFF = {"on", "enable", "start", "activate"}, {"off", "disable", "stop", "dea
 SAYS = {
     "nightlight": "night light nightlight warm blue filter eyes evening",
     "dnd": "do not disturb dnd quiet silence silent notifications focus",
-    "caffeine": "caffeine awake coffee keep screen", "caffeine-off": "caffeine",
+    "caffeine": "caffeine awake coffee keep screen off",
     "profile": "power profile performance saver balanced battery mode",
     "bluetooth": "bluetooth bt", "wifi": "wifi wi-fi network networks internet",
     "wallpaper-random": "wallpaper background random new next change shuffle",
     "blur": "blur glass frosted", "animations": "animations animation motion",
     "gaps": "gaps gap spacing", "dim": "dim dimming inactive",
-    "island": "dynamic island", "corners": "hot corners corner", "manul": "pallas cat manul pet desktop creature kitten", "manul-settings": "cat settings pallas manul", "sounds": "sounds sound system audio effects",
+    "island": "dynamic island", "corners": "hot corners corner", "handoff": "headphones bluetooth audio output switch pause", "digest": "notifications summary do not disturb dnd away", "manul": "pallas cat manul pet desktop creature kitten", "manul-settings": "cat settings pallas manul", "sounds": "sounds sound system audio effects",
     "sound-theme": "sound theme", "phone": "phone kde connect mobile", "dotfiles": "dotfiles config configuration",
     "reload": "reload hyprland config", "waybar": "bar waybar restart",
     "suspend": "suspend sleep", "logout": "log out logout sign out",
@@ -334,12 +353,12 @@ def voice(text):
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return popup(f"Workspace {n}")
 
-    rows = entries()
+    rows = [r for r in entries() if not r[0].startswith("group:")]
     # "cat off": saying on/off points at something with an on/off state (the cat, not its settings)
     scored = sorted(((voice_score(r, q) + (0.2 if want is not None and r[3] in ("on", "off") else 0), r)
                      for r in rows), key=lambda x: -x[0])
     best_score, best = scored[0]
-    family = best[0].split("-")[0]                       # caffeine / caffeine-off count as one
+    family = best[0].split("-")[0]                       # the cat's commands count as one
     second = next((s for s, r in scored[1:] if r[0].split("-")[0] != family), 0)
 
     # "open firefox" / "launch spotify": a desktop app, when no palette entry fits better
@@ -354,7 +373,7 @@ def voice(text):
             return popup(f"Opening {name[0].title()}", "system-run-symbolic")
 
     if want is False and best[0] == "caffeine":
-        best = next(r for r in rows if r[0] == "caffeine-off")
+        best = ("caffeine-off", best[1], "Caffeine off", "", f"{HYPR}/caffeine.sh off")
     sure = best_score >= 0.85 and best_score - second >= 0.15
     if sure and best[0] not in DANGER:
         if want is not None and best[3] in ("on", "off") and (best[3] == "on") == want:
@@ -365,60 +384,19 @@ def voice(text):
     show([r for _, r in scored], mesg=f"Heard: “{text.strip()}”")
 
 
-def rofi_mode():
-    """Spotlight's Actions tab: list the entries for rofi, or run the one picked."""
-    info = os.environ.get("ROFI_INFO", "")
-    if os.environ.get("ROFI_RETV") == "1" and info != "cancel":
-        try:
-            entry = json.load(open(LISTED)).get(info.removeprefix("yes:"))
-        except (OSError, ValueError):
-            entry = None
-        if entry and entry[0] in CONFIRM and not info.startswith("yes:"):
-            # ask first, in the same list: the action again, or Cancel (back to all actions)
-            print("\n".join(["\0prompt\x1fActions", "\0markup-rows\x1ftrue", "\0no-custom\x1ftrue",
-                             f"\0message\x1f{CONFIRM[entry[0]]}",
-                             f"{line(entry[1], entry[2], '')}\0info\x1fyes:{entry[0]}",
-                             f"{line(I_CANCEL, 'Cancel', '')}\0info\x1fcancel"]))
-            return
-        if entry:
-            remember(entry[0])
-            # rofi is still open while this runs, and a second rofi (a menu the action opens) would
-            # refuse to start: wait for it to close first
-            wait = "for i in $(seq 60); do pidof -q rofi || break; sleep 0.03; done; "
-            # once it has run, refresh the kept list, so a toggle shows its new state next time
-            subprocess.Popen(["sh", "-c", wait + entry[4] + f"; sleep 0.5; {sys.executable} {os.path.abspath(__file__)} --refresh"],
-                             start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        return
-    # rofi builds every tab when Spotlight opens, so this must be instant: print the list from last
-    # time, and work out the current one (14 state checks, ~0.3 s) in the background for next time
-    try:
-        print(open(SHOWN).read(), end="")
-        subprocess.Popen([sys.executable, os.path.abspath(__file__), "--refresh"], start_new_session=True,
-                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    except OSError:
-        print(refresh(), end="")
-
-
 def refresh():
-    """Work out the Actions list (states, binds, ranking) and keep it for the next open."""
+    """Work out the Actions list (states, binds, ranking) and keep it for Spotlight's next open."""
     rows = ranked(entries())
-    out = ["\0prompt\x1fActions", "\0markup-rows\x1ftrue", "\0no-custom\x1ftrue"]
-    out += [f"{line(r[1], r[2], r[3])}\0info\x1f{r[0]}" for r in rows]
-    text = "\n".join(out) + "\n"
     os.makedirs(os.path.dirname(LISTED), exist_ok=True)
-    for path, data in ((LISTED, json.dumps({r[0]: list(r) for r in rows})), (SHOWN, text)):
-        with open(path + ".tmp", "w") as f:
-            f.write(data)
-        os.replace(path + ".tmp", path)
-    return text
+    with open(LISTED + ".tmp", "w") as f:
+        json.dump({r[0]: list(r) for r in rows}, f)
+    os.replace(LISTED + ".tmp", LISTED)
 
 
 def main():
     if "--refresh" in sys.argv:
         refresh()
         return
-    if "ROFI_RETV" in os.environ:
-        return rofi_mode()
     if "--voice" in sys.argv:
         text = " ".join(a for a in sys.argv[1:] if a != "--voice")
         return voice(text) if text.strip() else popup("Didn't catch that", "dialog-warning-symbolic")

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# The Hyprland keybinds, for the command palette (palette.py, Spotlight's Actions tab) and the
+# The Hyprland keybinds, for the command palette (palette.py, Spotlight's ">" actions) and the
 # keyboard window (Super+/, hypr/scripts/keybinds-ui.py).
 #
 # Where binds come from:

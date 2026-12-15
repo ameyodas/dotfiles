@@ -259,8 +259,9 @@
     "backlight": {
         "device": "intel_backlight",
         "format": "<span font_family='tabler-icons' size='120%' rise='-1298'>\ueb30</span>  {percent}%",
-        "tooltip-format": "<b>Brightness</b>  ·  {percent}%\n<span size='small' alpha='45%'>scroll  adjust   ·   click  night light</span>",
+        "tooltip-format": "<b>Brightness</b>  ·  {percent}%\n<span size='small' alpha='45%'>scroll  adjust   ·   click or right-click  night light</span>",
         "on-click": "~/.config/hypr/scripts/nightlight.sh",   // warmer screen (hyprsunset), same as the swaync button
+        "on-click-right": "~/.config/hypr/scripts/nightlight.sh",
         "on-scroll-up": "brightnessctl set 1%+",
         "on-scroll-down": "brightnessctl set 1%-"
     },

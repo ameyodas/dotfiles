@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""Stops a push that would publish your private details.
+
+Checks every line the pushed commits add, and their messages, for the values in the gitignored
+.config/hypr/snippets.local.toml (your email, phone, address...). Phone numbers match with or
+without spaces and dashes. It never prints the value, only which snippet it was and where.
+Wired up by setup.sh (git config core.hooksPath .githooks). Skip once: git push --no-verify."""
+import os
+import re
+import subprocess
+import sys
+import tomllib
+
+ROOT = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip()
+ZERO = "0" * 40
+
+
+def private():
+    """[(name, matcher)] from the private snippets; nothing to check if the file isn't there."""
+    try:
+        with open(os.path.join(ROOT, ".config/hypr/snippets.local.toml"), "rb") as f:
+            snippets = tomllib.load(f).get("snippet", [])
+    except (OSError, tomllib.TOMLDecodeError):
+        return []
+    out = []
+    for s in snippets:
+        text, name = str(s.get("text", "")).strip(), s.get("key") or "a private snippet"
+        if len(text) < 5:
+            continue
+        digits = re.sub(r"\D", "", text)
+        if len(digits) >= 7 and len(digits) >= len(re.sub(r"[\s+()-]", "", text)) - 1:   # a phone number
+            out.append((name, lambda line, d=digits: d in re.sub(r"\D", "", line)))
+        else:
+            out.append((name, lambda line, t=text.lower(): t in line.lower()))
+    return out
+
+
+def git(*args):
+    return subprocess.run(["git", *args], capture_output=True, text=True, errors="replace").stdout
+
+
+def main():
+    checks = private()
+    if not checks:
+        return 0
+    found = []
+    for line in sys.stdin:
+        parts = line.split()
+        if len(parts) < 4 or parts[1] == ZERO:          # deleting a remote branch: nothing to publish
+            continue
+        local, remote = parts[1], parts[3]
+        rng = [f"{remote}..{local}"] if remote != ZERO else [local, "--not", "--remotes"]
+        for commit in git("rev-list", *rng).split():
+            for name, hit in checks:
+                if hit(git("log", "-1", "--format=%B", commit)):
+                    found.append(f"{commit[:8]} message: {name}")
+            path = ""
+            for ln in git("show", "--format=", "--unified=0", "--no-color", commit).splitlines():
+                if ln.startswith("+++ "):
+                    path = ln[6:] if ln.startswith("+++ b/") else ln[4:]
+                elif ln.startswith("+") and not ln.startswith("+++"):
+                    for name, hit in checks:
+                        if hit(ln[1:]):
+                            found.append(f"{commit[:8]} {path}: {name}")
+    if found:
+        print("Push stopped: these commits contain private details from snippets.local.toml:", file=sys.stderr)
+        for f in dict.fromkeys(found):
+            print("  " + f, file=sys.stderr)
+        print("Take them out (git commit --amend / rebase), or push anyway with --no-verify.", file=sys.stderr)
+        return 1
+    return 0
+
+
+sys.exit(main())

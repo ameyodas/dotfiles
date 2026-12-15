@@ -6,7 +6,7 @@
 hyprland
 hypridle                  # idle -> dim, lock, suspend (hypridle.conf)
 hyprlock                  # lock screen
-hyprsunset                # night light (notification-centre toggle)
+hyprsunset                # night light (brightness pill, notification centre, Spotlight)
 hyprpicker                @capture    # colour picker (Super+C)
 hyprshot                  @capture    # full-screen screenshot (Super+Shift+S)
 xdg-desktop-portal-hyprland
@@ -74,7 +74,7 @@ python-gobject
 python-cairo              @widget     # drawing in the desktop widget (sysmon-widget.py)
 gtk4
 libadwaita                # wrapping row of mouse/media keys in the keyboard window (Super+/)
-gtk4-layer-shell          # puts the desktop widget on the desktop layer and the Super+O launcher on top
+gtk4-layer-shell          # puts Spotlight, the cards and the desktop widget on their layers
 python-fonttools          # builds the bar's Wi-Fi and volume icons (waybar/scripts/build-wifi-font.py)
 
 ## System: network, bluetooth, power, audio, devices
@@ -96,7 +96,7 @@ ocean-sound-theme         @sounds     # the sounds themselves (KDE's Ocean theme
 upower
 kdeconnect                @phone      # "send to phone" (clipboard manager, phone menu)
 qt6-tools                 @phone      # qdbus6: the phone's battery in the phone menu
-openssh                   # SSH menu (Super+T)
+openssh                   # Spotlight's SSH hosts (ssh )
 plymouth                  @splash     # boot splash (system/plymouth/glass)
 rclone                    @gdrive     # Google Drive at ~/drive (rclone.service)
 pacman-contrib            # paccache: tidy clears old package versions

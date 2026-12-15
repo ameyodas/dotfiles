@@ -17,5 +17,5 @@ hex-bin                             @dictation  # Hex voice dictation (Super+D /
 
 ## Apps the keybinds open
 limusic-bin                         @music      # music (Super+M)
-windsurf                            @windsurf   # editor used by the projects menu (Super+O)
+windsurf                            @windsurf   # editor Spotlight's projects (#) open in
 ripdrag                             @dev    # yazi: drag files out to other apps (Ctrl+N)

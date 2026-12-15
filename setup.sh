@@ -34,6 +34,8 @@ FEATURES=(
     "windsurf|on|Windsurf editor|Spotlight's projects open in it (AUR)"
     "overview|on|Workspace overview|Super+Ctrl+Up: all workspaces with live previews (Hyprspace plugin via hyprpm)"
     "sounds|on|System sounds|notifications, volume, screenshots, charger, USB, login (Ocean sound theme)"
+    "handoff|on|Headphone handoff|Bluetooth headphones take the sound when they connect; media pauses when they go"
+    "digest|on|Notification digest|after Do Not Disturb: one summary of what came in, by app"
     "corners|on|Hot corners|pointer into a corner: overview (top-left), notifications (top-right), Spotlight (bottom-left)"
     "dockertray|on|Docker tray icon|shows in the tray only while containers run; right-click to manage them"
     "shelf|on|Shelf|drag files to the right screen edge to park them, drag them out into any app (Super+K)"
@@ -48,6 +50,8 @@ declare -A FEATURE_SERVICES=(
     [wallpicker]="wallpaper-picker.service"
     [widget]="sysmon-widget.service"
     [corners]="hot-corners.service"
+    [handoff]="audio-handoff.service"
+    [digest]="notify-digest.service"
     [sounds]="sound-events.service"
     [dockertray]="docker-tray.service"
     [shelf]="shelf.service"
@@ -301,6 +305,9 @@ step_7() {
     on manul && say "  Pallas cat         -> its own repo (${MANUL_DIR/#$HOME/\~}), linked by its install.sh"
     say "Anything already there is moved to the backup folder, not deleted."
     ask "Create the links?" Y || return 0
+
+    # pushes from this repo are checked for your private details (.githooks/pre-push)
+    git -C "$REPO" config core.hooksPath .githooks
 
     local item name
     for item in "$REPO"/.config/* "$REPO"/.config/.[!.]*; do

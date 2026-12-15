@@ -128,10 +128,11 @@ EDITOR = "windsurf"                                      # projects open in it
 ASKPASS = f"{HOME}/.config/rofi/scripts/ssh-askpass.sh"     # hands a typed password to ssh once
 # modes: typing the prefix turns into a chip in the search box (Backspace on an empty box leaves it)
 CHIPS = {"forward": "Forward a port", "password": "Password", "calc": "Calc", "actions": "Actions", "shell": "Shell", "ask": "Ask Claude", "files": "Files",
-         "web": "Web", "projects": "Projects", "ssh": "SSH"}          # and "site:yt" etc. (SITES)
+         "web": "Web", "projects": "Projects", "ssh": "SSH",
+         "settings": "Settings", "cat": "Cat"}                       # and "site:yt" etc. (SITES)
 PLACEHOLDER = {"calc": "12*7, 5 ft in cm, 20 usd in inr…", "actions": "Search actions…", "shell": "A command…",
                "ask": "Ask Claude anything…", "files": "A folder in your home (or / for the root)…", "web": "Search the web…", "projects": "Search projects…",
-               "ssh": "Search hosts, or user@host to connect…",
+               "ssh": "Search hosts, or user@host to connect…", "settings": "Search settings…", "cat": "Tell the cat…",
                "forward": "8080, or local:remote like 3000:8080", "password": "The password (empty: your key)"}
 ASK_FILE = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "ask-claude.question")
 DDG = "https://api.duckduckgo.com/?format=json&no_html=1&skip_disambig=1&t=spotlight&q="
@@ -720,8 +721,8 @@ class Spotlight(Gtk.Application):
         if chip == "calc":
             rows, mode, foot = self.calc_rows(s), "", key_hints(
                 "Enter", "copy", "Ctrl+Enter", "copy with the sum", "Backspace", "all", "Esc", "close")
-        elif chip == "actions":
-            rows, mode, foot = self.action_rows(s.lower()), "", key_hints(
+        elif chip in ("actions", "settings", "cat"):
+            rows, mode, foot = self.action_rows(s.lower(), None if chip == "actions" else chip), "", key_hints(
                 "Enter", "run", "Tab", "more", "Backspace", "all", "Esc", "close")
         elif chip == "shell":
             rows = [R("shell", f"Run  {s}" if s else "Type a command…", "in a terminal" if s else "",
@@ -737,8 +738,8 @@ class Spotlight(Gtk.Application):
         elif chip == "web":
             rows = ([R("web", f"Search DuckDuckGo for “{s}”", "", G["web"], key="web:" + s, data=s)] if s
                     else ["Type what to search for"])
-            mode, foot = "", key_hints("Enter", "search", "Ctrl+Enter", "first result", "Backspace", "all",
-                                       "Esc", "close")
+            mode, foot = "", key_hints("Enter", "search", "Ctrl+Enter", "first result", "Shift+Enter",
+                                       "ask Claude", "Esc", "close")
         elif chip.startswith("site:"):
             rows, mode, foot = self.site_rows(f"{chip[5:]} {s}") if s else ["Type what to search for"], "", key_hints(
                 "Enter", "search", "Backspace", "all", "Esc", "close")
@@ -820,6 +821,8 @@ class Spotlight(Gtk.Application):
                                          + self.boost("app:" + a.id)))
         acts = []
         for a in self.actions:
+            if a[0].startswith("group:"):
+                continue
             said = match(q, palette.SAYS.get(a[0], ""))
             sc = max(match(q, a[2]), said * 0.7 if said >= 58 else 0)
             if sc:
@@ -1115,11 +1118,16 @@ class Spotlight(Gtk.Application):
                 pass
         self.search()
 
-    def action_rows(self, q):
+    def action_rows(self, q, group=None):
+        """The Actions list. Nothing typed: the main list (the "Settings…" and cat entries open
+        their own); typing searches everything. In a group's list, only that group."""
+        pool = ([a for a in self.actions if palette.group_of(a[0]) == group] if group else
+                [a for a in self.actions if not palette.group_of(a[0])] if not q else
+                [a for a in self.actions if not a[0].startswith("group:")])
         if not q:
-            return [self.action_row(a) for a in self.actions]
+            return [self.action_row(a) for a in pool]
         rows = []
-        for a in self.actions:
+        for a in pool:
             said = match(q, palette.SAYS.get(a[0], ""))
             sc = max(match(q, a[2]), said * 0.7 if said >= 58 else 0)
             if sc:
@@ -1625,7 +1633,8 @@ class Spotlight(Gtk.Application):
             self.content.append(pic)
         if not ans.get("text"):
             self.pv(q, "pv-title")
-            self.pv("No quick answer for this. Enter shows the search results.", "pv-sub")
+            self.pv("No quick answer for this. Shift+Enter asks Claude instead; Enter shows the search results.",
+                    "pv-sub")
         else:
             self.pv(ans["heading"] or q, "pv-title")
             lines = 24 if self.big else 6 if ans.get("img") else 11   # room left for the options below
@@ -1664,6 +1673,7 @@ class Spotlight(Gtk.Application):
                                    image=(w.get("thumbnail") or {}).get("source", ""))
             except (OSError, ValueError, IndexError, TypeError):
                 pass
+        GLib.idle_add(self.got_web, q, dict(ans))        # the text now; the picture and suggestions follow
         if ans["image"]:
             try:
                 req = urllib.request.Request(ans["image"], headers=UA)
@@ -1756,6 +1766,8 @@ class Spotlight(Gtk.Application):
             if k == "path":
                 r = self.file_row(r.data)
         elif k == "action":
+            if r.data[0].startswith("group:"):              # "Settings…", the cat's: their own list
+                return self.set_chip(r.data[0][6:])
             if r.data[0] in palette.CONFIRM:
                 self.confirming = r.data
                 return self.show_confirm()
@@ -1916,6 +1928,7 @@ class Spotlight(Gtk.Application):
             ans = self.ddg.get(r.data) or {}
             e.append((G["web"], "Search DuckDuckGo", lambda: self.activate(row), "Enter"))
             e.append((G["lucky"], "Go to the first result", lambda: self.activate(row, alt=True), "Ctrl+Enter"))
+            e.append((G["ask"], "Ask Claude", lambda: (self.ask_claude(r.data), self.close()), "Shift+Enter"))
             if ans.get("url"):
                 e.append((G["external"], f"Open on {ans.get('source') or 'the source'}",
                           lambda: (hypr_exec(["xdg-open", ans["url"]]), self.close())))
@@ -1994,7 +2007,8 @@ class Spotlight(Gtk.Application):
         if self.menu:
             return False
         if keyval == Gdk.KEY_BackSpace and self.chip and not self.entry.get_text():
-            self.set_chip("ssh" if self.chip in ("forward", "password") else None)
+            self.set_chip("ssh" if self.chip in ("forward", "password") else
+                          "actions" if self.chip in ("settings", "cat") else None)
             return True
         if keyval == Gdk.KEY_Escape and self.chip == "password":
             self.entry.set_text("")                       # a password never stays in the box
@@ -2043,6 +2057,10 @@ class Spotlight(Gtk.Application):
             self.move(1 if keyval in (Gdk.KEY_n, Gdk.KEY_j) else -1)
             return True
         if keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter):
+            r = self.selected()
+            if state & Gdk.ModifierType.SHIFT_MASK and r and r.kind == "web":   # Shift+Enter: ask Claude it
+                self.ask_claude(r.data)
+                return self.close() or True
             self.activate(self.target(), alt=ctrl)
             return True
         if keyval in (Gdk.KEY_Tab, Gdk.KEY_ISO_Left_Tab, Gdk.KEY_Menu):
