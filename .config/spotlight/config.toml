@@ -1,0 +1,4 @@
+# Spotlight (~/dev/personal/spotlight): only what differs from its defaults.
+# All the keys: config.example.toml in that repo.
+editor = "windsurf"
+file_manager = "dolphin"

@@ -283,7 +283,8 @@ terminal commands, mouse back/forward buttons in every app, battery and media on
   `$XDG_RUNTIME_DIR/spotlight.sock`. From this repo it uses the shared card look
   (`hypr/scripts/theme_css.py`), the command palette for its actions (`rofi/scripts/palette.py`),
   Ask Claude, the rofi menu style for SSH prompts, and its Hyprland rules (`spotlight` layer,
-  `spotlight-shell` window).
+  `spotlight-shell` window). Its settings (Windsurf for projects, Dolphin for folders):
+  `.config/spotlight/config.toml`; every key is in that repo's `config.example.toml`.
 - Pushes from this repo are checked for your private details: `.githooks/pre-push` (enabled by
   setup.sh) stops a push whose commits add any value from the gitignored
   `.config/hypr/snippets.local.toml` (email, phone…), without printing it. `git push --no-verify`
