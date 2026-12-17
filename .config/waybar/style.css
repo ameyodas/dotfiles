@@ -244,7 +244,7 @@ box:hover > #custom-notification {
 #custom-privacy.mic   { background: alpha(#e85428, 0.90); }
 #custom-privacy.muted { background: alpha(#78787e, 0.55); }
 
-/* busy-system pill (only shown at 85%+ CPU / memory / temperature): amber, a step below the REC pill */
+/* busy-system pill (only shown at 85%+ CPU / memory / temperature, or a nearly full disk): amber, a step below the REC pill */
 #custom-sysload {
     color: @fg;
     background: alpha(@amber, 0.70);

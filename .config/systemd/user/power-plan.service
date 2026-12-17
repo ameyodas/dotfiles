@@ -1,0 +1,12 @@
+[Unit]
+Description=Power plan: the charger sets the power mode, caffeine, refresh rate and lock time
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=%h/.local/bin/desk power-plan
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

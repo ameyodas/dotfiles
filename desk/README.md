@@ -18,7 +18,7 @@ between folders or change language without touching its callers. `desk --list` p
 
 | Command | What it does | Run by |
 |---|---|---|
-| [`caffeine`](actions/caffeine.sh) | Caffeine, three modes (swaync quick toggle cycles them; hypridle honours the inhibitors) | desk palette, waybar |
+| [`caffeine`](actions/caffeine.sh) | Caffeine, three modes and Auto (swaync quick toggle cycles them; hypridle honours the inhibitors) | desk palette, desk power-plan, waybar |
 | [`colour-pick`](actions/colour-pick.sh) | Color picker (Super+C): click any pixel, its hex code is copied to the clipboard, and a notification shows a swatch of the color. Esc cancels. | Super+C |
 | [`night-light`](actions/night-light.sh) | Night light (Spotlight action, swaync button, schedule): warmer screen colours via hyprsunset. | desk palette, nightlight-schedule.service, swaync, waybar |
 | [`ocr`](actions/ocr.sh) | Copy text from the screen (Super+X): select a region, its text is OCR'd (tesseract, English) and copied to the clipboard; the notification shows a preview. | Super+X, desk keybinds |
@@ -29,7 +29,7 @@ between folders or change language without touching its callers. `desk --list` p
 | [`screenshot`](actions/screenshot.sh) | Screenshot to the clipboard + ~/Pictures/Screenshots (Super+S / Print: region, Super+Shift+S / Shift+Print: full monitor). Replaces `hyprshot -m region --clipboard-only`. | Print, Shift+Print, Super+S, Super+Shift+S |
 | [`sound`](actions/sound.sh) | System sounds: one short sound per desktop event, from an installed sound theme. | desk battery-notify, desk osd, desk palette, desk record, desk screenshot, login, sound-events.service, swaync |
 | [`stash`](actions/stash.sh) | Window stash ("minimize"): Super+H hides the focused window, Super+Shift+H (or the bar pill) | Super+H, Super+Shift+H, desk window-menu, waybar |
-| [`system-monitor`](actions/system-monitor.sh) | System monitor drop-down (Super+Shift+Esc, or click the busy pill on the bar) | Super+Shift+Escape, waybar |
+| [`system-monitor`](actions/system-monitor.sh) | System monitor drop-down (Super+Shift+Esc, or click the busy pill on the bar) | Super+Shift+Escape, desk sysload |
 | [`voice`](actions/voice.sh) | Voice commands: hold Super+G, say what you want ("night light on", "next wallpaper", "open zen", "workspace three"), let go. Hex transcribes it (its HUD shows while you talk, | Super+G |
 | [`window-menu`](actions/window-menu.sh) | Window menu: click the window title in the middle of the bar (desk window-menu close: middle-click, closes it). | waybar |
 
@@ -57,6 +57,7 @@ between folders or change language without touching its callers. `desk --list` p
 | [`hot-corners`](daemons/hot-corners.py) | Hot corners: push the pointer into a screen corner and rest there briefly to run a keybind. | hot-corners.service |
 | [`mic-awake`](daemons/mic-awake.py) | Stay awake on calls: while any app is using the microphone (a Discord, Meet or Zoom call, a voice note), hold an idle lock, so hypridle doesn't dim, lock, blank or suspend the screen just because | mic-awake.service |
 | [`notify-digest`](daemons/notify-digest.py) | Notification digest: while Do Not Disturb is on, keep a tally of what came in (app and title, in memory only); when it goes off, send one summary like "While you were away: 6 Slack, | notify-digest.service |
+| [`power-plan`](daemons/power-plan.py) | Power plan: what the power mode and caffeine pills' Auto option does. On Auto, the charger decides. | power-plan.service |
 
 ## bar: waybar and lock-screen modules
 
@@ -67,7 +68,7 @@ between folders or change language without touching its callers. `desk --list` p
 | [`notifications`](bar/notifications.sh) | Notification bell for Waybar (custom/notification): swaync's live state, with a short tooltip (how many are waiting, Do Not Disturb) and the same hint line as the rest of the bar. | waybar |
 | [`power-profile`](bar/power-profile.sh) | Power mode pill for waybar (custom/power_profile), through D-Bus directly (~10 ms, where powerprofilesctl takes ~350 ms). | desk palette, waybar |
 | [`privacy`](bar/privacy.py) | Waybar privacy pill: shown only while an app is using the camera, the screen or the microphone. | waybar |
-| [`sysload`](bar/sysload.sh) | Busy-system pill for waybar: hidden normally, shows only what's over the limit (CPU, memory or CPU temperature at 85+). Click opens the btop drop-down. | waybar |
+| [`sysload`](bar/sysload.sh) | Busy-system pill for waybar: hidden normally, shows only what's over the limit (CPU, memory or CPU temperature at 85+, or a disk that's nearly full). | waybar |
 
 ## menus: rofi menus
 

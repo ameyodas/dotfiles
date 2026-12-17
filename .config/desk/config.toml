@@ -14,6 +14,19 @@ volume = 0.6           # 0–1
 low = 30               # %: "Battery low"
 critical = 15          # %: "Battery critically low" (stays on screen)
 
+[disk]                 # desk sysload: the busy pill on the bar also warns about a nearly full disk
+percent = 90           # % used: the pill shows the disk…
+min_free_gb = 10       # …or when less than this is left, whichever comes first
+critical = 97          # % used: one notification that stays on screen
+ignore = ""            # mount points to leave out, space-separated (e.g. "/mnt/backup")
+
+[power_plan]           # what Auto does on the power mode and caffeine pills (power-plan.service); keys left out = defaults
+# profile: performance / balanced / power-saver · caffeine: off / awake / always-on
+# lock: "late" = dim, lock and screen off ten minutes later · hz: the built-in screen's refresh rate
+plugged = { profile = "performance", caffeine = "awake", lock = "late" }
+battery = { profile = "balanced", caffeine = "off" }
+low     = { profile = "power-saver", caffeine = "off", hz = 60 }   # below [battery] low
+
 [hot_corners]          # hot-corners.service: a keybind, "exec:<command>", or "" for off
 top-left = "SUPER + CTRL + up"            # workspace overview
 top-right = "SUPER + N"                   # notification centre

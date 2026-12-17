@@ -9,8 +9,10 @@ cy = Window.GetY() + Window.GetHeight() / 2;
 
 // Layout. The logo (128 px) is a triangle, so its weight sits low: its centre of mass is 10 px
 // below the middle of its box. The box is centred 30 px above the screen's middle, which puts that
-// weight a little above centre, where the eye expects it. The spinner (16 px) hangs below with a
-// wide gap, small enough that the logo stays the one thing you see.
+// weight a little above centre, where the eye expects it. The spinner (24 px) hangs below with a
+// wide gap, small enough that the logo stays the one thing you see. Its image is 29 px, an odd size:
+// Image.Rotate turns around pixel (width / 2), which is the ring's exact middle only when the width
+// is odd (an even-sized ring turns around a point half a pixel off and wobbles).
 logo.image = Image("logo.png");
 logo.sprite = Sprite(logo.image);
 logo_cy = cy - 30;
@@ -21,7 +23,7 @@ logo.sprite.SetOpacity(0);
 ring.image = Image("ring.png");
 ring.sprite = Sprite(ring.image);
 ring_cy = logo_bottom + 72;
-ring.sprite.SetPosition(cx - ring.image.GetWidth() / 2, ring_cy - ring.image.GetHeight() / 2, 10);
+ring.sprite.SetPosition(Math.Int(cx - ring.image.GetWidth() / 2), Math.Int(ring_cy - ring.image.GetHeight() / 2), 10);
 ring.sprite.SetOpacity(0);
 
 frame = 0;

@@ -117,8 +117,8 @@ def entries():
     rows = [
         ("nightlight", "", "Night light", on_off(st["night"]), f"{DESK} night-light"),
         ("dnd", "", "Do not disturb", on_off(st["dnd"]), "swaync-client -d -sw"),
-        ("caffeine", "", "Caffeine (next mode, then off)", st["caffeine"].replace("-", " "), f"{DESK} caffeine next"),
-        ("profile", "", "Power profile (next)", profile, f"{DESK} power-profile next"),
+        ("caffeine", "", "Caffeine (next: awake, always on, auto, off)", st["caffeine"].replace("-", " "), f"{DESK} caffeine next"),
+        ("profile", "", "Power profile (next: performance, balanced, eco, auto)", profile, f"{DESK} power-profile next"),
         ("bluetooth", "", "Bluetooth", on_off(st["bt"]),
          "sh -c 'if bluetoothctl show | grep -q \"Powered: yes\"; then bluetoothctl power off; else bluetoothctl power on; fi'"),
         ("wifi", "", "Wi-Fi networks", "", f"{DESK} wifi"),

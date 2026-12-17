@@ -49,7 +49,7 @@
         "tooltip": true
     },
 
-    // Caffeine: Off / Awake (no sleep) / Always On (screen stays on). Click cycles, right-click turns it off.
+    // Caffeine: Off / Awake (no sleep) / Always On (screen stays on) / Auto (the charger decides). Click cycles, right-click turns it off.
     // caffeine.sh signals waybar (RTMIN+8) whenever the mode changes.
     "custom/caffeine": {
         "exec": "~/.local/bin/desk caffeine waybar",
@@ -61,12 +61,14 @@
         "tooltip": true
     },
 
-    // Busy-system pill: hidden until CPU, memory or CPU temperature reaches 85. Click for btop.
+    // Busy-system pill: hidden until CPU, memory or CPU temperature reaches 85, or a disk is nearly full
+    // ([disk] in ~/.config/desk/config.toml). Click: btop, or tidy when it's a disk · right-click: disk usage
     "custom/sysload": {
         "exec": "~/.local/bin/desk sysload",
         "return-type": "json",
         "interval": 3,
-        "on-click": "~/.local/bin/desk system-monitor",
+        "on-click": "~/.local/bin/desk sysload click",
+        "on-click-right": "~/.local/bin/desk sysload usage",
         "tooltip": true
     },
 
@@ -204,7 +206,8 @@
     },
     
     // Power mode: leaf (Eco) / half-filled circle (Bal) / rocket (Perf), picked by the script's "alt".
-    // Click: next mode · scroll up: more power, down: less
+    // Auto (the fourth mode): "Auto" with the icon of the mode the charger picked (desk power-plan).
+    // Click: next mode (Perf, Bal, Eco, Auto) · scroll up: more power, down: less
     "custom/power_profile": {
         "exec": "~/.local/bin/desk power-profile status",
         "return-type": "json",
@@ -214,8 +217,8 @@
         "signal": 11,
         "tooltip": true,
         "on-click": "~/.local/bin/desk power-profile next",
-        "on-scroll-up": "~/.local/bin/desk power-profile next up",
-        "on-scroll-down": "~/.local/bin/desk power-profile next down"
+        "on-scroll-up": "~/.local/bin/desk power-profile up",
+        "on-scroll-down": "~/.local/bin/desk power-profile down"
     },
 
     "tray": {
