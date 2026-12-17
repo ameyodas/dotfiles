@@ -1,0 +1,75 @@
+#!/bin/bash
+# desk: runs the desktop's scripts by name, wherever they live in this folder.
+#   desk NAME [ARGS]    run NAME: <group>/NAME.sh, <group>/NAME.py, <group>/NAME, or the package <group>/NAME/
+#   desk --list         every command with its group and what it does
+#   desk --names        just the names (fish completion)
+#   desk --path NAME    the file NAME runs
+#   desk --check        lint and check every script (lib/check.py; the pre-push hook runs it)
+#   desk --index        rewrite desk/README.md, the list of commands and what runs them
+# Keybinds, the bar, swaync, systemd units and the scripts themselves call `desk NAME`, never a
+# file path, so a script can move or be rewritten in another language without touching its callers.
+# Groups: actions (one-shots on keys), apps (GTK windows and cards), daemons (always-running
+# services), bar (waybar and lock-screen modules), menus (rofi), theme (wallpaper colours), tools
+# (commands you type). lib/ is shared code, not commands.
+DESK_HOME=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")
+export DESK_HOME DESK="$DESK_HOME/desk" PATH="$DESK_HOME:$PATH"   # scripts call each other as `desk NAME`
+export PYTHONPATH="$DESK_HOME/lib${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONPYCACHEPREFIX="${XDG_CACHE_HOME:-$HOME/.cache}/desk/pycache"   # no __pycache__ in the repo
+KINDS=(actions apps daemons bar menus theme tools)
+
+# NAME -> its file (first match; names are unique across groups, `desk --list` warns if not)
+locate() {
+    local g f
+    for g in "${KINDS[@]}"; do
+        for f in "$DESK_HOME/$g/$1.sh" "$DESK_HOME/$g/$1.py" "$DESK_HOME/$g/$1"; do
+            if [ -f "$f" ] || [ -f "$f/__main__.py" ]; then echo "$f"; return 0; fi
+        done
+    done
+    return 1
+}
+
+# every command: group <tab> name <tab> file
+commands() {
+    local g f n
+    for g in "${KINDS[@]}"; do
+        for f in "$DESK_HOME/$g"/*; do
+            n=$(basename "$f"); n=${n%.sh}; n=${n%.py}
+            case "$n" in _*|*.md|*.tsv|*.svg|*.toml) continue ;; esac
+            if [ -d "$f" ]; then [ -f "$f/__main__.py" ] || continue; fi
+            printf '%s\t%s\t%s\n' "$g" "$n" "$f"
+        done
+    done
+}
+
+# the first line of a file's header: a Python docstring or the first comment after the shebang
+summary() {
+    local f=$1
+    [ -d "$f" ] && f="$f/__main__.py"
+    awk 'NR == 1 && /^#!/ { next }
+         /^"""/ { sub(/^"""/, ""); sub(/""".*/, ""); print; exit }
+         /^# / { sub(/^# /, ""); print; exit }
+         /^[^#]/ && !/^$/ { exit }' "$f"
+}
+
+case "$1" in
+    ""|-h|--help)
+        sed -n '2,13p' "$DESK" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --names) commands | cut -f2; exit 0 ;;
+    --check) exec python3 "$DESK_HOME/lib/check.py" check ;;
+    --index) exec python3 "$DESK_HOME/lib/check.py" index ;;
+    --path) locate "$2" || { echo "desk: no command '$2'" >&2; exit 1; }; exit 0 ;;
+    --list)
+        commands | while IFS=$'\t' read -r g n f; do printf '%-8s %-18s %s\n' "$g" "$n" "$(summary "$f")"; done
+        dup=$(commands | cut -f2 | sort | uniq -d)
+        [ -z "$dup" ] || echo "desk: these names are in more than one group: $dup" >&2
+        exit 0 ;;
+esac
+
+name=$1; shift
+f=$(locate "$name") || { echo "desk: no command '$name' (desk --list shows them)" >&2; exit 127; }
+if [ -d "$f" ]; then exec python3 "$f" "$@"; fi
+case "$f" in
+    *.py) exec python3 "$f" "$@" ;;
+    *.sh) exec bash "$f" "$@" ;;
+    *) exec "$f" "$@" ;;
+esac

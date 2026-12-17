@@ -1,5 +1,5 @@
 # Yazi's colours come from the wallpaper: flavors/wal.yazi/flavor.toml, regenerated on every
-# walset by ~/.config/hypr/scripts/wal-yazi.py (run it by hand after editing it). Anything set
+# walset by ~/.local/bin/desk theme-yazi (run it by hand after editing it). Anything set
 # here wins over the flavor.
 
 [flavor]

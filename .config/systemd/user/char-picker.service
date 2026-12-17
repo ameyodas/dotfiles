@@ -4,7 +4,7 @@ PartOf=graphical-session.target
 After=graphical-session.target
 
 [Service]
-ExecStart=/usr/bin/python3 %h/.config/hypr/scripts/char-picker.py
+ExecStart=%h/.local/bin/desk char-picker
 Restart=on-failure
 RestartSec=3
 # a restart stops only this, not the wl-copy holding what it pasted or copied (that would empty the clipboard)

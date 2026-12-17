@@ -1,7 +1,7 @@
 /* Every rofi menu's look. The values (@glass, @r-panel, @font-ui, ...) come from the desktop's
    design values, tinted by the wallpaper: ~/.cache/theme/rofi.rasi, written by
-   hypr/scripts/wal-theme.py (edit TOKENS there). Menus only set what's theirs: width, rows,
-   a header line; bar menus also their place under the pill (scripts/menu-lib.sh). */
+   desk/theme/theme-design.py (edit TOKENS there). Menus only set what's theirs: width, rows,
+   a header line; bar menus also their place under the pill (desk/lib/menu-lib.sh). */
 @import "~/.cache/theme/rofi.rasi"
 
 * {
@@ -27,7 +27,7 @@ window {
     border-color: @edge;
     border-radius: @r-panel;
     background-color: @glass;
-    /* light on the top edge (literal: rofi takes no @variables inside a gradient; wal-theme.py sheen) */
+    /* light on the top edge (literal: rofi takes no @variables inside a gradient; theme-design.py sheen) */
     background-image: linear-gradient(to bottom, rgba(255,255,255,0.06), transparent, transparent);
     transparency: "real";
 }

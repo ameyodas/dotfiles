@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Stops a push that would publish your private details.
+"""Stops a push that would publish your private details, or scripts that `desk --check` finds broken.
 
 Checks every line the pushed commits add, and their messages, for the values in the gitignored
 .config/hypr/snippets.local.toml (your email, phone, address...). Phone numbers match with or
 without spaces and dashes. It never prints the value, only which snippet it was and where.
+It also runs `desk --check` on the working tree (lint, syntax, stale paths, unknown `desk NAME`
+calls, desk/README.md up to date) and stops the push if it finds a problem.
 Wired up by setup.sh (git config core.hooksPath .githooks). Skip once: git push --no-verify."""
 import os
 import re
@@ -39,7 +41,17 @@ def git(*args):
     return subprocess.run(["git", *args], capture_output=True, text=True, errors="replace").stdout
 
 
+def desk_check():
+    r = subprocess.run([os.path.join(ROOT, "desk", "desk"), "--check"], capture_output=True, text=True)
+    if r.returncode:
+        print(r.stdout + r.stderr, file=sys.stderr, end="")
+        print("Push stopped: fix the above (desk --index rewrites desk/README.md), or push with --no-verify.", file=sys.stderr)
+    return r.returncode == 0
+
+
 def main():
+    if os.path.exists(os.path.join(ROOT, "desk", "desk")) and not desk_check():
+        return 1
     checks = private()
     if not checks:
         return 0

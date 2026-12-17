@@ -10,7 +10,7 @@ hl.config({
             ignore_opacity    = true,
             popups            = true, -- right-click menus get the same blur
             -- glass keeps the colour behind it instead of washing to grey (every blurred menu,
-            -- panel and card: the design values' light glass relies on it, hypr/scripts/wal-theme.py)
+            -- panel and card: the design values' light glass relies on it, desk/theme/theme-design.py)
             vibrancy          = 0.2,     -- Hyprland default 0.17; 0.35 was too much
             vibrancy_darkness = 0.0,
         },
@@ -35,7 +35,7 @@ end
 hl.layer_rule({ match = { namespace = "swaync-control-center" }, animation = "slide top" })
 
 -- Screenshot region picker (slurp): fade in/out instead of sliding from the top.
--- The image itself is captured before the picker appears (scripts/screenshot-region.sh),
+-- The image itself is captured before the picker appears (desk/actions/screenshot.sh),
 -- so the fade never ends up in the screenshot.
 hl.layer_rule({ match = { namespace = "^selection$" }, animation = "fade" })
 -- hyprpicker's frozen frame must appear/disappear instantly (it looks identical to the screen)
@@ -43,14 +43,14 @@ hl.layer_rule({ match = { namespace = "^hyprpicker$" }, no_anim = true })
 
 -- Desktop system-usage widget (sysmon-widget.py): fade in, no slide
 hl.layer_rule({ match = { namespace = "sysmon" }, animation = "fade" })
--- Shelf (hypr/scripts/shelf.py) slides in from the right edge
+-- Shelf (desk/apps/shelf.py) slides in from the right edge
 hl.layer_rule({ match = { namespace = "^shelf$" }, animation = "slide right" })
 -- Every card and menu (rofi, Spotlight, characters, projects, Alt+Tab, clipboard, wallpapers,
 -- Ask Claude) rises from the bottom and settles; the motion itself is layersIn/Out (animations.lua).
 hl.layer_rule({ match = { namespace = "^(rofi|spotlight|chars|projects|snappy-switcher|clipboard|wallpapers|ask|keybinds)$" },
                 animation = "slide bottom" })
 -- ...except rofi menus opened from a bar pill: they drop down from the bar. rofi has one layer
--- name for every menu, so this rule is off until a bar menu opens: rofi/scripts/menu-lib.sh turns
+-- name for every menu, so this rule is off until a bar menu opens: desk/lib/menu-lib.sh turns
 -- it on just before (hyprctl dispatch 'function() rofi_from_bar:set_enabled(true) end') and off after.
 rofi_from_bar = hl.layer_rule({ match = { namespace = "^rofi$" }, animation = "slide top", enabled = false })
 -- The cards' invisible click-catchers (a click outside closes the card) never animate, and nor

@@ -1,10 +1,10 @@
--- Command palette (Spotlight's ">" actions, ~/.config/rofi/scripts/palette.py): every keybind plus
+-- Command palette (Spotlight's ">" actions, ~/.local/bin/desk palette): every keybind plus
 -- toggles and actions that have no key, searchable by name.
 --
 -- So the palette can run a keybind exactly as pressing it would (dispatchers and Lua functions
 -- included, not only commands), hl.bind is wrapped here to remember each bind's action by its
 -- key. The palette then runs:  hyprctl dispatch 'require("modules.palette").run("SUPER + v")'
--- Keys are matched in one spelling (canon below; rofi/scripts/binds.py writes the same), so
+-- Keys are matched in one spelling (canon below; desk/lib/hypr_binds.py writes the same), so
 -- "SHIFT + SUPER + V" and "SUPER + SHIFT + v" are the same bind.
 -- Binds inside submaps (e.g. the overview's arrow keys) are left out.
 -- Must be required before modules.binds.
@@ -67,7 +67,7 @@ end
 
 -- short on-screen message: the dynamic island if it runs, else swayosd, else a notification
 local function popup(msg, icon)
-    hl.exec_cmd(string.format("~/.config/hypr/scripts/osd.py message \"%s\" %s", msg, icon))
+    hl.exec_cmd(string.format("~/.local/bin/desk osd message \"%s\" %s", msg, icon))
 end
 
 -- The keybind's own action (a dispatcher or a function), for hl.dispatch.

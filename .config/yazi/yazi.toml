@@ -1,5 +1,5 @@
 # Yazi, the terminal file manager.
-#   colours: from the wallpaper, flavors/wal.yazi (written by hypr/scripts/wal-yazi.py on every walset)
+#   colours: from the wallpaper, flavors/wal.yazi (written by desk/theme/theme-yazi.py on every walset)
 #   keys:    keymap.toml          plugins: init.lua, installed from package.toml (ya pkg install)
 
 [mgr]

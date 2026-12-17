@@ -1,5 +1,5 @@
 @import 'colors.css';
-@import url("../../.cache/theme/gtk3.css");   /* the design values (hypr/scripts/wal-theme.py) */
+@import url("../../.cache/theme/gtk3.css");   /* the design values (desk/theme/theme-design.py) */
 
 /* ── Glass right-click menus ─────────────────────────────────────────────────
    Translucent and rounded; Hyprland blurs what's behind them (decoration.blur.popups).
@@ -35,7 +35,7 @@ menu separator, .menu separator { background-color: @line; min-height: 1px; marg
 menu check, menu radio { color: @fg; }
 
 /* ── Selected rows: a soft tint, like Darkly's in Qt apps ────────────────────
-   The selection colour is the wallpaper accent (hypr/scripts/wal-qt.py -> colors.css). Breeze GTK
+   The selection colour is the wallpaper accent (desk/theme/theme-qt.py -> colors.css). Breeze GTK
    fills selected rows with it solid; blend it into the list instead, and keep the text colour. */
 list row:selected, row:selected, treeview.view:selected, iconview:selected, flowboxchild:selected {
     background-color: mix(@theme_selected_bg_color_breeze, @theme_base_color_breeze, 0.42);

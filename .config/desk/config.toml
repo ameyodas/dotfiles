@@ -1,0 +1,26 @@
+# The desktop scripts' settings (desk/, run as `desk NAME`). One [section] per script; every key
+# is optional, and a missing one means the default written here. Most take effect the next time
+# the script runs; for a service, restart it (e.g. systemctl --user restart hot-corners).
+
+[night_light]          # desk night-light: warmer screen colours (hyprsunset)
+temperature = 4500     # Kelvin; lower = warmer, 6500 = neutral
+from = "19:00"         # the schedule (nightlight-schedule.timer): on from…
+until = "07:00"        # …until; a manual toggle holds until the next of these
+
+[sound]                # desk sound: system sounds
+volume = 0.6           # 0–1
+
+[battery]              # battery-notify.service
+low = 30               # %: "Battery low"
+critical = 15          # %: "Battery critically low" (stays on screen)
+
+[hot_corners]          # hot-corners.service: a keybind, "exec:<command>", or "" for off
+top-left = "SUPER + CTRL + up"            # workspace overview
+top-right = "SUPER + N"                   # notification centre
+bottom-left = "exec:~/.local/bin/spotlight"
+bottom-right = ""
+dwell_ms = 150         # rest this long in the corner; just passing through does nothing
+cooldown = 1.0         # seconds before the same corner can fire again
+
+[notify_digest]        # notify-digest.service
+min_dnd = 60           # seconds of Do Not Disturb before a digest is worth sending

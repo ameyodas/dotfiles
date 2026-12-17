@@ -58,12 +58,14 @@ checklist; type numbers to toggle them, Enter to continue:
 | Terminal dev tools | tmux, Neovim, yazi, atuin, WezTerm (+ their plugins) |
 | Zen / limusic / Windsurf | the apps behind Super+Z, Super+M and Spotlight's projects |
 | Workspace overview | Super+Ctrl+↑: every workspace with live previews; drag windows between them (Hyprspace, built by `hyprpm`) |
-| System sounds | notifications, volume ticks, screenshot shutter, recording, charger, USB devices, low battery, login; Ocean theme; quiet in do-not-disturb; on/off and theme in the command palette (`hypr/scripts/sound.sh`) |
+| System sounds | notifications, volume ticks, screenshot shutter, recording, charger, USB devices, low battery, login; Ocean theme; quiet in do-not-disturb; on/off and theme in the command palette (`desk/actions/sound.sh`) |
 | Deep clean | `tidy` in a terminal: one area at a time (package cache, orphans, AUR builds, unused Flatpaks, journal, crash dumps, dev caches like uv/pip/npm/Go/Cargo, browser caches, thumbnails, the biggest other caches, Docker, trash, broken links), shows the size, asks first; `--dry-run` changes nothing, ends with where your space goes (`.local/bin/tidy`) |
-| Docker tray | a monochrome Docker whale in the tray, only while containers run (orange dot: one is unhealthy or restarting). Right-click: containers grouped by Compose project, each with its ports to open, logs, shell, live stats, pause, restart, stop, copy name/ID; whole-project logs, restart, stop; stopped containers to start or remove; stop all, lazydocker, Docker clean-up (`hypr/scripts/docker-tray.py`). Works with Docker started on demand (`docker.socket`): the tray never wakes Docker itself |
-| Glass look for KDE apps | Qt / KDE apps (Dolphin, Kate, Okular, …) use the **Darkly** style (`seed/.config/darklyrc`): 10px corners like the windows, translucent menus, toolbars and tab bars, a glass Dolphin sidebar and view with solid text; pictures and video stay solid. Their colours follow the wallpaper (`hypr/scripts/wal-qt.py`, see Notes): neutral greys, and a grey accent (selection, focus rings, checkboxes, links). Tweak it in Darkly Settings (`darkly-settings6`). GTK 3 and the tray's menus get the same glass from `seed/.config/gtk-3.0/gtk.css`; Hyprland blurs behind them all |
+| Docker tray | a monochrome Docker whale in the tray, only while containers run (orange dot: one is unhealthy or restarting). Right-click: containers grouped by Compose project, each with its ports to open, logs, shell, live stats, pause, restart, stop, copy name/ID; whole-project logs, restart, stop; stopped containers to start or remove; stop all, lazydocker, Docker clean-up (`desk/apps/docker-tray.py`). Works with Docker started on demand (`docker.socket`): the tray never wakes Docker itself |
+| Glass look for KDE apps | Qt / KDE apps (Dolphin, Kate, Okular, …) use the **Darkly** style (`seed/.config/darklyrc`): 10px corners like the windows, translucent menus, toolbars and tab bars, a glass Dolphin sidebar and view with solid text; pictures and video stay solid. Their colours follow the wallpaper (`desk/theme/theme-qt.py`, see Notes): neutral greys, and a grey accent (selection, focus rings, checkboxes, links). Tweak it in Darkly Settings (`darkly-settings6`). GTK 3 and the tray's menus get the same glass from `seed/.config/gtk-3.0/gtk.css`; Hyprland blurs behind them all |
 | Headphone handoff | Bluetooth headphones take the sound the moment they connect (playing audio moves over); when they disconnect, all media pauses so nothing carries on out of the speakers (which stay muted while the headphones are the output, so there's no blip). HDMI and docks are left alone; switch off in the command palette |
 | Notification digest | after Do Not Disturb (on for a minute or more), one notification sums up what came in, by app with each app's latest title (“While you were away: 6 Slack, 2 Mail”); Open shows the notification centre. Nothing is kept on disk; switch off in the command palette |
+| Night light schedule | the screen turns warm (4500 K, hyprsunset) at 19:00 and back at 07:00; switching it by hand holds until the next change-over. Times and warmth at the top of `desk/actions/night-light.sh` |
+| Stay awake on calls | while any app uses the microphone (a Discord, Meet or Zoom call), the screen doesn't dim, lock, blank or suspend; the idle timers resume when the mic is let go (`mic-awake.py`, an idle inhibitor hypridle honours) |
 | Hot corners | rest the pointer in a corner: overview (top-left), notification centre (top-right), Spotlight (bottom-left); never in fullscreen; switch off in the command palette |
 | Pallas cat | its own package, [manul](https://github.com/ameyodas/manul): setup.sh clones it to `~/dev/personal/manul` and runs its `install.sh` (links `~/.local/bin/manul` and `manul.service`); this repo only wires it in (hypridle, Hyprland rules, palette and voice). A small, fat pixel Pallas cat that lives on workspace 5, on top of your windows: walks their top edges, hops between them, falls when its window closes, sits and washes its face, yawns, loafs, naps with its tail as a scarf when you're away (hypridle) and wakes with a stretch; perks up at notifications, bobs to music, its eyes follow the pointer around the screen. Hover to make it happy and see a little card with its name, mood and the weather; click to pet (three quick pets: belly up); drag to carry it, fling it and it flies, bonks off the screen edges and lands dizzy. It rides a window you move (bracing itself) and falls with a "!" when its window closes. Now and then a moth flutters in: it stalks, wiggles, pounces, and usually misses. Weather (Open-Meteo, your timezone's city or one you set): puffs up in the cold, goes under a window in rain or snow, flops flat in the heat. Say "(its name), come here" by voice: come, treat, play, nap, wake up, pet, moth. Hidden in fullscreen and while screen sharing; on/off in the command palette (`MANUL_WORKSPACE` to move a test cat). Right-click it (or "Pallas cat settings" in the palette) for its settings: live preview and moods, pet / come here / treat / nap / hide, which workspaces or follow you, energy, sleep, reactions, quiet hours, hiding in calls, size, coats (classic, winter, seasonal, wallpaper), collar, Santa hat, play chase and tricks, its name, stats and diary (`manul settings`) |
 | SDDM login screen | Glass theme: same blurred wallpaper, clock and password pill as the lock screen. Untick if you use another login manager |
@@ -89,20 +91,18 @@ Then reboot, pick **Hyprland** at the login screen, and press **Super+/** for ev
 ```
 dotfiles/
 ├── .config/            linked into ~/.config, one symlink per entry
-│   ├── hypr/           Hyprland (hyprland.lua + modules/), hyprlock, hypridle, scripts/
-│   │   └── scripts/    the widgets and helpers; shared by many of them:
-│   │                     wal-theme.py   the design values (glass, corners, fonts, widths), per wallpaper
-│   │                     theme_css.py   the GTK look: Theme, LayerCard (cards), popover_menu, key_hints
-│   │                     layer_shell.py loads gtk4-layer-shell for the layer widgets
-│   │                     paste.sh       pastes into the app you were in (picker, snippets, clipboard)
+│   ├── hypr/           Hyprland (hyprland.lua + modules/), hyprlock, hypridle, keybinds.json
+│   ├── desk/           config.toml: the scripts' settings (night light, sounds, battery, hot corners…)
 │   ├── waybar/  swaync/  swayosd/  rofi/        bar, notification centre, OSD, bar menus
-│   │                   (rofi/scripts/menu-lib.sh: the shared menu rows, sizes, place, confirm step)
 │   ├── kitty/  fish/  starship.toml  tmux/  nvim/  yazi/  btop/  fastfetch/  wezterm/  …
 │   ├── herdr-app/  herdr-core/   Herdr: glass layout, settings, shell (the rest is Herdr's own
-│   │                   state, ignored by herdr-app/.gitignore; its theme is generated by wal-herdr.py)
+│   │                   state, ignored by herdr-app/.gitignore; its theme is generated by theme-herdr.py)
 │   ├── systemd/user/   user services (linked file by file)
 │   └── environment.d/  session environment (GTK_THEME)
-├── .local/bin/         scripts on $PATH: walset, tidy, snip, bluetooth-toggle (this repo is their only home)
+├── desk/               every script of the desktop, run as `desk NAME` (see desk/README.md):
+│   ├── actions/  apps/  daemons/  bar/  menus/  theme/  tools/     by what they are
+│   ├── lib/            shared code: desklib (paths, settings), theme_css (the card look), menu-lib.sh…
+│   └── desk            the dispatcher: ~/.local/bin/desk (walset, tidy, snip get their own names)
 ├── .local/share/icons/ icons the bar asks for by name (the tray's music note)
 ├── seed/               theme files that are copied, not linked (see below)
 ├── packages/           pacman.txt, aur.txt, flatpak.txt: everything the desktop needs
@@ -120,13 +120,20 @@ icon) are *copied* instead: nwg-look, KDE and GTK rewrite those files by replaci
 apps write their own entries into `~/.config/autostart`, which would silently turn a symlink back
 into a plain file. Change the theme with nwg-look, then copy the files back into `seed/` to keep them.
 
+**Scripts.** Everything that runs (widgets, cards, menus, bar modules, services, the theme
+writers) is in `desk/`, grouped by what it is, and runs as `desk NAME`: keybinds, the bar, swaync,
+units and the scripts themselves never use a file path, so a script can move or be rewritten without
+touching its callers. [desk/README.md](desk/README.md) lists every command, what it does and what
+runs it (generated: `desk --index`); `desk --list` prints the same. `desk --check` lints them all,
+and the pre-push hook runs it. Their settings are in `.config/desk/config.toml`.
+
 **Generated, not stored.** Colours live in `~/.cache/wal/` and are regenerated from the
 wallpaper by `walset` (Super+W), which also writes the window-border tint
-(`hypr/scripts/wal-border.py`), the Qt / GTK colour scheme (`hypr/scripts/wal-qt.py`), the
-design values every menu, card and panel reads (`hypr/scripts/wal-theme.py` -> `~/.cache/theme/`,
+(`desk/theme/theme-border.py`), the Qt / GTK colour scheme (`desk/theme/theme-qt.py`), the
+design values every menu, card and panel reads (`desk/theme/theme-design.py` -> `~/.cache/theme/`,
 also made at login) and the lock-screen wallpaper. Step 8 of the setup creates them
 the first time. The bar's Wi-Fi signal and volume-level icons are a small font (`~/.local/share/fonts/WifiLevels.ttf`)
-built from Tabler's Wi-Fi and speaker icons by `waybar/scripts/build-wifi-font.py`; step 7 builds it.
+built from Tabler's Wi-Fi and speaker icons by `desk/theme/wifi-font.py`; step 7 builds it.
 
 **Icons.** Everything outside the terminal draws its icons from [Tabler](https://tabler.io/icons)
 (`ttf-tabler-icons`): the bar, notification centre, rofi menus, the island, the widgets, the lock and
@@ -145,7 +152,7 @@ relative to its own file.
 | Keys | |
 |---|---|
 | Super+Space | Spotlight. Nothing typed: your pinned apps as a row of icons (Ctrl+1-9; pin or unpin from an app's options), recent picks (Delete removes one, Clear beside the heading empties it), then all apps A to Z. Typing: one list of apps (an open one says "Switch to"), files and actions, ranked by what you pick; `=` calculator (qalc), `>` actions (set-once settings and the cat's commands sit behind "Settings…" and the cat's own entry; typing still finds them), `!` a shell command in a floating terminal, `~` or `/` browse folders (Tab completes), `?` ask Claude, `@` search a site (`@yt`, `@gh`, `@w`, `@maps`, `@r`, `@aw`, `@aur`; `@` and a space: the web only), `#` projects, `ssh ` hosts (each prefix becomes a chip in the box; Backspace on an empty box leaves it), and a DuckDuckGo row (first when nothing here matches well) with DuckDuckGo's or Wikipedia's answer, a picture and suggestions; Ctrl+Enter on it goes to the first result, Shift+Enter asks Claude instead. A preview on the right (images, video, PDF, text, folders; Shift+Space makes it big) with what you can do with the row at its foot (the same list as Tab or a right-click); Esc clears then closes |
-| Super+. | characters: emoji (with a remembered skin tone), kaomoji (`hypr/scripts/chars/kaomoji.tsv`, add your own), symbols (arrows, maths, currency, typography, keyboard keys, Greek, marks, box drawing) and any Unicode character by name; recent first, type to search; Enter puts it into the app you were in (pasted, so Slack and other Chromium apps take emoji; your clipboard comes back), Shift+Enter copies |
+| Super+. | characters: emoji (with a remembered skin tone), kaomoji (`desk/apps/chars/kaomoji.tsv`, add your own), symbols (arrows, maths, currency, typography, keyboard keys, Greek, marks, box drawing) and any Unicode character by name; recent first, type to search; Enter puts it into the app you were in (pasted, so Slack and other Chromium apps take emoji; your clipboard comes back), Shift+Enter copies |
 | Super+Enter / Super+` | terminal / drop-down terminal |
 | Super+arrows / Super+Ctrl+←→ | focus windows / previous or next workspace |
 | 3-finger swipe ←→ | previous / next workspace (touchpad) |
@@ -184,12 +191,12 @@ these hints.
 | Item | Click | Right-click | Scroll | Middle-click |
 |---|---|---|---|---|
 | Wi-Fi | networks menu | connections | | |
-| Bluetooth | devices menu (`rofi/scripts/bluetooth.sh`): connect / disconnect, battery, off | KDE Bluetooth settings | | |
+| Bluetooth | devices menu (`desk/menus/bluetooth.sh`): connect / disconnect, battery, off | KDE Bluetooth settings | | |
 | Battery | time left | | | |
 | Power mode | next mode | | up: more power, down: less | |
 | Caffeine | next mode | off | | |
 | Brightness | night light | night light | brightness | |
-| Volume | mute | sound menu (`rofi/scripts/audio.sh`): output, microphone, settings | volume | |
+| Volume | mute | sound menu (`desk/menus/audio.sh`): output, microphone, settings | volume | |
 | Notifications | centre | Do Not Disturb | | clear all |
 | Clock | the date as well | the whole year | month | back to today |
 | Window title (app icon, title, dimmed app name) | window menu (float, pin, move, hide, close) | | | close the window |
@@ -210,28 +217,28 @@ terminal commands, mouse back/forward buttons in every app, battery and media on
   one of their kind (`-h string:x-canonical-private-synchronous:<kind>`); critical ones stay.
 - Launcher-like tools are cards, not windows: Spotlight, characters, projects, clipboard (Super+V),
   wallpapers (Super+W), Ask Claude (Super+A) and the keyboard window (Super+/) are overlay layers made by
-  `hypr/scripts/theme_css.LayerCard`: the same frame, place, motion and click-outside-closes.
+  `desk/lib/theme_css.LayerCard`: the same frame, place, motion and click-outside-closes.
 - Every menu and card behaves the same: its key (or bar pill) again closes it; Esc clears the
   search, then goes back, then closes; Enter is the main action, Ctrl+Enter the alternative,
   Shift+Enter copies; right-click or the Menu key shows the options (`theme_css.popover_menu`);
   a click outside closes it (rofi too: Spotlight puts a click-catcher under an open rofi menu);
   search is fuzzy; footers read "Enter open  ·  Esc close"; what can't be undone (shut down,
   restart, log out, closing a window, forgetting a network, deleting a note) asks once more with
-  the action in red or Cancel (`confirm` in `rofi/scripts/menu-lib.sh`), and Clear all / removing
+  the action in red or Cancel (`confirm` in `desk/lib/menu-lib.sh`), and Clear all / removing
   a wallpaper need a second press.
-- One set of design values for every menu, card and panel: `hypr/scripts/wal-theme.py` (TOKENS:
+- One set of design values for every menu, card and panel: `desk/theme/theme-design.py` (TOKENS:
   glass and border alphas, the 18 / 12 / 8 corner scale, fonts and sizes, the 680 search and 440
   quick widths, where cards sit, the one amber and red). On each wallpaper change `walset` runs it
   and it writes them tinted by the wallpaper to `~/.cache/theme/` (rofi variables, GTK 4 and GTK 3
   stylesheets) plus the Alt+Tab theme. rofi (`rofi/theme.rasi`), the GTK widgets
-  (`hypr/scripts/theme_css.py`), waybar, swaync and app menus read them. Menus opened from a bar
-  pill drop down under it (`MENU_FROM_BAR=1`, `rofi/scripts/menu-lib.sh`); the rest sit where
+  (`desk/lib/theme_css.py`), waybar, swaync and app menus read them. Menus opened from a bar
+  pill drop down under it (`MENU_FROM_BAR=1`, `desk/lib/menu-lib.sh`); the rest sit where
   Spotlight does.
 - Hyprland reads `hypr/hyprland.lua` and `hypr/modules/*.lua` (0.57's Lua config). The old hyprlang
   `.conf` files are gone; they're in the git history before v1.12.0.
 - tmux plugins aren't stored here; step 12 installs TPM, which fetches them.
-- Qt / KDE and GTK colours follow the wallpaper: `hypr/scripts/wal-qt.py` (run by `walset` through
-  `wal-border.py`) writes the colour scheme `~/.local/share/color-schemes/Wal.colors` and applies it with
+- Qt / KDE and GTK colours follow the wallpaper: `desk/theme/theme-qt.py` (run by `walset` through
+  `theme-border.py`) writes the colour scheme `~/.local/share/color-schemes/Wal.colors` and applies it with
   `plasma-apply-colorscheme`, which updates `~/.config/kdeglobals` and repaints open Qt apps; KDE's
   `gtkconfig` (kded6) then rewrites `gtk-3.0/colors.css` and `gtk-4.0/colors.css` from it (GTK 3 apps
   update live, GTK 4 apps on restart). Surfaces are dark greys faintly tinted by the wallpaper, text is
@@ -240,19 +247,19 @@ terminal commands, mouse back/forward buttons in every app, battery and media on
   GTK 3's selected rows are blended into the list like Darkly's instead of filled solid
   (`seed/.config/gtk-3.0/gtk.css`). The colours in `seed/` are only the fallback before it runs.
   That kded sync also writes KWin's window buttons and its font spelling into GTK's settings, so
-  `hypr/scripts/gtk-keep.py` (started by wal-qt.py) puts the seed's values back: no window buttons,
+  `desk/theme/gtk-keep.py` (started by theme-qt.py) puts the seed's values back: no window buttons,
   SF Pro Text 10.
 - **mpv** (`.config/mpv`): uosc controls that appear only near the pointer (thin seek line, seek
   thumbnails from thumbfast, right-click menu, Tab hides/shows them), the desktop's font for on-screen
   text and subtitles, no window border of its own, and it resumes where you stopped. The controls'
-  colours follow the wallpaper: `hypr/scripts/wal-mpv.py` (run through `wal-border.py`) writes
+  colours follow the wallpaper: `desk/theme/theme-mpv.py` (run through `theme-border.py`) writes
   `~/.cache/wal/colors-mpv.conf`, which `mpv.conf` includes, so each newly opened mpv uses them.
-- btop's colours follow the wallpaper: `hypr/scripts/wal-btop.py` (run by `walset` through
-  `wal-border.py`) writes `btop/themes/wal.theme`, which is git-ignored because it's generated.
+- btop's colours follow the wallpaper: `desk/theme/theme-btop.py` (run by `walset` through
+  `theme-border.py`) writes `btop/themes/wal.theme`, which is git-ignored because it's generated.
 - **yazi** (`.config/yazi`; `y` in fish opens it, and quitting with `q` leaves the shell in the folder
   you were in, `Q` doesn't): three panes in one thin rounded frame with a wide preview (`T` gives the
   preview the full width), a small dot beside files git sees as changed and the branch on the status
-  line. Its colours follow the wallpaper: `hypr/scripts/wal-yazi.py` (run through `wal-border.py`) writes
+  line. Its colours follow the wallpaper: `desk/theme/theme-yazi.py` (run through `theme-border.py`) writes
   the git-ignored `yazi/flavors/wal.yazi/flavor.toml`, with the window-border tint as the accent; each
   newly opened yazi uses it. Plugins are listed in `yazi/package.toml` and fetched by `ya pkg install`
   (step 12); `plugins/githead.yazi` is this repo's own. Keys beyond the defaults (`keymap.toml`):
@@ -269,10 +276,10 @@ terminal commands, mouse back/forward buttons in every app, battery and media on
   `wallpaper-rotate.timer`, whose interval the picker writes to a local drop-in.
 - Ask Claude (`ask-claude.service`, Super+A) runs the same way, so it opens at once; clip-actions and
   the clipboard manager start their own one-off card with the text they hand over.
-- The character picker (`hypr/scripts/char-picker.py`, `char-picker.service`, Super+.) too; kaomoji
+- The character picker (`desk/apps/char-picker.py`, `char-picker.service`, Super+.) too; kaomoji
   need a Japanese font (`noto-fonts-cjk`).
 - Everything that puts text into another app (the character picker, snippets, the clipboard
-  manager's paste, Ask Claude's Replace) pastes through `hypr/scripts/paste.sh`: Hyprland presses
+  manager's paste, Ask Claude's Replace) pastes through `desk/actions/paste.sh`: Hyprland presses
   Ctrl+V (Ctrl+Shift+V in terminals) with the real keyboard's keys, and the clipboard gets back what
   it had. Not `wtype`: its virtual keyboard's Ctrl+V reaches Windsurf / VS Code as Ctrl+Escape, and
   Chromium apps drop emoji typed through it.
@@ -281,7 +288,7 @@ terminal commands, mouse back/forward buttons in every app, battery and media on
   `~/.local/bin/spotlight` and `spotlight.service` into that checkout). It is resident GTK too:
   Super+Space runs `~/.local/bin/spotlight`, which only tells the running one over
   `$XDG_RUNTIME_DIR/spotlight.sock`. From this repo it uses the shared card look
-  (`hypr/scripts/theme_css.py`), the command palette for its actions (`rofi/scripts/palette.py`),
+  (`desk/lib/theme_css.py`), the command palette for its actions (`desk/menus/palette.py`),
   Ask Claude, the rofi menu style for SSH prompts, and its Hyprland rules (`spotlight` layer,
   `spotlight-shell` window). Its settings (Windsurf for projects, Dolphin for folders):
   `.config/spotlight/config.toml`; every key is in that repo's `config.example.toml`.
@@ -290,11 +297,11 @@ terminal commands, mouse back/forward buttons in every app, battery and media on
   `.config/hypr/snippets.local.toml` (email, phone…), without printing it. `git push --no-verify`
   skips it once.
 - nm-applet's tray icon is hidden (`seed/.config/autostart/nm-applet.desktop`): the waybar Wi-Fi
-  pill has its menu (`rofi/scripts/wifi.sh`). To get the tray icon back, delete
+  pill has its menu (`desk/menus/wifi.sh`). To get the tray icon back, delete
   `~/.config/autostart/nm-applet.desktop`. Networks that need more than a password (802.1X)
   are set up in network settings.
 - **Login screen** (`system/sddm/glass`): SDDM can't read your home, so `walset` runs
-  `hypr/scripts/wal-login.sh`, which copies the wallpaper and the apps' accent (grey, from wal-qt.py) to
+  `desk/theme/theme-login.sh`, which copies the wallpaper and the apps' accent (grey, from theme-qt.py) to
   `/var/lib/dotfiles-login/` (made yours by step 10); the theme reads it through `theme.conf.user`. It fades
   in from black, keeps the password field on the primary monitor, and shows the session picker only
   when the mouse is in the bottom-left corner. After editing `Main.qml`, reinstall it with

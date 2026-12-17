@@ -75,7 +75,7 @@ python-cairo              @widget     # drawing in the desktop widget (sysmon-wi
 gtk4
 libadwaita                # wrapping row of mouse/media keys in the keyboard window (Super+/)
 gtk4-layer-shell          # puts Spotlight, the cards and the desktop widget on their layers
-python-fonttools          # builds the bar's Wi-Fi and volume icons (waybar/scripts/build-wifi-font.py)
+python-fonttools          # builds the bar's Wi-Fi and volume icons (desk/theme/wifi-font.py)
 
 ## System: network, bluetooth, power, audio, devices
 networkmanager
@@ -113,7 +113,7 @@ stow
 ## Look: themes, fonts, cursor tooling
 breeze                    # Qt widget style + colours (kdeglobals)
 breeze-gtk                # GTK theme Breeze-Dark
-plasma-workspace          # plasma-apply-colorscheme: Qt colours from the wallpaper (hypr/scripts/wal-qt.py)
+plasma-workspace          # plasma-apply-colorscheme: Qt colours from the wallpaper (desk/theme/theme-qt.py)
 kde-gtk-config            # kded's gtkconfig: copies those colours to GTK (gtk-3.0/4.0 colors.css)
 nwg-look                  # GTK settings tool (writes the seed/ files)
 xsettingsd

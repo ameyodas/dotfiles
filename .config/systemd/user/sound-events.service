@@ -4,7 +4,7 @@ PartOf=graphical-session.target
 After=graphical-session.target pipewire.service
 
 [Service]
-ExecStart=%h/.config/hypr/scripts/sound-events.sh
+ExecStart=%h/.local/bin/desk sound watch
 Restart=on-failure
 RestartSec=3
 

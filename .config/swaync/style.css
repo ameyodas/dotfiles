@@ -1,6 +1,6 @@
 /* swaync: notification center + popups.
    Colours and corners from the shared design values (~/.cache/theme/gtk3.css, written by
-   hypr/scripts/wal-theme.py): 18 panel / 12 cards / 8 small, the same faint outline as the bar.
+   desk/theme/theme-design.py): 18 panel / 12 cards / 8 small, the same faint outline as the bar.
    One spacing rhythm (16px insets, 8-10px gaps). Original: ~/.config/rice-backup-2026-11-22/.config/swaync/style.css */
 @import url("../../.cache/theme/gtk3.css");  /* the design values, relative to ~/.config/<app>/ */
 

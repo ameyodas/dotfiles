@@ -29,11 +29,11 @@
 
     // Screen recording pill: only visible while recording (Super+R). Click to stop.
     "custom/recording": {
-        "exec": "~/.config/hypr/scripts/screenrec.sh waybar",
+        "exec": "~/.local/bin/desk record waybar",
         "return-type": "json",
         "interval": 1,
         "signal": 9,
-        "on-click": "~/.config/hypr/scripts/screenrec.sh stop",
+        "on-click": "~/.local/bin/desk record stop",
         "tooltip": true
     },
 
@@ -42,7 +42,7 @@
     // Hidden when nothing is in use; the tooltip names the apps. Event-driven (no interval).
     // Click: mute / unmute the mic.
     "custom/privacy": {
-        "exec": "~/.config/hypr/scripts/privacy.py",
+        "exec": "~/.local/bin/desk privacy",
         "return-type": "json",
         "restart-interval": 5,
         "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
@@ -52,31 +52,31 @@
     // Caffeine: Off / Awake (no sleep) / Always On (screen stays on). Click cycles, right-click turns it off.
     // caffeine.sh signals waybar (RTMIN+8) whenever the mode changes.
     "custom/caffeine": {
-        "exec": "~/.config/hypr/scripts/caffeine.sh waybar",
+        "exec": "~/.local/bin/desk caffeine waybar",
         "return-type": "json",
         "interval": 30,
         "signal": 8,
-        "on-click": "~/.config/hypr/scripts/caffeine.sh next",
-        "on-click-right": "~/.config/hypr/scripts/caffeine.sh off",
+        "on-click": "~/.local/bin/desk caffeine next",
+        "on-click-right": "~/.local/bin/desk caffeine off",
         "tooltip": true
     },
 
     // Busy-system pill: hidden until CPU, memory or CPU temperature reaches 85. Click for btop.
     "custom/sysload": {
-        "exec": "~/.config/hypr/scripts/sysload.sh",
+        "exec": "~/.local/bin/desk sysload",
         "return-type": "json",
         "interval": 3,
-        "on-click": "~/.config/hypr/scripts/btop-dropdown.sh",
+        "on-click": "~/.local/bin/desk system-monitor",
         "tooltip": true
     },
 
     // Hidden windows (Super+H hides, Super+Shift+H or a click brings them back). Hidden when none.
     "custom/stash": {
-        "exec": "~/.config/hypr/scripts/stash.sh waybar",
+        "exec": "~/.local/bin/desk stash waybar",
         "return-type": "json",
         "interval": 5,
         "signal": 10,
-        "on-click": "MENU_FROM_BAR=1 ~/.config/hypr/scripts/stash.sh menu",
+        "on-click": "MENU_FROM_BAR=1 ~/.local/bin/desk stash menu",
         "tooltip": true
     },
 
@@ -87,8 +87,8 @@
     // last one's result; the "(?:a){0}" ... "(?:f){0}" tags match nothing and only set that order.
     "hyprland/window": {
         "format": "{class}|{title}",
-        "on-click": "MENU_FROM_BAR=1 ~/.config/hypr/scripts/window-menu.sh",   // window menu: float, pin, move, hide, close
-        "on-click-middle": "~/.config/hypr/scripts/window-menu.sh close",   // close it, like a browser tab
+        "on-click": "MENU_FROM_BAR=1 ~/.local/bin/desk window-menu",   // window menu: float, pin, move, hide, close
+        "on-click-middle": "~/.local/bin/desk window-menu close",   // close it, like a browser tab
         "max-length": 80,
         "icon": true,          // the app's own icon from the icon theme (WhiteSur), drawn by waybar beside the text
         "icon-size": 16,
@@ -189,7 +189,7 @@
         },
         "return-type": "json",
         "exec-if": "which swaync-client",
-        "exec": "~/.config/waybar/scripts/notifications.sh",   // swaync-client -swb, plus the tooltip
+        "exec": "~/.local/bin/desk notifications",   // swaync-client -swb, plus the tooltip
         "on-click": "swaync-client -t -sw",
         "on-click-right": "swaync-client -d -sw",
         "on-click-middle": "swaync-client -C -sw"
@@ -198,7 +198,7 @@
     // On its own, without a pill: it's a different kind of button from the rest
     "custom/power": {
         "format": "<span font_family='tabler-icons' size='120%' rise='-1298'>\ueb0d</span>",
-        "on-click": "MENU_FROM_BAR=1 ~/.config/waybar/scripts/power-menu.sh",
+        "on-click": "MENU_FROM_BAR=1 ~/.local/bin/desk power-menu",
         "on-click-right": "sh -c 'pidof hyprlock || hyprlock'",   // lock now, skipping the menu
         "tooltip-format": "<b>Power</b>\n<span size='small' alpha='45%'>click  menu   ·   right-click  lock</span>"
     },
@@ -206,16 +206,16 @@
     // Power mode: leaf (Eco) / half-filled circle (Bal) / rocket (Perf), picked by the script's "alt".
     // Click: next mode · scroll up: more power, down: less
     "custom/power_profile": {
-        "exec": "~/.config/waybar/scripts/power-profile-icon.sh",
+        "exec": "~/.local/bin/desk power-profile status",
         "return-type": "json",
         "format": "{icon}  {text}",
         "format-icons": { "power-saver": "<span font_family='tabler-icons' size='120%' rise='-1298'>\ued4f</span>", "balanced": "<span font_family='tabler-icons' size='120%' rise='-1298'>\ueff3</span>", "performance": "<span font_family='tabler-icons' size='120%' rise='-1298'>\uec45</span>" },
         "interval": 5,
         "signal": 11,
         "tooltip": true,
-        "on-click": "~/.config/waybar/scripts/power-profile.sh",
-        "on-scroll-up": "~/.config/waybar/scripts/power-profile.sh up",
-        "on-scroll-down": "~/.config/waybar/scripts/power-profile.sh down"
+        "on-click": "~/.local/bin/desk power-profile next",
+        "on-scroll-up": "~/.local/bin/desk power-profile next up",
+        "on-scroll-down": "~/.local/bin/desk power-profile next down"
     },
 
     "tray": {
@@ -260,8 +260,8 @@
         "device": "intel_backlight",
         "format": "<span font_family='tabler-icons' size='120%' rise='-1298'>\ueb30</span>  {percent}%",
         "tooltip-format": "<b>Brightness</b>  ·  {percent}%\n<span size='small' alpha='45%'>scroll  adjust   ·   click or right-click  night light</span>",
-        "on-click": "~/.config/hypr/scripts/nightlight.sh",   // warmer screen (hyprsunset), same as the swaync button
-        "on-click-right": "~/.config/hypr/scripts/nightlight.sh",
+        "on-click": "~/.local/bin/desk night-light",   // warmer screen (hyprsunset), same as the swaync button
+        "on-click-right": "~/.local/bin/desk night-light",
         "on-scroll-up": "brightnessctl set 1%+",
         "on-scroll-down": "brightnessctl set 1%-"
     },
@@ -283,13 +283,13 @@
     },
 
     // Volume: the speaker with its waves lit by level, the rest dimmed (like the Wi-Fi arcs; the
-    // WifiLevels font from scripts/build-wifi-font.py). Muted: all of it dimmed.
+    // WifiLevels font from desk/theme/wifi-font.py). Muted: all of it dimmed.
     "pulseaudio": {
         "format": "{icon}  {volume}%",
         "tooltip-format": "<b>{desc}</b>  ·  {volume}%\n<span size='small' alpha='45%'>scroll  adjust   ·   click  mute   ·   right-click  outputs</span>",
         "format-muted": "<span font_family='WifiLevels' size='120%' rise='-1298' alpha='35%'>\ue010</span>  <span alpha='60%'>Muted</span>",
         "on-click": "pamixer -t",
-        "on-click-right": "MENU_FROM_BAR=1 ~/.config/rofi/scripts/audio.sh",   // pick the output / microphone, sound settings
+        "on-click-right": "MENU_FROM_BAR=1 ~/.local/bin/desk audio",   // pick the output / microphone, sound settings
         "on-scroll-up": "pamixer -i 5",
         "on-scroll-down": "pamixer -d 5",
         "scroll-step": 5,
@@ -316,17 +316,17 @@
     //     "scroll-step": 5
     // },
     
-    // Network: icon + SSID (scripts/net-quiet.py). Still while all is well; dims and shows the
+    // Network: icon + SSID (desk/bar/net-quiet.py). Still while all is well; dims and shows the
     // ping when slow, a tiny dot on packet loss (amber when the internet is unreachable), the "off"
     // icon offline, a 1px underline while a VPN carries the traffic. Hover for details.
     "custom/net": {
-        "exec": "~/.config/waybar/scripts/net-quiet.py",
+        "exec": "~/.local/bin/desk net-quiet",
         "return-type": "json",
         "restart-interval": 5,
         "tooltip": true,
         // click: Wi-Fi menu (networks, connect, disconnect, Wi-Fi off, hidden network, settings),
         // in place of nm-applet's tray icon. Right-click: network settings.
-        "on-click": "MENU_FROM_BAR=1 ~/.config/rofi/scripts/wifi.sh",
+        "on-click": "MENU_FROM_BAR=1 ~/.local/bin/desk wifi",
         "on-click-right": "nm-connection-editor"
     },
 
@@ -334,7 +334,7 @@
         "format": "<span font_family='tabler-icons' size='120%' rise='-1298'>\uea37</span>",   // with nothing connected: just the icon, dimmed (style.css)
         "format-disabled": "", // an empty format will hide the module
         "format-connected": "<span font_family='tabler-icons' size='120%' rise='-1298'>\uea37</span>  {num_connections}",
-        "on-click": "MENU_FROM_BAR=1 ~/.config/rofi/scripts/bluetooth.sh",   // devices: connect, disconnect, turn off
+        "on-click": "MENU_FROM_BAR=1 ~/.local/bin/desk bluetooth",   // devices: connect, disconnect, turn off
         "on-click-right": "systemsettings kcm_bluetooth",    // KDE's Bluetooth settings: pairing
         "tooltip-format": "<b>Bluetooth</b>  ·  {status}\n<span size='small' alpha='45%'>click  devices   ·   right-click  settings</span>",
         "tooltip-format-connected": "<b>Bluetooth</b>  ·  {num_connections} connected\n{device_enumerate}\n<span size='small' alpha='45%'>click  devices   ·   right-click  settings</span>",

@@ -15,7 +15,7 @@ kitty at 0.7 background opacity with Hack Nerd Font 11pt. Herdr should look like
 
 ## `themes/wal.json` is generated: don't hand-edit
 
-Written by `~/.config/hypr/scripts/wal-herdr.py` (in dotfiles), run from `wal-border.py`
+Written by `~/.local/bin/desk theme-herdr` (in dotfiles), run from `theme-border.py`
 on every `walset <wallpaper>`. Text colours = pywal's with lightness × one gain (fg → near-white) to make up for the window fade; `OPACITY` there must equal the `glass-herdr` rule's active opacity;
 canvas = bg @30%, chrome = bg @50%, surface = bg @40%, hover/selected/raised = fg @8/13/10%,
 border `#ffffff33`, accent = the Hyprland active-border tint (opaque). Change the look by

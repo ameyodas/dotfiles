@@ -52,7 +52,7 @@ hl.config({
         gaps_in     = 4,
         gaps_out    = 10,
         border_size = 2,
-        -- border tint follows the wallpaper (scripts/wal-border.py -> ~/.cache/wal/colors-hyprland.lua)
+        -- border tint follows the wallpaper (desk/theme/theme-border.py -> ~/.cache/wal/colors-hyprland.lua)
         col = (function()
             local ok, c = pcall(dofile, os.getenv("HOME") .. "/.cache/wal/colors-hyprland.lua")
             if ok and type(c) == "table" then return c end
@@ -119,7 +119,7 @@ hl.window_rule({
 
 -- Same glass for the Herdr app. Its own `window_blur` needs the KDE blur protocol, which
 -- Hyprland doesn't have, so the window is opaque; window opacity lets Hyprland's blur through.
--- (Herdr's colours follow the wallpaper: scripts/wal-herdr.py.)
+-- (Herdr's colours follow the wallpaper: desk/theme/theme-herdr.py.)
 hl.window_rule({
     name    = "glass-herdr",
     match   = { class = "^(herdr-app)$" },

@@ -3,4 +3,4 @@ Description=Change to a random wallpaper (favourites first)
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/python3 %h/.config/hypr/scripts/wallpaper-picker.py --random
+ExecStart=%h/.local/bin/desk wallpaper-picker --random

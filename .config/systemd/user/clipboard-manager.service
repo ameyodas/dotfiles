@@ -4,7 +4,7 @@ PartOf=graphical-session.target
 After=graphical-session.target
 
 [Service]
-ExecStart=/usr/bin/python3 %h/.config/hypr/scripts/clipboard-manager.py --daemon
+ExecStart=%h/.local/bin/desk clipboard --daemon
 Restart=on-failure
 RestartSec=2
 # a restart stops only this, not the wl-copy holding what it pasted or copied (that would empty the clipboard)

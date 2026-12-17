@@ -4,7 +4,7 @@ PartOf=graphical-session.target
 After=graphical-session.target waybar.service
 
 [Service]
-ExecStart=%h/.config/hypr/scripts/docker-tray.py
+ExecStart=%h/.local/bin/desk docker-tray
 Restart=on-failure
 RestartSec=5
 

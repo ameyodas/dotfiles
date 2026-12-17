@@ -1,6 +1,6 @@
 # Text snippets (Super+; → pick one → it's typed into the app you were in).
 # Shift+Enter copies it instead · Ctrl+E edits this file · Ctrl+Shift+E the private one.
-# Recently used ones come first. ~/.config/rofi/scripts/snippets.py reads this.
+# Recently used ones come first. ~/.local/bin/desk snippets reads this.
 #
 # Each snippet: a short key you search by, and its text. Text can span lines (""" ... """);
 # a new line is typed as Enter. Optional: desc (shown instead of a multi-line text) and

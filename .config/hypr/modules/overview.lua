@@ -25,7 +25,7 @@ hl.on("hyprland.start", function()
 end)
 
 if loaded() then
-    -- Window-border tint from the wallpaper (scripts/wal-border.py), white if it's missing
+    -- Window-border tint from the wallpaper (desk/theme/theme-border.py), white if it's missing
     local ok, c = pcall(dofile, os.getenv("HOME") .. "/.cache/wal/colors-hyprland.lua")
     local accent = (ok and type(c) == "table" and c.active_border) or "rgba(ffffffb2)"
 

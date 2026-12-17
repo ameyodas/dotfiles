@@ -30,7 +30,7 @@
   "script-fail-notify": true,
   "scripts": {
     "system-sound": {
-      "exec": "~/.config/hypr/scripts/sound.sh notification",
+      "exec": "~/.local/bin/desk sound notification",
       "app-name": ".*"
     }
   },
@@ -83,19 +83,19 @@
         {
           "label": "\uea37",
           "type": "toggle",
-          "command": "~/.local/bin/bluetooth-toggle",
-          "update-command": "sh -c '[[ -f $HOME/.cache/swaync/bt.state ]] && echo true || echo false'"
+          "command": "~/.local/bin/desk bluetooth toggle",
+          "update-command": "~/.local/bin/desk bluetooth status"
         },
         {
           "label": "\ueaf8",
           "type": "toggle",
-          "command": "sh -c '~/.config/hypr/scripts/nightlight.sh'",
-          "update-command": "sh -c '~/.config/hypr/scripts/nightlight.sh status'",
+          "command": "sh -c '~/.local/bin/desk night-light'",
+          "update-command": "sh -c '~/.local/bin/desk night-light status'",
           "active": true
         },
         {
           "label": "\uea8a",
-          "command": "sh -c 'MENU_FROM_BAR=1 ~/.config/rofi/scripts/phone.sh'"
+          "command": "sh -c 'MENU_FROM_BAR=1 ~/.local/bin/desk phone'"
         }
       ]
     },

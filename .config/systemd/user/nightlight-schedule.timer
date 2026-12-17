@@ -1,0 +1,13 @@
+[Unit]
+Description=Night light schedule: checks the clock every few minutes (night-light.sh auto)
+PartOf=graphical-session.target
+
+[Timer]
+# soon after login (applies the schedule), then every 5 minutes; night-light.sh only switches
+# when a change-over time has passed, so a manual toggle holds until the next one
+OnActiveSec=5s
+OnCalendar=*:0/5
+AccuracySec=30s
+
+[Install]
+WantedBy=graphical-session.target

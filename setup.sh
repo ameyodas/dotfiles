@@ -36,6 +36,8 @@ FEATURES=(
     "sounds|on|System sounds|notifications, volume, screenshots, charger, USB, login (Ocean sound theme)"
     "handoff|on|Headphone handoff|Bluetooth headphones take the sound when they connect; media pauses when they go"
     "digest|on|Notification digest|after Do Not Disturb: one summary of what came in, by app"
+    "nightsched|on|Night light schedule|warmer screen from 19:00 to 07:00 (times in desk/actions/night-light.sh)"
+    "micawake|on|Stay awake on calls|no dimming, locking or screen-off while an app uses the microphone"
     "corners|on|Hot corners|pointer into a corner: overview (top-left), notifications (top-right), Spotlight (bottom-left)"
     "dockertray|on|Docker tray icon|shows in the tray only while containers run; right-click to manage them"
     "shelf|on|Shelf|drag files to the right screen edge to park them, drag them out into any app (Super+K)"
@@ -52,6 +54,8 @@ declare -A FEATURE_SERVICES=(
     [corners]="hot-corners.service"
     [handoff]="audio-handoff.service"
     [digest]="notify-digest.service"
+    [nightsched]="nightlight-schedule.timer"
+    [micawake]="mic-awake.service"
     [sounds]="sound-events.service"
     [dockertray]="docker-tray.service"
     [shelf]="shelf.service"
@@ -302,7 +306,7 @@ step_7() {
     say "Symlinks every config to this repo, so editing either place edits both:"
     say "  .config/*          -> ~/.config/*         (Hyprland, waybar, rofi, swaync, kitty, fish, …)"
     say "  .config/systemd/…  -> ~/.config/systemd/… (one link per unit, so enablement links stay put)"
-    say "  .local/bin/*       -> ~/.local/bin/*      (walset, tidy, …)"
+    say "  desk/              -> ~/.local/share/desk, and the commands desk, walset, tidy, snip in ~/.local/bin"
     say "  .local/share/icons/* -> ~/.local/share/icons/* (tray icons the bar uses by name)"
     say "  Spotlight          -> its own repo (${SPOTLIGHT_DIR/#$HOME/\~}), linked by its install.sh"
     on manul && say "  Pallas cat         -> its own repo (${MANUL_DIR/#$HOME/\~}), linked by its install.sh"
@@ -322,9 +326,17 @@ step_7() {
     while IFS= read -r -d '' item; do
         link "$item" "$HOME/${item#$REPO/}"
     done < <(find "$REPO/.config/systemd" -type f -print0)
-    for item in "$REPO"/.local/bin/*; do link "$item" "$HOME/.local/bin/$(basename "$item")"; done
+    # the desktop's scripts (desk/): one `desk NAME` command runs them all; the ones you type get their own name
+    link "$REPO/desk" "$HOME/.local/share/desk"
+    link "$REPO/desk/desk" "$HOME/.local/bin/desk"
+    link "$REPO/desk/theme/walset" "$HOME/.local/bin/walset"
+    for item in "$REPO"/desk/tools/*; do link "$item" "$HOME/.local/bin/$(basename "$item")"; done
+    # links left from before desk/ (scripts that moved or were merged)
+    for item in "$HOME"/.local/bin/bluetooth-toggle; do
+        if [ -L "$item" ] && [[ $(readlink "$item") == "$REPO"/* ]] && [ ! -e "$item" ]; then qrun rm "$item"; fi
+    done
     # this repo is the only source: drop links into the retired scripts repo (~/dev/personal/scripts),
-    # whose scripts now live in .local/bin here or were retired
+    # whose scripts now live in desk/ here or were retired
     for item in "$HOME"/.local/bin/*; do
         if [ -L "$item" ] && [[ $(readlink "$item") == */personal/scripts/* ]]; then
             qrun rm "$item"
@@ -380,7 +392,7 @@ step_8() {
     fi
     # The bar's Wi-Fi signal and volume-level icons (WifiLevels font), built from the Nerd Font
     if python3 -c "import fontTools" 2>/dev/null && [ -f /usr/share/fonts/TTF/JetBrainsMonoNerdFontPropo-Regular.ttf ]; then
-        run python3 "$REPO/.config/waybar/scripts/build-wifi-font.py" >/dev/null && ok "bar icons built (WifiLevels font: Wi-Fi signal, volume levels)"
+        run "$REPO/desk/desk" wifi-font >/dev/null && ok "bar icons built (WifiLevels font: Wi-Fi signal, volume levels)"
     else warn "python-fonttools or the JetBrainsMono Nerd Font is missing (step 4); the Wi-Fi and volume icons are missing until you re-run step 8."; fi
     if have fc-cache; then run fc-cache -f >/dev/null && ok "font cache refreshed"; fi
 }
@@ -405,10 +417,10 @@ step_9() {
         printf '$wallpaper = %s\n' "$wp" > "$HOME/.cache/wallpaper/hyprlock.conf"
     fi
     run wal -q -n -i "$wp" && ok "palette generated from $(basename "$wp")"
-    # wal-border.py writes the window-border tint, the btop and yazi themes (wal-btop.py, wal-yazi.py) and the Qt / GTK colours (wal-qt.py)
-    run python3 "$REPO/.config/hypr/scripts/wal-border.py" >/dev/null && ok "border tint, btop and yazi themes, Qt / GTK colours generated"
+    # theme-border.py writes the window-border tint, the btop and yazi themes (theme-btop.py, theme-yazi.py) and the Qt / GTK colours (theme-qt.py)
+    run "$REPO/desk/desk" theme-border >/dev/null && ok "border tint, btop and yazi themes, Qt / GTK colours generated"
     # the design values every menu, card and panel reads (rofi, GTK widgets, bar, notifications, Alt+Tab)
-    run python3 "$REPO/.config/hypr/scripts/wal-theme.py" && ok "menu and panel design values generated"
+    run "$REPO/desk/desk" theme-design && ok "menu and panel design values generated"
     on wallpicker && note "Change it any time with Super+W (wallpaper picker)."
 }
 
@@ -432,11 +444,11 @@ step_10() {
             run sudo install -d "$t" /etc/sddm.conf.d
             run sudo install -m 644 "$REPO"/system/sddm/glass/{Main.qml,metadata.desktop,theme.conf} "$t/"
             run sudo install -m 644 "${walls[0]}" "$t/background.jpg"   # fallback until walset runs
-            # SDDM can't read your home, so walset copies the wallpaper + accent here (hypr/scripts/wal-login.sh)
+            # SDDM can't read your home, so walset copies the wallpaper + accent here (desk/theme/theme-login.sh)
             run sudo install -d -o "$USER" -g "$(id -gn)" -m 755 /var/lib/dotfiles-login
             run sudo ln -sfn /var/lib/dotfiles-login/theme.conf.user "$t/theme.conf.user"
             run sudo install -m 644 "$REPO/system/sddm/zz-dotfiles.conf" /etc/sddm.conf.d/
-            run "$REPO/.config/hypr/scripts/wal-login.sh" && ok "login theme installed"
+            run "$REPO/desk/desk" theme-login && ok "login theme installed"
         fi
     fi
     on splash && setup_splash

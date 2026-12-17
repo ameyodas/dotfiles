@@ -4,7 +4,7 @@ PartOf=graphical-session.target
 After=graphical-session.target swaync.service
 
 [Service]
-ExecStart=/usr/bin/python3 %h/.config/hypr/scripts/island.py
+ExecStart=%h/.local/bin/desk island
 # give swaync its own pop-ups back
 ExecStopPost=-/usr/bin/swaync-client -Ir island
 Restart=on-failure

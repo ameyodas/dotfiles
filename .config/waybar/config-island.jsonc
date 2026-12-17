@@ -1,4 +1,4 @@
-// Waybar while the dynamic island is on (~/.config/hypr/scripts/island.sh on): the normal bar
+// Waybar while the dynamic island is on (~/.local/bin/desk island on): the normal bar
 // from config.jsonc without the centre window title, which the island shows instead.
 // Values here win over the included file.
 {

@@ -57,9 +57,9 @@ gnome-session/
 .config/snip/snippets/
 .config/hypr/snippets.local.toml
 
-# generated from the wallpaper by hypr/scripts/wal-btop.py and wal-yazi.py
+# generated from the wallpaper by desk/theme/theme-btop.py and theme-yazi.py
 .config/btop/themes/wal.theme
 .config/yazi/flavors/wal.yazi/
 
-# generated from the wallpaper by hypr/scripts/wal-theme.py
+# generated from the wallpaper by desk/theme/theme-design.py
 .config/snappy-switcher/themes/wal-glass.ini
