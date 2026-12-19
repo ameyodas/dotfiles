@@ -60,7 +60,7 @@ menu)
         rows+=("$(row "$(icon_for "$class")" "${title:-$class}" "$class")"); addrs+=("$addr")
     done < <(jq -r '.[] | [.address, .class, .title] | @tsv' <<<"$list")
     [ "$n" -gt 1 ] && rows+=("$(row  'Bring all back')")
-    i=$(printf '%s\n' "${rows[@]}" | menu "Hidden windows · $n · pick one to bring it back" quick $((n + (n > 1))))
+    i=$(printf '%s\n' "${rows[@]}" | pick "Hidden windows · $n · pick one to bring it back" quick $((n + (n > 1))))
     [ -n "$i" ] || exit 0
     cur=$(hyprctl activeworkspace -j | jq -r .id)
     if [ "$i" -ge "$n" ]; then pick=("${addrs[@]}"); else pick=("${addrs[$i]}"); fi

@@ -25,6 +25,7 @@ between folders or change language without touching its callers. `desk --list` p
 | [`osd`](actions/osd.py) | Volume / brightness keys and short on-screen messages. | Xf86Audiolowervolume, Xf86Audiomute, Xf86Audioraisevolume, Xf86Monbrightnessdown, Xf86Monbrightnessup, desk caffeine, desk palette, desk sound, desk voice |
 | [`paste`](actions/paste.sh) | Paste into a window: Ctrl+Shift+V in terminals, Ctrl+V elsewhere. | desk ask-claude, desk clipboard, desk snippets |
 | [`quick-note`](actions/quick-note.sh) | Quick note (Super+I): type a thought, Enter saves it with a timestamp to ~/Notes/inbox.md. | Super+I |
+| [`quit-app`](actions/quit-app.sh) | Quit the focused app with a confirm step (Ctrl+Q). Ctrl+Q closes every window of an app at once (Zen, Windsurf, Claude, Dolphin), so this asks first when the app has more than one window open; | keybind |
 | [`record`](actions/record.sh) | Screen recorder (Super+R): drag a region, or click a screen to record all of it. | Super+R, waybar |
 | [`screenshot`](actions/screenshot.sh) | Screenshot to the clipboard + ~/Pictures/Screenshots (Super+S / Print: region, Super+Shift+S / Shift+Print: full monitor). Replaces `hyprshot -m region --clipboard-only`. | Print, Shift+Print, Super+S, Super+Shift+S |
 | [`sound`](actions/sound.sh) | System sounds: one short sound per desktop event, from an installed sound theme. | desk battery-notify, desk osd, desk palette, desk record, desk screenshot, login, sound-events.service, swaync |

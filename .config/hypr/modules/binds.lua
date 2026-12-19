@@ -126,6 +126,25 @@ end
 hl.bind("mouse:278", nav("Left"),  { description = "Back (Alt+Left)" })
 hl.bind("mouse:277", nav("Right"), { description = "Forward (Alt+Right)" })
 
+-- Ctrl+Q quits a whole app (every Zen / Windsurf / Claude window), so ask first when it has more than one (desk quit-app).
+-- Ctrl+Shift+Q quits straight away. Terminals keep both keys for themselves (same list as above).
+local function quit(ask)
+    return function()
+        local w = hl.get_active_window()
+        if not w then return end
+        local to = "address:" .. w.address
+        if nav_skip[w.class] then
+            hl.dispatch(hl.dsp.send_shortcut({ mods = ask and "CTRL" or "CTRL SHIFT", key = "Q", window = to }))
+        elseif ask then
+            hl.dispatch(hl.dsp.exec_cmd("~/.local/bin/desk quit-app " .. w.address))
+        else
+            hl.dispatch(hl.dsp.send_shortcut({ mods = "CTRL", key = "Q", window = to }))
+        end
+    end
+end
+hl.bind("CTRL + Q",         quit(true),  { description = "Quit the app (asks first if it has several windows)" })
+hl.bind("CTRL + SHIFT + Q", quit(false), { description = "Quit the app now" })
+
 -- Hex dictation (hex-bin). Hex registers these via the GlobalShortcuts portal;
 -- Hyprland only fires them when bound here. `global` forwards press AND release,
 -- so Hex's hold-to-talk and double-tap-to-lock both work.

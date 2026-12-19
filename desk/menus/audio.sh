@@ -55,7 +55,7 @@ main() {
     rows+=("$(row "$I_SET" 'Sound settings')"); kinds+=("settings$S$S")
 
     local i lines=$(( ${#rows[@]} < 10 ? ${#rows[@]} : 10 ))
-    i=$(printf '%s\n' "${rows[@]}" | menu "${header:-Sound}" quick "$lines" -no-custom)
+    i=$(printf '%s\n' "${rows[@]}" | pick "${header:-Sound}" quick "$lines" -no-custom)
     [ -n "$i" ] && [ "$i" -ge 0 ] 2>/dev/null || exit 0
     local kind
     IFS=$S read -r kind name port <<<"${kinds[$i]}"

@@ -61,7 +61,7 @@ _bar_anim() {
 }
 
 # menu <header> [quick|search|px] [visible lines] [extra rofi args...]   (rows on stdin; prints the chosen index)
-# pick <same>   the same list without a search box, for short menus (power, phone)
+# pick <same>   the same list without a search box, for short menus (power, Wi-Fi, Bluetooth, sound, window, ...)
 menu() { _menu "message, inputbar, listview" "$@"; }
 pick() { _menu "message, listview" "$@"; }
 _menu() {

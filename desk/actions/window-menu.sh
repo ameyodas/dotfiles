@@ -24,7 +24,7 @@ add  'Move to workspace…' "now on $ws" '' move
 add  'Hide' 'Super+Shift+H brings it back' '' hide
 add  'Close' '' '#ed5f6e' close
 
-i=$(printf '%s\n' "${acts[@]}" | menu "$(esc_s "${title:-$class}") · $(esc_s "$class")" quick ${#acts[@]})
+i=$(printf '%s\n' "${acts[@]}" | pick "$(esc_s "${title:-$class}") · $(esc_s "$class")" quick ${#acts[@]})
 [ -n "$i" ] || exit 0
 case "${ids[$i]}" in
     tile|float) d "hl.dsp.window.float({ action = \"toggle\", $W })" ;;
@@ -46,6 +46,6 @@ case "${ids[$i]}" in
             opts+=("$(row  "Workspace $n" "${cnt:+$cnt window$([ "${cnt:-0}" != 1 ] && echo s)}")"); targets+=("$n")
         done
         opts=("$(row  "Next empty workspace" "workspace $free")" "${opts[@]}"); targets=("$free" "${targets[@]}")
-        j=$(printf '%s\n' "${opts[@]}" | menu "Move $(esc_s "$class") to…" quick 10)
+        j=$(printf '%s\n' "${opts[@]}" | pick "Move $(esc_s "$class") to…" quick 10)
         [ -n "$j" ] && d "hl.dsp.window.move({ workspace = \"${targets[$j]}\", $W })" ;;
 esac

@@ -175,6 +175,7 @@ relative to its own file.
 | Super+Z / Super+M / Super+E | Zen / music / Dolphin |
 | Super+N | notification centre: Wi-Fi, Bluetooth, night light, phone, volume + brightness sliders |
 | Super+Q | close the window |
+| Ctrl+Q / Ctrl+Shift+Q | quit the app; Ctrl+Q asks first when that will close more than one window, Ctrl+Shift+Q never asks (terminals keep both keys) |
 | Super+Esc / Super+L | power menu / lock |
 | Super+D, Super+Shift+D | Hex dictation (hold to talk, paste last) |
 | Super+/ | every shortcut. The layout: Super+key does a thing, Super+Shift+same key is its bigger or opposite version, Super+Ctrl is workspaces |
@@ -209,10 +210,13 @@ terminal commands, mouse back/forward buttons in every app, battery and media on
 
 ## Notes
 
-- Motion: every card and menu rises from the bottom and settles with a small bounce (~0.25 s, the
-  "rise" curve in `hypr/modules/animations.lua`) and drops away when it closes (~0.2 s); edge panels
-  (notifications, shelf) come from their edge the same way; hover and state changes take 150 ms everywhere. Windows and workspaces keep their
-  own, slower motion.
+- Motion: no bounce anywhere. Opening takes 300 ms with a quick start and a soft landing ("arrive"),
+  closing 200 ms, picking up speed as it goes ("leave"); moving and resizing use the calm "glide"
+  (all in `hypr/modules/animations.lua`, Material 3 curves). Windows slide from the nearest edge, cards
+  and menus rise from the bottom, edge panels (notifications, shelf) come from their edge; hover and
+  state changes take 150 ms everywhere.
+- Menus pick a row on a single click. Short menus (Wi-Fi, Bluetooth, sound, window, power, phone)
+  have no search box; long lists you type into (notes, palette, snippets, Spotlight) keep it.
 - Notifications follow one style: an app name per feature in plain words, always an icon, no emoji
   in titles, sentence case; confirmations (copied, saved, toggled) last 2.5 s and replace the last
   one of their kind (`-h string:x-canonical-private-synchronous:<kind>`); critical ones stay.

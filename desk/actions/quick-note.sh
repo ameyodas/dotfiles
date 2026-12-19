@@ -76,7 +76,7 @@ note_actions() {   # line-number when text
     [ -n "$url" ] && { acts+=("$(row "$I_OPEN" 'Open link' "$url")"); ids+=(open); }
     acts+=("$(row "$I_EDIT" 'Edit')" "$(row "$I_DEL" 'Delete' '' '#ed5f6e')"); ids+=(edit delete)
 
-    j=$(printf '%s\n' "${acts[@]}" | menu "$(esc_s "$text") · $when" quick ${#acts[@]}) || return 0
+    j=$(printf '%s\n' "${acts[@]}" | pick "$(esc_s "$text") · $when" quick ${#acts[@]}) || return 0
     [ -n "$j" ] || return 0
     case "${ids[$j]}" in
         copy)   printf '%s' "$text" | wl-copy && note "Note copied" "$text"; exit 0 ;;

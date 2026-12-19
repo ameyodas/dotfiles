@@ -92,7 +92,7 @@ main() {
     rows+=("$(row "$I_SET" 'Bluetooth settings')"); kinds+=("act:settings")
 
     local i lines=$(( ${#rows[@]} < 10 ? ${#rows[@]} : 10 ))
-    i=$(printf '%s\n' "${rows[@]}" | menu "$header" quick "$lines" -no-custom)
+    i=$(printf '%s\n' "${rows[@]}" | pick "$header" quick "$lines" -no-custom)
     [ -n "$i" ] && [ "$i" -ge 0 ] 2>/dev/null || exit 0
     local k=${kinds[$i]} rest
     rest=${k#*:}; mac=${rest:0:17}; name=${rest:18}   # on:/off:<MAC>:<name>; a MAC is 17 characters

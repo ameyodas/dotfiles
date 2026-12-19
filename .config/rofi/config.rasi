@@ -18,4 +18,8 @@ configuration {
        layer animation. A click outside still closes the menu: Spotlight (~/dev/personal/spotlight,
        resident) puts an invisible click-catcher under every open rofi menu. */
     click-to-exit: false;
+
+    /* one click picks a row (rofi's default: a click only highlights it, a double click picks) */
+    me-select-entry: "";
+    me-accept-entry: "MousePrimary";
 }

@@ -82,7 +82,7 @@ current_menu() {   # current_menu <ssid> <signal> <security>
     dns=$(nmcli -g IP4.DNS device show "$IFACE" | paste -sd ' ' | sed 's/ | /, /g')
     local acts=("$(row "$I_DISC" 'Disconnect')" "$(row "$I_COPY" 'Copy IP address' "$ip")"
                 "$(row "$I_INFO" 'Connection details')" "$(row "$I_FORGET" 'Forget this network' '' "$RED")")
-    case $(printf '%s\n' "${acts[@]}" | menu "$ssid · connected" quick 4) in
+    case $(printf '%s\n' "${acts[@]}" | pick "$ssid · connected" quick 4) in
         0) attempt "Disconnecting from $ssid" "Disconnected from $ssid" nmcli device disconnect "$IFACE" ;;
         1) printf '%s' "$ip" | wl-copy && note "Copied IP address" "$ip" ;;
         2) note "$ssid" "Signal $2% · ${3:-open}
@@ -161,7 +161,7 @@ main() {
     rows+=("$(row "$I_SET" 'Network settings')"); kinds+=("act:settings")
 
     local i lines=$(( ${#rows[@]} < 12 ? ${#rows[@]} : 12 ))
-    i=$(printf '%s\n' "${rows[@]}" | menu "$header" quick "$lines" -no-custom)
+    i=$(printf '%s\n' "${rows[@]}" | pick "$header" quick "$lines" -no-custom)
     [ -n "$i" ] && [ "$i" -ge 0 ] 2>/dev/null || exit 0
     local kind=${kinds[$i]}
 
