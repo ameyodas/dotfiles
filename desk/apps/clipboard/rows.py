@@ -58,6 +58,10 @@ def make_row(item):
     lab.set_ellipsize(Pango.EllipsizeMode.END)
     lab.set_max_width_chars(30)
     box.append(lab)
+    if item.get("pinned"):
+        pin = Gtk.Label(label="\uec9c")   # Tabler pin
+        pin.add_css_class("pin")
+        box.append(pin)
     row = Gtk.ListBoxRow()
     row.set_child(box)
     row.item = item

@@ -31,9 +31,9 @@
     {"keys": "SUPER + mouse_down", "desc": "Next workspace (scroll)", "group": "Workspaces", "dsp": "focus", "arg": {"workspace": "e+1"}},
     {"keys": "SUPER + mouse_up", "desc": "Previous workspace (scroll)", "group": "Workspaces", "dsp": "focus", "arg": {"workspace": "e-1"}},
 
-    {"keys": "SUPER + S", "desc": "Screenshot of a region", "group": "Capture", "exec": "~/.local/bin/desk screenshot"},
+    {"keys": "SUPER + S", "desc": "Screenshot of a region (drag) or a window (click)", "group": "Capture", "exec": "~/.local/bin/desk screenshot"},
     {"keys": "SUPER + SHIFT + S", "desc": "Screenshot of the whole monitor", "group": "Capture", "exec": "~/.local/bin/desk screenshot full"},
-    {"keys": "Print", "desc": "Screenshot of a region", "group": "Capture", "exec": "~/.local/bin/desk screenshot"},
+    {"keys": "Print", "desc": "Screenshot of a region (drag) or a window (click)", "group": "Capture", "exec": "~/.local/bin/desk screenshot"},
     {"keys": "SHIFT + Print", "desc": "Screenshot of the whole monitor", "group": "Capture", "exec": "~/.local/bin/desk screenshot full"},
     {"keys": "SUPER + R", "desc": "Screen recording (start / stop)", "group": "Capture", "exec": "~/.local/bin/desk record"},
     {"keys": "SUPER + C", "desc": "Color picker (hex to clipboard)", "group": "Capture", "exec": "~/.local/bin/desk colour-pick"},

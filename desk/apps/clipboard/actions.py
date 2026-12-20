@@ -1,4 +1,4 @@
-"""What you can do with an entry: copy, paste, open, send to phone, OCR, menu, delete, clear.
+"""What you can do with an entry: copy, paste, open, send to phone, OCR, pin, menu, delete, clear.
 
 ActionsMixin is mixed into window.Window; it only uses widgets and state the window builds.
 """
@@ -11,7 +11,8 @@ import gi
 gi.require_version("Gtk", "4.0")
 from gi.repository import GLib  # noqa: E402
 
-from history import decode, link_target, run, thumb_path  # noqa: E402
+import pins  # noqa: E402
+from history import decode, history, link_target, run, thumb_path  # noqa: E402
 from theme_css import popover_menu  # noqa: E402   the shared menu
 
 DESK = os.environ.get("DESK") or os.path.expanduser("~/.local/bin/desk")   # runs the other desk scripts by name
@@ -107,13 +108,41 @@ class ActionsMixin:
             ("\ueb04", "Edit", self.text.grab_focus, "Ctrl+E") if text else None,
             ("\uea99", "Open", self.open_item, "Ctrl+O") if it and link_target(it) else None,
             ("\uf6d7", "Ask Claude…", self.ask_btn.popup, "Ctrl+K") if self.ask_btn.get_visible() else None,
+            ("\ued5f", "Unpin", self.toggle_pin, "Ctrl+P") if it and it.get("pinned")
+            else ("\uec9c", "Pin", self.toggle_pin, "Ctrl+P"),
             ("\ueb41", "Delete", self.delete, "Delete", True),
         ])
         self.menu.connect("closed", lambda *_: setattr(self, "menu", None))
 
+    def toggle_pin(self):
+        """Pin: the entry moves out of the history into the pinned ones (what the pane shows, so an
+        edited text is pinned as edited). Unpin: it goes back to the top of the history."""
+        it = self.current
+        if not it:
+            return
+        if it.get("pinned"):
+            data = pins.unpin(it["id"])
+            if data:
+                run(["cliphist", "store"], data)
+            self.rebuild()
+            top = next((r for r in self.visible_rows() if not r.item.get("pinned")), None)
+            if top:
+                self.listbox.select_row(top)
+            return
+        if it["kind"] == "text" and self.stack.get_visible_child_name() == "text":
+            data = self.current_text().encode()
+        else:
+            data = decode(it["id"])
+        if not data:
+            return
+        new = pins.pin(it, data)
+        run(["cliphist", "delete"], f"{it['id']}\t{it['preview']}\n".encode())
+        self.rebuild(new)
+
     def clear_all(self):
-        """Press twice: the first press arms it (red, "Click again"), like removing a wallpaper."""
-        n = len(self.items)
+        """Press twice: the first press arms it (red, "Click again"), like removing a wallpaper.
+        Pinned entries stay."""
+        n = sum(1 for it in self.items if not it.get("pinned"))
         if not n:
             return
         if time.monotonic() - self.armed_clear > 4:
@@ -138,7 +167,13 @@ class ActionsMixin:
         if not row:
             return
         it = row.item
-        run(["cliphist", "delete"], f"{it['id']}\t{it['preview']}\n".encode())
+        if it.get("pinned"):                                # Delete on a pin: gone for good, along with
+            pins.unpin(it["id"])                            # the history's hidden copies of it (pastes)
+            for h in history():
+                if pins.hides_from_history(h, [it]):
+                    run(["cliphist", "delete"], f"{h['id']}\t{h['preview']}\n".encode())
+        else:
+            run(["cliphist", "delete"], f"{it['id']}\t{it['preview']}\n".encode())
         rows = self.visible_rows()
         idx = rows.index(row) if row in rows else 0
         self.listbox.remove(row)

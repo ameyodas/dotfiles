@@ -3,10 +3,10 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Gdk", "4.0")
-from gi.repository import Gdk, Gtk  # noqa: E402
+from gi.repository import Gdk, Gtk, Pango  # noqa: E402
 
 from actions import ActionsMixin  # noqa: E402
-from history import history  # noqa: E402
+from history import entries  # noqa: E402
 from preview import PreviewMixin  # noqa: E402
 from rows import make_row  # noqa: E402
 from theme_css import LayerCard  # noqa: E402
@@ -19,20 +19,21 @@ class Window(PreviewMixin, ActionsMixin, Gtk.ApplicationWindow):
     def __init__(self, app):
         super().__init__(application=app, title="Clipboard")
         self.add_css_class("clip")
-        self.items = history()
+        self.items = entries()
         self.current = None
         self.original_text = None
 
         root = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
         self.set_child(root)
         # a card like Spotlight: rises in at the keyboard spot, a click outside closes it
-        self.card = LayerCard(self, "clipboard", app, (950, 560), on_outside=self.close)
+        self.card = LayerCard(self, "clipboard", app, (970, 560), on_outside=self.close)   # fixed width (see root.append(pane))
         self.card.wrap()
 
         # ── left: search + list ──
         side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         side.add_css_class("sidebar")
-        side.set_size_request(350, -1)
+        side.set_size_request(400, -1)
+        side.set_hexpand(False)          # the rows' labels stretch; without this the whole column did too
         self.search = Gtk.SearchEntry(placeholder_text="Search clipboard…")
         self.search.connect("search-changed", lambda *_: self.listbox.invalidate_filter() or self.select_first_visible())
         self.search.connect("activate", lambda *_: self.paste())
@@ -42,7 +43,7 @@ class Window(PreviewMixin, ActionsMixin, Gtk.ApplicationWindow):
         chips.add_css_class("chips")
         self.kind_filter = "all"
         first = None
-        for key, label in (("all", "All"), ("text", "Text"), ("image", "Images"), ("link", "Links"),
+        for key, label in (("all", "All"), ("pinned", "Pinned"), ("text", "Text"), ("image", "Images"), ("link", "Links"),
                            ("colour", "Colours"), ("error", "Errors")):
             b = Gtk.ToggleButton(label=label)
             if first is None:
@@ -85,9 +86,9 @@ class Window(PreviewMixin, ActionsMixin, Gtk.ApplicationWindow):
         detail.add_css_class("detail")
         head = Gtk.Box(spacing=10)
         titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
-        self.title = Gtk.Label(xalign=0)
+        self.title = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END)
         self.title.add_css_class("title")
-        self.meta = Gtk.Label(xalign=0)
+        self.meta = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END)
         self.meta.add_css_class("meta")
         titles.append(self.title)
         titles.append(self.meta)
@@ -138,9 +139,13 @@ class Window(PreviewMixin, ActionsMixin, Gtk.ApplicationWindow):
         detail.append(self.smart)
 
         actions = Gtk.Box(spacing=8)
-        hint = Gtk.Label(label="↵ Paste   ⇧↵ Copy   ⌦ Delete   Ctrl+E Edit   Ctrl+K Ask Claude", xalign=0, hexpand=True,
-                         valign=Gtk.Align.CENTER)
+        # short, so it doesn't widen the card; every action and its key is in the right-click menu
+        hint = Gtk.Label(label="↵ Paste   ⇧↵ Copy   ·   right-click for more", xalign=0, hexpand=True,
+                         valign=Gtk.Align.CENTER,
+                         tooltip_text="Enter  Paste\nShift+Enter  Copy\nDelete  Delete\nCtrl+P  Pin / unpin\n"
+                                      "Ctrl+E  Edit\nCtrl+O  Open\nCtrl+K  Ask Claude\nEsc  Close")
         hint.add_css_class("hint")
+        hint.set_ellipsize(Pango.EllipsizeMode.END)
         actions.append(hint)
         self.revert_btn = self.pill("Revert", self.revert)
         self.revert_btn.set_visible(False)
@@ -148,6 +153,8 @@ class Window(PreviewMixin, ActionsMixin, Gtk.ApplicationWindow):
         self.ocr_btn = self.icon_btn("\uebc8", "Text from image", self.text_from_image)
         actions.append(self.ocr_btn)
         actions.append(self.icon_btn("\uea8a", "Send to phone", self.send_to_phone))
+        self.pin_btn = self.icon_btn("\uec9c", "Pin: keep it until you unpin it (Ctrl+P)", self.toggle_pin)
+        actions.append(self.pin_btn)
         delete = self.icon_btn("\ueb41", "Delete (Del)", self.delete)
         delete.add_css_class("danger")
         actions.append(delete)
@@ -157,7 +164,12 @@ class Window(PreviewMixin, ActionsMixin, Gtk.ApplicationWindow):
         actions.append(paste)
         detail.append(actions)
         self.prev_addr = ""
-        root.append(detail)
+        # The card keeps one width whatever is selected: the right side sits in a box that never asks
+        # for more room (no scrollbar is shown), so long titles shorten with … instead of widening it
+        pane = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.EXTERNAL, vscrollbar_policy=Gtk.PolicyType.NEVER,
+                                  propagate_natural_height=True, hexpand=True)
+        pane.set_child(detail)
+        root.append(pane)
 
         keys = Gtk.EventControllerKey()
         keys.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
@@ -171,7 +183,7 @@ class Window(PreviewMixin, ActionsMixin, Gtk.ApplicationWindow):
     # ── resident mode: refresh + show / hide ──
     def refresh(self):
         """Bring the list up to date with cliphist without rebuilding it."""
-        fresh = history()
+        fresh = entries()
         have = {it["id"] for it in self.items}
         keep = {it["id"] for it in fresh}
         i = 0
@@ -180,9 +192,9 @@ class Window(PreviewMixin, ActionsMixin, Gtk.ApplicationWindow):
                 self.listbox.remove(row)
             else:
                 i += 1
-        new = [it for it in fresh if it["id"] not in have]                 # newest first
-        for pos, it in enumerate(new):
-            self.listbox.insert(make_row(it), pos)
+        for pos, it in enumerate(fresh):                                    # pins first, then newest first
+            if it["id"] not in have:
+                self.listbox.insert(make_row(it), pos)
         self.items = fresh
         self.update_count()
 
@@ -228,6 +240,8 @@ class Window(PreviewMixin, ActionsMixin, Gtk.ApplicationWindow):
     def filter_row(self, row):
         it = row.item
         kf = getattr(self, "kind_filter", "all")
+        if kf == "pinned" and not it.get("pinned"):
+            return False
         if kf == "text" and it["kind"] != "text":
             return False
         if kf == "image" and it["kind"] != "image":
@@ -257,7 +271,23 @@ class Window(PreviewMixin, ActionsMixin, Gtk.ApplicationWindow):
             self.show_empty()
 
     def update_count(self):
-        self.count.set_label(f"{len(self.items)} items")
+        pinned = sum(1 for it in self.items if it.get("pinned"))
+        n = len(self.items)
+        self.count.set_label(f"{n} item{'s' if n != 1 else ''}" + (f"  ·  {pinned} pinned" if pinned else ""))
+
+    def rebuild(self, select_id=None):
+        """Fill the list again from scratch (after pinning or unpinning), keeping the filter and search."""
+        while (row := self.listbox.get_row_at_index(0)) is not None:
+            self.listbox.remove(row)
+        self.items = entries()
+        for it in self.items:
+            self.listbox.append(make_row(it))
+        self.update_count()
+        rows = self.visible_rows()
+        pick = next((r for r in rows if r.item["id"] == select_id), rows[0] if rows else None)
+        self.listbox.select_row(pick)
+        if pick is None:
+            self.show_empty()
 
 
     def move(self, step):
@@ -309,6 +339,9 @@ class Window(PreviewMixin, ActionsMixin, Gtk.ApplicationWindow):
             return True
         if ctrl and keyval in (Gdk.KEY_k, Gdk.KEY_K) and self.ask_btn.get_visible():
             self.ask_btn.popup()
+            return True
+        if ctrl and keyval in (Gdk.KEY_p, Gdk.KEY_P):
+            self.toggle_pin()
             return True
         if keyval == Gdk.KEY_Delete:
             self.delete()

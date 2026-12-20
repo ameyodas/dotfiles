@@ -5,9 +5,11 @@ Left : search + cliphist history (text rows, image thumbnails)
 Right: preview of the selected entry - text is editable (edits are copied as-is,
        history isn't changed), images are shown large - plus info and actions.
 Keys : type to search, Up/Down to move, Enter = Paste into the previous app,
-       Shift+Enter = Copy only, Delete = remove, Ctrl+E = edit, Ctrl+O = open link/path,
+       Shift+Enter = Copy only, Delete = remove, Ctrl+P = pin / unpin, Ctrl+E = edit, Ctrl+O = open link/path,
        right-click = options, Esc = back / clear the search / close. Super+V again or a click outside closes it.
-Extras: All/Text/Images/Links/Colours/Errors filter chips, Open (links -> browser, paths -> Dolphin),
+Pins : pinned entries sit at the top with a pin and are kept apart from cliphist (pins.py), so
+       Clear all, the history limit and reboots never touch them; unpinning puts one back in the history.
+Extras: All/Pinned/Text/Images/Links/Colours/Errors filter chips, Open (links -> browser, paths -> Dolphin),
        Send to phone (KDE Connect), Text from image (OCR into the editor), Clear all (press twice).
 Smart : each entry knows what it is (link, colour, path, git commit, error, email: icon in the
        list) and offers what fits under the preview: QR code, Copy as RGB/HSL, Show in folder,

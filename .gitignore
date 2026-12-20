@@ -63,3 +63,6 @@ gnome-session/
 
 # generated from the wallpaper by desk/theme/theme-design.py
 .config/snappy-switcher/themes/wal-glass.ini
+
+# clipboard pins are private: never in the repo (they live in ~/.local/share/clipboard-pins)
+desk/clip-pins/

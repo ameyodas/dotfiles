@@ -1,4 +1,5 @@
-"""cliphist access: the history list, decoded entries and the thumbnail cache."""
+"""cliphist access: the history list, decoded entries and the thumbnail cache. Pinned entries
+(pins.py) come first in entries() and decode like any other."""
 import os
 import re
 import subprocess
@@ -7,6 +8,8 @@ import gi
 
 gi.require_version("GdkPixbuf", "2.0")
 from gi.repository import GdkPixbuf  # noqa: E402
+
+import pins  # noqa: E402
 
 THUMBS = os.path.join(os.environ.get("XDG_CACHE_HOME", os.path.expanduser("~/.cache")), "cliphist-thumbs")
 IMG_RE = re.compile(r"^\[\[ binary data ([0-9.]+ [KMG]?i?B) ([a-z0-9]+) ([0-9]+)x([0-9]+) \]\]$")
@@ -34,6 +37,12 @@ def history():
             if label:
                 items.append({"id": cid, "kind": "text", "preview": text, "label": label})
     return items
+
+
+def entries():
+    """What the list shows: pinned entries first, then the history without copies of them."""
+    pinned = pins.items()
+    return pinned + [h for h in history() if not pins.hides_from_history(h, pinned)]
 
 
 def small_thumb(item, size=72):
@@ -64,10 +73,14 @@ def link_target(item):
 
 
 def decode(cid):
+    if pins.is_pin(cid):
+        return pins.read(cid)
     return run(["cliphist", "decode"], f"{cid}\t\n".encode())
 
 
 def thumb_path(item):
+    if item.get("file"):                                # a pin: its own file
+        return item["file"]
     os.makedirs(THUMBS, exist_ok=True)
     path = os.path.join(THUMBS, f"{item['id']}.{item['ext']}")
     if not os.path.exists(path) or os.path.getsize(path) == 0:

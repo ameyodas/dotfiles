@@ -160,11 +160,11 @@ relative to its own file.
 | Super+Ctrl+↑ | workspace overview: all workspaces with previews. ←/→ pick one, Shift+←/→ take the window along, 1–0 jump, Enter / Esc close; drag a window onto another workspace to move it |
 | Super+F / Super+Shift+F | maximize (keeps the bar) / true fullscreen (an icon on the bar while any window is; click it to restore them) |
 | Super+Shift+Esc | system monitor (btop) drop-down |
-| Super+V | clipboard manager (history, preview, edit, paste, OCR, send to phone) |
+| Super+V | clipboard manager (history, preview, edit, paste, OCR, send to phone); Ctrl+P pins an entry to the top, where Clear all and the history limit never reach it |
 | Super+Shift+V | do something with the clipboard: Ask Claude, translate, send to phone, QR code, search, plus what fits a link / colour / path / commit / error |
 | Super+A | Ask Claude about the selected text (Ctrl+1-5 actions, Enter asks, Ctrl+R replaces the selection, Esc closes) |
 | Super+G (hold) | voice command: speak while holding, let go to run it |
-| Super+S or Print / Super+Shift+S or Shift+Print | screenshot of a region / the whole monitor (clipboard + Pictures, annotate) |
+| Super+S or Print / Super+Shift+S or Shift+Print | screenshot of a region (drag) or a window (click it) / the whole monitor (clipboard + Pictures, annotate) |
 | Super+R | screen recording; click the red REC pill to stop |
 | Super+X / Super+C | copy text from screen (OCR) / colour picker |
 | Super+I | quick note to your Notes inbox; Enter on an empty box browses all notes |

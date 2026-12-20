@@ -22,6 +22,7 @@ class PreviewMixin:
         if row is None:
             return self.show_empty()
         it = self.current = row.item
+        self.show_pin_state(it)
         self.edited.set_visible(False)
         self.revert_btn.set_visible(False)
         self.ocr_btn.set_visible(it["kind"] == "image")
@@ -47,8 +48,18 @@ class PreviewMixin:
         self.meta.set_label(f"{n} character{'s' if n != 1 else ''}  ·  {w} word{'s' if w != 1 else ''}"
                             f"  ·  {lines} line{'s' if lines != 1 else ''}")
 
+    def show_pin_state(self, it):
+        """The pin button: lit while the entry is pinned; its tooltip says what a click does."""
+        on = bool(it and it.get("pinned"))
+        self.pin_btn.set_sensitive(it is not None)
+        self.pin_btn.set_label("\ued5f" if on else "\uec9c")      # pinned-off / pin
+        self.pin_btn.set_tooltip_text("Unpin: back into the history (Ctrl+P)" if on
+                                      else "Pin: keep it until you unpin it (Ctrl+P)")
+        (self.pin_btn.add_css_class if on else self.pin_btn.remove_css_class)("on")
+
     def show_empty(self):
         self.current = None
+        self.show_pin_state(None)
         self.ocr_btn.set_visible(False)
         self.update_smart(None)
         self.title.set_label("Clipboard")
