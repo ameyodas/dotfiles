@@ -72,6 +72,14 @@ menu {
     margin: 0 7px;
 }
 
+/* windows island with nothing in it: waybar marks the group .empty; without this its 1px border
+   still drew as a thin line after the workspaces */
+#windows.empty {
+    margin: 0;
+    border: none;
+    background: transparent;
+}
+
 /* empty workspace: waybar puts .empty on the bar itself, not on #window */
 window#waybar.empty #window,
 #window.empty {
