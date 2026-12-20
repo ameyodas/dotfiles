@@ -48,6 +48,7 @@ neovim                    @dev
 yazi                      @dev
 ouch                      @dev        # yazi: compress the selection (C)
 glow                      @dev        # yazi: Markdown previews
+github-cli                @dev        # gh: CI notifications after git push (desk ci-watch)
 mediainfo                 @dev        # yazi: audio / video details in the preview
 btop
 fastfetch

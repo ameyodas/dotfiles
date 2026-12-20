@@ -19,6 +19,7 @@ between folders or change language without touching its callers. `desk --list` p
 | Command | What it does | Run by |
 |---|---|---|
 | [`caffeine`](actions/caffeine.sh) | Caffeine, three modes and Auto (swaync quick toggle cycles them; hypridle honours the inhibitors) | desk palette, desk power-plan, waybar |
+| [`ci-watch`](actions/ci-watch.py) | After a git push: one quiet notification when the commit's GitHub checks finish. | you |
 | [`colour-pick`](actions/colour-pick.sh) | Color picker (Super+C): click any pixel, its hex code is copied to the clipboard, and a notification shows a swatch of the color. Esc cancels. | Super+C |
 | [`night-light`](actions/night-light.sh) | Night light (Spotlight action, swaync button, schedule): warmer screen colours via hyprsunset. | desk palette, nightlight-schedule.service, swaync, waybar |
 | [`ocr`](actions/ocr.sh) | Copy text from the screen (Super+X): select a region, its text is OCR'd (tesseract, English) and copied to the clipboard; the notification shows a preview. | Super+X, desk keybinds |
@@ -89,7 +90,7 @@ between folders or change language without touching its callers. `desk --list` p
 
 | Command | What it does | Run by |
 |---|---|---|
-| [`gtk-keep`](theme/gtk-keep.py) | Put the rice's GTK window buttons (none) and font back after KDE rewrites them. | you |
+| [`gtk-keep`](theme/gtk-keep.py) | Put the rice's GTK font back after KDE rewrites it. | you |
 | [`theme-border`](theme/theme-border.py) | Window border colours from the pywal palette (run by walset after `wal`). | desk walset |
 | [`theme-btop`](theme/theme-btop.py) | btop theme from the wallpaper palette -> ~/.config/btop/themes/wal.theme | you |
 | [`theme-design`](theme/theme-design.py) | The desktop's design values, in one place, tinted by the wallpaper (run by walset after `wal`). | desk walset, login |

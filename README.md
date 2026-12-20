@@ -252,9 +252,11 @@ terminal commands, mouse back/forward buttons in every app, battery and media on
   neutral grey. `ACCENT = "border"` in the script switches it to the window-border tint instead.
   GTK 3's selected rows are blended into the list like Darkly's instead of filled solid
   (`seed/.config/gtk-3.0/gtk.css`). The colours in `seed/` are only the fallback before it runs.
-  That kded sync also writes KWin's window buttons and its font spelling into GTK's settings, so
-  `desk/theme/gtk-keep.py` (started by theme-qt.py) puts the seed's values back: no window buttons,
-  SF Pro Text 10.
+  That kded sync also copies KWin's titlebar buttons into GTK's settings each time kded6 starts
+  (KDE apps such as Dolphin start it in the background). setup.sh empties KWin's button lists in
+  `~/.config/kwinrc` (`kwriteconfig6`, only those two keys), so kded itself writes "no buttons" and Zen and
+  Electron apps stay without min/max/close. It also writes its own font spelling, which
+  `desk/theme/gtk-keep.py` (started by theme-qt.py) puts back to SF Pro Text 10.
 - **mpv** (`.config/mpv`): uosc controls that appear only near the pointer (thin seek line, seek
   thumbnails from thumbfast, right-click menu, Tab hides/shows them), the desktop's font for on-screen
   text and subtitles, no window border of its own, and it resumes where you stopped. The controls'
@@ -271,6 +273,11 @@ terminal commands, mouse back/forward buttons in every app, battery and media on
   lazydocker's whole `~/.config/lazydocker/config.yml`.
 - **tmux** uses the terminal's 16 colours, so it follows the wallpaper like kitty; quiet status line
   (session, windows, what's running, CPU, battery).
+- **fzf, bat and man pages** use the terminal's 16 colours too (fish sets `FZF_DEFAULT_OPTS`, `BAT_THEME=ansi`,
+  and `MANPAGER` shows man pages through bat).
+- **CI notifications:** after a successful `git push` (or `gp`), `desk ci-watch` waits in the background for
+  the pushed commit's GitHub Actions runs and sends one notification, "CI passed" or "CI failed: <workflow>",
+  with Open. Repos without CI stay silent (`.config/fish/conf.d/ci-notify.fish`; needs `gh` signed in).
 - **yazi** (`.config/yazi`; `y` in fish opens it, and quitting with `q` leaves the shell in the folder
   you were in, `Q` doesn't): three panes in one thin rounded frame with a wide preview (`T` gives the
   preview the full width), a small dot beside files git sees as changed and the branch on the status

@@ -392,6 +392,14 @@ step_8() {
         run gsettings set org.gnome.desktop.wm.preferences button-layout ':'   # no min/max/close buttons
         ok "gsettings updated"
     fi
+    # KWin's titlebar buttons: none. KDE's GTK sync (kded6, which KDE apps such as Dolphin start in the
+    # background) copies these into GTK's button layout every time it starts; empty lists make it write
+    # "no buttons" itself, so Zen and Electron apps stay without min/max/close after it runs.
+    if have kwriteconfig6; then
+        run kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnLeft ""
+        run kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnRight ""
+        ok "KWin titlebar buttons: none (GTK follows)"
+    fi
     # The bar's Wi-Fi signal and volume-level icons (WifiLevels font), built from the Nerd Font
     if python3 -c "import fontTools" 2>/dev/null && [ -f /usr/share/fonts/TTF/JetBrainsMonoNerdFontPropo-Regular.ttf ]; then
         run "$REPO/desk/desk" wifi-font >/dev/null && ok "bar icons built (WifiLevels font: Wi-Fi signal, volume levels)"

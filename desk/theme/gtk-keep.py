@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Put the rice's GTK window buttons (none) and font back after KDE rewrites them.
+"""Put the rice's GTK font back after KDE rewrites it.
 
 theme-qt.py applies the wallpaper's colour scheme; KDE's gtkconfig module (kded6) then rewrites
-GTK's settings to pass the colours on, and on the way writes KWin's default window buttons
-(icon:minimize,maximize,close) and its own font spelling into them. theme-qt.py starts this script
-in the background right after: for a few seconds it puts back the values from the repo's seed/
-files (the same ones setup.sh step 8 copies), in the files and in gsettings.
+GTK's settings to pass the colours on, and on the way writes its own font spelling into them.
+theme-qt.py starts this script in the background right after: for a few seconds it puts back the
+font from the repo's seed/ files (the same ones setup.sh step 8 copies), in the files and in gsettings.
 
-Only those keys are touched; everything else kded writes (colours, theme names) stays.
+The window buttons need no help: kded copies them from KWin's config, and setup.sh empties KWin's
+button lists (kwinrc), so kded itself writes "no buttons" whenever it runs.
+Only the font keys are touched; everything else kded writes (colours, theme names) stays.
 """
 import os
 import subprocess
@@ -18,9 +19,8 @@ SEED = os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "..", "se
 
 # file (relative to ~ and to seed/) -> line prefixes whose seed line wins
 KEYS = {
-    ".config/gtk-3.0/settings.ini": ("gtk-decoration-layout=", "gtk-font-name="),
-    ".config/gtk-4.0/settings.ini": ("gtk-decoration-layout=", "gtk-font-name="),
-    ".config/xsettingsd/xsettingsd.conf": ("Gtk/DecorationLayout ",),
+    ".config/gtk-3.0/settings.ini": ("gtk-font-name=",),
+    ".config/gtk-4.0/settings.ini": ("gtk-font-name=",),
     ".gtkrc-2.0": ("gtk-font-name=",),
 }
 SECONDS = 15   # kded writes a moment after the scheme is applied, sometimes more than once
@@ -58,13 +58,11 @@ def gsetting(schema, key, value):
 def main():
     wanted = {rel: {p: v for p in prefixes if (v := seed_value(rel, p))} for rel, prefixes in KEYS.items()}
     gtk3 = wanted[".config/gtk-3.0/settings.ini"]
-    layout = gtk3.get("gtk-decoration-layout=", "=:").split("=", 1)[1]
     font = gtk3.get("gtk-font-name=", "=SF Pro Text 10").split("=", 1)[1]
     end = time.monotonic() + SECONDS
     while time.monotonic() < end:
-        if any([fix_file(rel, w) for rel, w in wanted.items()]):
-            subprocess.run(["pkill", "-HUP", "-x", "xsettingsd"])   # X11 apps re-read it
-        gsetting("org.gnome.desktop.wm.preferences", "button-layout", layout)
+        for rel, w in wanted.items():
+            fix_file(rel, w)
         gsetting("org.gnome.desktop.interface", "font-name", font)
         time.sleep(0.5)
 
