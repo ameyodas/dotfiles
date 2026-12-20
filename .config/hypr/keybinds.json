@@ -40,7 +40,7 @@
     {"keys": "SUPER + X", "desc": "Copy text from the screen (OCR)", "group": "Capture", "exec": "~/.local/bin/desk ocr"},
 
     {"keys": "SUPER + V", "desc": "Clipboard manager", "group": "Tools", "exec": "sh -c 'gdbus call --session --dest dev.ameyo.ClipboardManager --object-path /dev/ameyo/ClipboardManager --method org.freedesktop.Application.Activate \"{}\" >/dev/null 2>&1 || ~/.local/bin/desk clipboard'"},
-    {"keys": "SUPER + SHIFT + V", "desc": "Do something with the clipboard", "group": "Tools", "exec": "~/.local/bin/desk clip-actions --menu"},
+    {"keys": "SUPER + SHIFT + V", "desc": "Paste queue: copy several things, then Ctrl+V pastes them in order", "group": "Tools", "exec": "~/.local/bin/desk paste-queue"},
     {"keys": "SUPER + A", "desc": "Ask Claude about the selected text", "group": "Tools", "exec": "sh -c 'systemctl --user kill -s USR1 ask-claude.service 2>/dev/null || ~/.local/bin/desk ask-claude'"},
     {"keys": "SUPER + I", "desc": "Quick note", "group": "Tools", "exec": "~/.local/bin/desk quick-note"},
     {"keys": "SUPER + W", "desc": "Wallpaper picker", "group": "Tools", "exec": "sh -c 'gdbus call --session --dest dev.ameyo.WallpaperPicker --object-path /dev/ameyo/WallpaperPicker --method org.freedesktop.Application.Activate \"{}\" >/dev/null 2>&1 || ~/.local/bin/desk wallpaper-picker'"},

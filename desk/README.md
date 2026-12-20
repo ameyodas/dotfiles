@@ -23,7 +23,8 @@ between folders or change language without touching its callers. `desk --list` p
 | [`night-light`](actions/night-light.sh) | Night light (Spotlight action, swaync button, schedule): warmer screen colours via hyprsunset. | desk palette, nightlight-schedule.service, swaync, waybar |
 | [`ocr`](actions/ocr.sh) | Copy text from the screen (Super+X): select a region, its text is OCR'd (tesseract, English) and copied to the clipboard; the notification shows a preview. | Super+X, desk keybinds |
 | [`osd`](actions/osd.py) | Volume / brightness keys and short on-screen messages. | Xf86Audiolowervolume, Xf86Audiomute, Xf86Audioraisevolume, Xf86Monbrightnessdown, Xf86Monbrightnessup, desk caffeine, desk palette, desk sound, desk voice |
-| [`paste`](actions/paste.sh) | Paste into a window: Ctrl+Shift+V in terminals, Ctrl+V elsewhere. | desk ask-claude, desk clipboard, desk snippets |
+| [`paste-queue`](actions/paste-queue.py) | Paste queue: line up several things, then paste them one after another, in order. | Super+Shift+V, desk clipboard, waybar |
+| [`paste`](actions/paste.sh) | Paste into a window: Ctrl+Shift+V in terminals, Ctrl+V elsewhere. | desk ask-claude, desk clipboard, desk paste-queue, desk snippets |
 | [`quick-note`](actions/quick-note.sh) | Quick note (Super+I): type a thought, Enter saves it with a timestamp to ~/Notes/inbox.md. | Super+I |
 | [`quit-app`](actions/quit-app.sh) | Quit the focused app with a confirm step (Ctrl+Q). Ctrl+Q closes every window of an app at once (Zen, Windsurf, Claude, Dolphin), so this asks first when the app has more than one window open; | keybind |
 | [`record`](actions/record.sh) | Screen recorder (Super+R): drag a region, or click a screen to record all of it. | Super+R, waybar |
@@ -55,7 +56,7 @@ between folders or change language without touching its callers. `desk --list` p
 |---|---|---|
 | [`audio-handoff`](daemons/audio-handoff.py) | Headphone handoff: Bluetooth headphones take the sound when they connect; when they go away, everything pauses so the music doesn't carry on out of the speakers. | audio-handoff.service |
 | [`battery-notify`](daemons/battery-notify.sh) | Low-battery pop-ups (runs as the battery-notify user service). | battery-notify.service |
-| [`clip-actions`](daemons/clip-actions.py) | Clipboard that knows what you copied. | Super+Shift+V, clip-actions.service |
+| [`clip-actions`](daemons/clip-actions.py) | Clipboard that knows what you copied. | clip-actions.service |
 | [`hot-corners`](daemons/hot-corners.py) | Hot corners: push the pointer into a screen corner and rest there briefly to run a keybind. | hot-corners.service |
 | [`mic-awake`](daemons/mic-awake.py) | Stay awake on calls: while any app is using the microphone (a Discord, Meet or Zoom call, a voice note), hold an idle lock, so hypridle doesn't dim, lock, blank or suspend the screen just because | mic-awake.service |
 | [`notify-digest`](daemons/notify-digest.py) | Notification digest: while Do Not Disturb is on, keep a tally of what came in (app and title, in memory only); when it goes off, send one summary like "While you were away: 6 Slack, | notify-digest.service |

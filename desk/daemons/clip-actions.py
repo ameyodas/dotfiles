@@ -10,17 +10,14 @@ Copy something it recognises and a small notification offers what fits:
   email address   Write an email
 Anything else copied stays silent, and so does text copied again within 30 minutes or replaced
 within a moment (dictation pasting through the clipboard and putting your old clipboard back).
-Super+Shift+V opens every action for the clipboard as a menu
-(Ask Claude, translate, send to phone, QR code, search the web, ...), whatever it is.
+The clipboard manager (Super+V) shows the same actions for any entry.
 
 Passwords stay private: copies marked by a password manager are ignored, and so is the text
 this script or Ask Claude copied themselves.
   desk clip-actions            (clip-actions.service: wl-paste --watch hands it each copy)
-  desk clip-actions --menu     the Super+Shift+V menu
 """
 import colorsys
 import hashlib
-import html
 import json
 import os
 import re
@@ -38,7 +35,6 @@ RECENT = f"{CACHE}/recent.json"   # {sha1: time} of everything copied lately
 QUIET_FOR = 30 * 60               # text copied again within this long stays silent
 SETTLE = 0.8                      # a copy replaced within this long (s) was only passing through
 DESK = os.environ.get("DESK") or os.path.expanduser("~/.local/bin/desk")   # runs the other desk scripts by name
-THEME = f"{HOME}/.config/rofi/theme.rasi"
 
 URL = re.compile(r"^(https?://|www\.)\S+$", re.I)
 HEX = re.compile(r"^#?([0-9a-f]{6}|[0-9a-f]{3})$", re.I)
@@ -207,8 +203,6 @@ def act(action, text, kind):
             detach(["kitty", "--directory", r, "sh", "-c", f"git show --stat --patch {shlex.quote(s)}"])
     elif action in ("explain", "fix", "translate", "shorten", "reply", "ask"):
         ask(text, None if action == "ask" else action)
-    elif action == "web":
-        detach(["xdg-open", "https://www.google.com/search?q=" + __import__("urllib.parse").parse.quote(s[:500])])
 
 
 def ask(text, action=None):
@@ -279,39 +273,5 @@ def watch():
         suggest(text)
 
 
-def menu():
-    if subprocess.run(["pidof", "-q", "rofi"]).returncode == 0:   # Super+Shift+V again: close the open menu
-        subprocess.run(["pkill", "-x", "rofi"])
-        return
-    text = sh(["wl-paste", "--no-newline"])
-    if not text:
-        detach(["notify-send", "-a", "Clipboard", "-i", "edit-paste", "-u", "low", "-t", "2500", "The clipboard is empty"])
-        return
-    c = classify(text)
-    rows = list(c[3]) if c else []
-    rows += [("explain", "Ask Claude: explain"), ("fix", "Ask Claude: fix"), ("translate", "Ask Claude: translate"),
-             ("shorten", "Ask Claude: shorten"), ("reply", "Ask Claude: draft a reply"), ("ask", "Ask Claude…"),
-             ("phone", "Send to phone"), ("qr", "QR code"), ("web", "Search the web")]
-    seen, uniq = set(), []
-    for r in rows:
-        if r[0] not in seen:
-            seen.add(r[0])
-            uniq.append(r)
-    preview = text.strip().replace("\n", " ⏎ ")
-    preview = preview[:90] + ("…" if len(preview) > 90 else "")
-    pick = subprocess.run(
-        ["rofi", "-dmenu", "-i", "-no-custom", "-format", "i", "-p", "", "-matching", "fuzzy", "-mesg", html.escape(preview),
-         "-theme", THEME, "-theme-str",
-         # the preview line above the box (the theme's mainbox has no message slot of its own)
-         'entry { placeholder: "What to do with it…"; } listview { lines: 9; }'
-         ' mainbox { children: [ message, inputbar, listview ]; }'],
-        input="\n".join(lbl for _, lbl in uniq), capture_output=True, text=True).stdout.strip()
-    if pick.isdigit():
-        act(uniq[int(pick)][0], text, c[0] if c else "")
-
-
 if __name__ == "__main__":
-    if "--menu" in sys.argv:
-        menu()
-    else:
-        watch()
+    watch()

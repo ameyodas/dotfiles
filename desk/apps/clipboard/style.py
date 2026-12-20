@@ -38,6 +38,8 @@ window.clip {
 .sidebar row:selected { background: @selected; color: @fg; }
 .sidebar row .kind { color: @text3; font-family: "tabler-icons"; font-size: 16px; }
 .sidebar row image.thumb { border-radius: var(--r-chip); }
+.sidebar row .mark { color: @bg; background: @fg; border-radius: 9px; min-width: 18px; padding: 0 5px;
+                    font-size: 11px; font-weight: 700; }   /* marked for the paste queue: its number */
 .sidebar row .pin { color: @text3; font-family: "tabler-icons"; font-size: 13px; }   /* pinned: kept until unpinned */
 button.icon.on { color: @fg; background: @selected; }   /* the pin button while the entry is pinned */
 .count { color: @text3; font-size: 11px; margin: 8px 22px 14px 22px; }

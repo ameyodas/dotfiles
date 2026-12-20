@@ -62,7 +62,11 @@ def make_row(item):
         pin = Gtk.Label(label="\uec9c")   # Tabler pin
         pin.add_css_class("pin")
         box.append(pin)
+    badge = Gtk.Label(visible=False, valign=Gtk.Align.CENTER)   # its place in the paste queue, when marked
+    badge.add_css_class("mark")
+    box.append(badge)
     row = Gtk.ListBoxRow()
     row.set_child(box)
     row.item = item
+    row.badge = badge
     return row

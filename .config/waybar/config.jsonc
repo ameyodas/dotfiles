@@ -72,9 +72,19 @@
         "tooltip": true
     },
 
-    // Window state island: hidden windows and maximized / fullscreen ones. Each item shows only when
-    // there's something to show; the island goes with them.
-    "group/windows": { "orientation": "inherit", "modules": ["custom/stash", "custom/fullscreen"] },
+    // Window state island: hidden windows, maximized / fullscreen ones and the paste queue. Each item
+    // shows only when there's something to show; the island goes with them.
+    "group/windows": { "orientation": "inherit", "modules": ["custom/stash", "custom/fullscreen", "custom/pastequeue"] },
+
+    // Paste queue (Super+Shift+V): how many are waiting; Ctrl+V pastes the next. Click to cancel.
+    "custom/pastequeue": {
+        "exec": "~/.local/bin/desk paste-queue waybar",
+        "return-type": "json",
+        "interval": 30,
+        "signal": 12,
+        "on-click": "~/.local/bin/desk paste-queue cancel",
+        "tooltip": true
+    },
 
     // Maximized (Super+F) or fullscreen (Super+Shift+F) windows on any workspace; click puts them back.
     "custom/fullscreen": {

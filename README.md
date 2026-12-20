@@ -47,8 +47,8 @@ checklist; type numbers to toggle them, Enter to continue:
 | Feature | What you get |
 |---|---|
 | Screenshots, recording, OCR | Super+S / Print, Super+R, Super+X (OCR), Super+C (colour picker) |
-| Clipboard manager | Super+V: history with preview, edit, paste, OCR, send to phone |
-| Clipboard actions | copy a link, colour, path, git commit, error or email and a notification offers what fits (open, QR code, copy as RGB, show commit, ask Claude, ...); Super+Shift+V: every action for the clipboard |
+| Clipboard manager | Super+V: history with preview, edit, paste, OCR, send to phone; Super+Shift+V: paste queue (copy several things, then Ctrl+V pastes them in order) |
+| Clipboard actions | copy a link, colour, path, git commit, error or email and a notification offers what fits (open, QR code, copy as RGB, show commit, ask Claude, ...) |
 | Ask Claude | Super+A on selected text: explain, fix, translate, shorten, reply, or ask; replace the selection with the answer (uses your `claude` sign-in) |
 | Voice commands | hold Super+G, say "night light on", "next wallpaper", "open zen", "workspace three" (Hex transcribes; drastic or unsure ones ask first) |
 | Wallpaper picker | Super+W: palette preview, favourites, shuffle, auto-rotate |
@@ -162,7 +162,7 @@ relative to its own file.
 | Super+F / Super+Shift+F | maximize (keeps the bar) / true fullscreen (an icon on the bar while any window is; click it to restore them) |
 | Super+Shift+Esc | system monitor (btop) drop-down |
 | Super+V | clipboard manager (history, preview, edit, paste, OCR, send to phone); Ctrl+P pins an entry to the top, where Clear all and the history limit never reach it |
-| Super+Shift+V | do something with the clipboard: Ask Claude, translate, send to phone, QR code, search, plus what fits a link / colour / path / commit / error |
+| Super+Shift+V | paste queue: everything you copy next joins it, then each Ctrl+V pastes the next one, in order (a count shows on the bar; click it or press Super+Shift+V again to cancel). In Super+V, Ctrl+Space or Ctrl+click marks entries and Enter queues them; right-click a multi-line entry to queue each line |
 | Super+A | Ask Claude about the selected text (Ctrl+1-5 actions, Enter asks, Ctrl+R replaces the selection, Esc closes) |
 | Super+G (hold) | voice command: speak while holding, let go to run it |
 | Super+S or Print / Super+Shift+S or Shift+Print | screenshot of a region (drag) or a window (click it) / the whole monitor (clipboard + Pictures, annotate) |

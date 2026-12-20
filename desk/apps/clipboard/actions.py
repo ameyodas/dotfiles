@@ -1,7 +1,9 @@
-"""What you can do with an entry: copy, paste, open, send to phone, OCR, pin, menu, delete, clear.
+"""What you can do with an entry: copy, paste, open, send to phone, OCR, pin, queue, menu, delete, clear.
 
 ActionsMixin is mixed into window.Window; it only uses widgets and state the window builds.
 """
+import base64
+import json
 import os
 import subprocess
 import time
@@ -9,7 +11,8 @@ import time
 import gi
 
 gi.require_version("Gtk", "4.0")
-from gi.repository import GLib  # noqa: E402
+gi.require_version("Gdk", "4.0")
+from gi.repository import Gdk, GLib, Gtk  # noqa: E402
 
 import pins  # noqa: E402
 from history import decode, history, link_target, run, thumb_path  # noqa: E402
@@ -110,9 +113,68 @@ class ActionsMixin:
             ("\uf6d7", "Ask Claude…", self.ask_btn.popup, "Ctrl+K") if self.ask_btn.get_visible() else None,
             ("\ued5f", "Unpin", self.toggle_pin, "Ctrl+P") if it and it.get("pinned")
             else ("\uec9c", "Pin", self.toggle_pin, "Ctrl+P"),
+            ("\uea6d", "Unmark" if row in self.marked else "Mark for queue",
+             lambda: self.toggle_mark(row), "Ctrl+Space"),
+            ("\ueb6b", "Queue each line", self.queue_lines)
+            if text and len([ln for ln in self.current_text().splitlines() if ln.strip()]) > 1 else None,
             ("\ueb41", "Delete", self.delete, "Delete", True),
         ])
         self.menu.connect("closed", lambda *_: setattr(self, "menu", None))
+
+    # ── paste queue (desk/actions/paste-queue.py): Ctrl+V pastes them one after another ──
+    def toggle_mark(self, row):
+        if row is None:
+            return
+        if row in self.marked:
+            self.marked.remove(row)
+        else:
+            self.marked.append(row)
+        self.show_marks()
+
+    def on_ctrl_click(self, gesture, _n, _x, y):
+        if not gesture.get_current_event_state() & Gdk.ModifierType.CONTROL_MASK:
+            return
+        row = self.listbox.get_row_at_y(int(y))
+        if row is not None:
+            gesture.set_state(Gtk.EventSequenceState.CLAIMED)
+            self.listbox.select_row(row)
+            self.toggle_mark(row)
+
+    def clear_marks(self):
+        self.marked = []
+        self.show_marks()
+
+    def show_marks(self):
+        self.marked = [r for r in self.marked if r.get_parent() is self.listbox]   # deleted meanwhile
+        i = 0
+        while (row := self.listbox.get_row_at_index(i)) is not None:
+            n = self.marked.index(row) + 1 if row in self.marked else 0
+            row.badge.set_label(str(n))
+            row.badge.set_visible(bool(n))
+            i += 1
+        n = len(self.marked)
+        self.hint.set_label(f"↵ Queue {n} for Ctrl+V   ·   Esc unmarks" if n else self.HINT)
+
+    def queue_marked(self):
+        items = []
+        for row in self.marked:
+            it = row.item
+            data = decode(it["id"])
+            if not data:
+                continue
+            mime = ("text/plain;charset=utf-8" if it["kind"] == "text"
+                    else f"image/{'jpeg' if it['ext'] in ('jpg', 'jpeg') else it['ext']}")
+            items.append({"type": mime, "data": base64.b64encode(data).decode()})
+        self.clear_marks()
+        if items:
+            subprocess.run([DESK, "paste-queue", "load"], input=json.dumps(items).encode())
+        self.close()
+
+    def queue_lines(self):
+        if not self.current or self.current["kind"] != "text":
+            return
+        subprocess.run([DESK, "paste-queue", "lines"], input=self.current_text().encode())
+        self.close()
 
     def toggle_pin(self):
         """Pin: the entry moves out of the history into the pinned ones (what the pane shows, so an

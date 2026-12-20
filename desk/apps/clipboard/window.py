@@ -16,12 +16,15 @@ ASK = [("explain", "Explain"), ("fix", "Fix"), ("translate", "Translate"), ("sho
 
 
 class Window(PreviewMixin, ActionsMixin, Gtk.ApplicationWindow):
+    HINT = "↵ Paste   ⇧↵ Copy   ·   right-click for more"
+
     def __init__(self, app):
         super().__init__(application=app, title="Clipboard")
         self.add_css_class("clip")
         self.items = entries()
         self.current = None
         self.original_text = None
+        self.marked = []          # rows marked for the paste queue, in the order they were marked
 
         root = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
         self.set_child(root)
@@ -59,6 +62,10 @@ class Window(PreviewMixin, ActionsMixin, Gtk.ApplicationWindow):
         self.listbox.set_filter_func(self.filter_row)
         self.listbox.connect("row-selected", self.on_select)
         self.listbox.connect("row-activated", lambda *_: self.paste())
+        ctrl_click = Gtk.GestureClick(button=Gdk.BUTTON_PRIMARY)   # Ctrl+click a row: mark it for the paste queue
+        ctrl_click.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+        ctrl_click.connect("pressed", self.on_ctrl_click)
+        self.listbox.add_controller(ctrl_click)
         right = Gtk.GestureClick(button=Gdk.BUTTON_SECONDARY)     # right-click a row: what you can do with it
         right.connect("released", lambda _g, _n, x, y: self.menu_for(self.listbox.get_row_at_y(int(y))))
         self.listbox.add_controller(right)
@@ -140,10 +147,10 @@ class Window(PreviewMixin, ActionsMixin, Gtk.ApplicationWindow):
 
         actions = Gtk.Box(spacing=8)
         # short, so it doesn't widen the card; every action and its key is in the right-click menu
-        hint = Gtk.Label(label="↵ Paste   ⇧↵ Copy   ·   right-click for more", xalign=0, hexpand=True,
-                         valign=Gtk.Align.CENTER,
+        self.hint = hint = Gtk.Label(label=self.HINT, xalign=0, hexpand=True, valign=Gtk.Align.CENTER,
                          tooltip_text="Enter  Paste\nShift+Enter  Copy\nDelete  Delete\nCtrl+P  Pin / unpin\n"
-                                      "Ctrl+E  Edit\nCtrl+O  Open\nCtrl+K  Ask Claude\nEsc  Close")
+                                      "Ctrl+E  Edit\nCtrl+O  Open\nCtrl+K  Ask Claude\n"
+                                      "Ctrl+Space  Mark for the paste queue (Enter queues the marked)\nEsc  Close")
         hint.add_css_class("hint")
         hint.set_ellipsize(Pango.EllipsizeMode.END)
         actions.append(hint)
@@ -201,6 +208,7 @@ class Window(PreviewMixin, ActionsMixin, Gtk.ApplicationWindow):
     def open(self):
         """Every open starts fresh: All chip, empty search, top of the list, no leftover edits."""
         self.refresh()
+        self.clear_marks()
         self.kind_filter = "all"
         self.chip_all.set_active(True)
         self.search.set_text("")
@@ -324,6 +332,9 @@ class Window(PreviewMixin, ActionsMixin, Gtk.ApplicationWindow):
             if self.search.get_text():
                 self.search.set_text("")
                 return True
+            if self.marked:
+                self.clear_marks()
+                return True
             self.close()
             return True
         if in_text:
@@ -332,7 +343,13 @@ class Window(PreviewMixin, ActionsMixin, Gtk.ApplicationWindow):
             self.move(1 if keyval == Gdk.KEY_Down else -1)
             return True
         if keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter):
-            self.copy() if state & Gdk.ModifierType.SHIFT_MASK else self.paste()
+            if self.marked:
+                self.queue_marked()
+            else:
+                self.copy() if state & Gdk.ModifierType.SHIFT_MASK else self.paste()
+            return True
+        if ctrl and keyval == Gdk.KEY_space:
+            self.toggle_mark(self.listbox.get_selected_row())
             return True
         if ctrl and keyval in (Gdk.KEY_o, Gdk.KEY_O):
             self.open_item()

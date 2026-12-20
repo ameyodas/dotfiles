@@ -6,6 +6,8 @@
 # text mode also reads two settings from the environment:
 #   PASTE_SENSITIVE=1   copy with wl-copy --sensitive, so clipboard history (cliphist) skips it
 #   PASTE_LEFT=N        press Left N times after pasting, to put the cursor inside what was pasted
+#   PASTE_TYPE=mime     the type of what's on stdin (wl-copy guesses otherwise), e.g. image/png
+#   PASTE_KEEP=1        leave it on the clipboard instead of putting back what was there (paste queue)
 # Run it right as your own window closes: saving the clipboard and copying (~90 ms) is time
 # enough for the app to get the keyboard back before the key press.
 #
@@ -34,11 +36,11 @@ fi
 # text: keep what the clipboard had (text, or the first type of anything else, e.g. an image)
 old=$(mktemp) type=""
 types=$(wl-paste --list-types 2>/dev/null)
-if [ -n "$types" ]; then
+if [ -n "$types" ] && [ -z "$PASTE_KEEP" ]; then
     type=$(printf '%s\n' "$types" | grep -m1 '^text/plain' || printf '%s\n' "$types" | head -n1)
     wl-paste --no-newline --type "$type" >"$old" 2>/dev/null
 fi
-wl-copy ${PASTE_SENSITIVE:+--sensitive}
+wl-copy ${PASTE_SENSITIVE:+--sensitive} ${PASTE_TYPE:+--type "$PASTE_TYPE"}
 press
 if [ "${PASTE_LEFT:-0}" -gt 0 ] 2>/dev/null; then
     sleep 0.12                            # the paste lands first
@@ -47,6 +49,5 @@ if [ "${PASTE_LEFT:-0}" -gt 0 ] 2>/dev/null; then
     done
 fi
 # the app reads the clipboard after the key press, not on it; clip-actions ignores a copy that doesn't stay
-sleep 0.6
-[ -n "$type" ] && wl-copy --type "$type" <"$old"
+[ -n "$type" ] && { sleep 0.6; wl-copy --type "$type" <"$old"; }
 rm -f "$old"
