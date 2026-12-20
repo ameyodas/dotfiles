@@ -23,6 +23,8 @@ window.clip {
   color: @fg;
   font-weight: 700;
 }
+/* the placeholder is a hint, not text: faint and regular weight, as in Spotlight (the typed text stays bold) */
+.sidebar entry.search > text > placeholder, .sidebar searchentry > text > placeholder { color: @text3; font-weight: 400; }
 .sidebar entry.search > image:first-child { margin-left: 4px; margin-right: 10px; }   /* room between the magnifier and the text */
 .sidebar list, .sidebar scrolledwindow, .sidebar viewport { background: transparent; }
 .sidebar row {

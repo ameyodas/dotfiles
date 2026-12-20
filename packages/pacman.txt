@@ -51,7 +51,6 @@ glow                      @dev        # yazi: Markdown previews
 mediainfo                 @dev        # yazi: audio / video details in the preview
 btop
 fastfetch
-atuin                     @dev
 wezterm                   @dev        # second terminal (config kept in .config/wezterm)
 
 ## Screenshots, recording, OCR, clipboard

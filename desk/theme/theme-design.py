@@ -45,7 +45,7 @@ TOKENS = {
     "size-row": 11,       # pt: list rows (14.7 px)
     "size-search": 12,    # pt: search boxes
     # sizes and places
-    "w-search": 680,      # px: Spotlight, characters, snippets, clipboard actions
+    "w-search": 680,      # px: Spotlight, characters, clipboard actions, the palette
     "w-quick": 440,       # px: Wi-Fi, Bluetooth, sound, power, window, hidden windows, phone
     "top": 200,           # px below the bar: where keyboard-opened cards sit
     "bar-gap": 6,         # px below the bar: where menus opened from a bar pill sit

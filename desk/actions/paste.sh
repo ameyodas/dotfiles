@@ -3,6 +3,9 @@
 #   desk paste key [address [class]]    press the paste shortcut (the clipboard is already set)
 #   desk paste text [address [class]]   paste the text on stdin, then put back what the clipboard had
 # The window is the focused one unless an address is given; passing its class saves a lookup.
+# text mode also reads two settings from the environment:
+#   PASTE_SENSITIVE=1   copy with wl-copy --sensitive, so clipboard history (cliphist) skips it
+#   PASTE_LEFT=N        press Left N times after pasting, to put the cursor inside what was pasted
 # Run it right as your own window closes: saving the clipboard and copying (~90 ms) is time
 # enough for the app to get the keyboard back before the key press.
 #
@@ -35,8 +38,14 @@ if [ -n "$types" ]; then
     type=$(printf '%s\n' "$types" | grep -m1 '^text/plain' || printf '%s\n' "$types" | head -n1)
     wl-paste --no-newline --type "$type" >"$old" 2>/dev/null
 fi
-wl-copy
+wl-copy ${PASTE_SENSITIVE:+--sensitive}
 press
+if [ "${PASTE_LEFT:-0}" -gt 0 ] 2>/dev/null; then
+    sleep 0.12                            # the paste lands first
+    for _ in $(seq "$PASTE_LEFT"); do
+        hyprctl dispatch "hl.dsp.send_shortcut({ mods = \"\", key = \"Left\", window = \"address:$addr\" })" >/dev/null
+    done
+fi
 # the app reads the clipboard after the key press, not on it; clip-actions ignores a copy that doesn't stay
 sleep 0.6
 [ -n "$type" ] && wl-copy --type "$type" <"$old"

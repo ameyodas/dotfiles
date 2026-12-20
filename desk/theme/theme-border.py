@@ -50,3 +50,5 @@ _sp.run([os.path.join(os.path.dirname(os.path.abspath(__file__)), "theme-qt.py")
 _sp.run([os.path.join(os.path.dirname(os.path.abspath(__file__)), "theme-mpv.py")])
 # and Yazi (flavors/wal.yazi), for each newly opened Yazi
 _sp.run([os.path.join(os.path.dirname(os.path.abspath(__file__)), "theme-yazi.py")])
+# and lazygit / lazydocker (a theme file and a config), for each newly opened one
+_sp.run([os.path.join(os.path.dirname(os.path.abspath(__file__)), "theme-lazy.py")])

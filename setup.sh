@@ -28,7 +28,7 @@ FEATURES=(
     "widget|on|Desktop system widget|CPU / memory / GPU rings on the desktop (Super+Shift+W)"
     "phone|on|KDE Connect|send the clipboard or files to your phone"
     "dictation|on|Hex voice dictation|Super+D hold to talk (AUR; downloads a speech model)"
-    "dev|on|Terminal dev tools|tmux (+plugins), Neovim (+plugins), yazi, atuin, WezTerm"
+    "dev|on|Terminal dev tools|tmux (+plugins), Neovim (+plugins), yazi, WezTerm"
     "zen|on|Zen browser|Flatpak, Super+Z"
     "music|on|limusic|music player, Super+M (AUR)"
     "windsurf|on|Windsurf editor|Spotlight's projects open in it (AUR)"
@@ -69,7 +69,7 @@ MANUL_DIR="${MANUL_DIR:-$HOME/dev/personal/manul}"
 MANUL_GIT="https://github.com/ameyodas/manul.git"
 SPOTLIGHT_DIR="${SPOTLIGHT_DIR:-$HOME/dev/personal/spotlight}"
 SPOTLIGHT_GIT="https://github.com/ameyodas/spotlight.git"
-CORE_SERVICES="waybar.service swaync.service swayosd.service hypridle.service battery-notify.service snappy-switcher.service spotlight.service char-picker.service ask-claude.service"
+CORE_SERVICES="waybar.service swaync.service swayosd.service hypridle.service battery-notify.service snappy-switcher.service spotlight.service char-picker.service ask-claude.service snippets.service"
 SELECTED="" PREVIOUS=""   # PREVIOUS = the ticks saved by an earlier run (empty on a first run)
 
 # ── output helpers ───────────────────────────────────────────────────────────
@@ -419,7 +419,7 @@ step_9() {
         printf '$wallpaper = %s\n' "$wp" > "$HOME/.cache/wallpaper/hyprlock.conf"
     fi
     run wal -q -n -i "$wp" && ok "palette generated from $(basename "$wp")"
-    # theme-border.py writes the window-border tint, the btop and yazi themes (theme-btop.py, theme-yazi.py) and the Qt / GTK colours (theme-qt.py)
+    # theme-border.py writes the window-border tint, the btop, yazi, lazygit and lazydocker themes (theme-btop.py, theme-yazi.py, theme-lazy.py) and the Qt / GTK colours (theme-qt.py)
     run "$REPO/desk/desk" theme-border >/dev/null && ok "border tint, btop and yazi themes, Qt / GTK colours generated"
     # the design values every menu, card and panel reads (rofi, GTK widgets, bar, notifications, Alt+Tab)
     run "$REPO/desk/desk" theme-design && ok "menu and panel design values generated"

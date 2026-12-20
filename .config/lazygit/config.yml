@@ -1,0 +1,12 @@
+# lazygit (lg in fish). Colours come from the wallpaper: desk/theme/theme-lazy.py writes them to
+# ~/.cache/theme/lazygit.yml, which lazygit merges over this file (fish sets LG_CONFIG_FILE to both).
+gui:
+  nerdFontsVersion: "3"        # file icons (the terminal's Nerd Font)
+  border: rounded              # like every other frame in the rice
+  showRandomTip: false
+  showCommandLog: false        # the "Command log" panel; @ toggles it
+  expandFocusedSidePanel: true # the panel you're in grows, the others shrink
+os:
+  editPreset: nvim
+git:
+  autoFetch: true

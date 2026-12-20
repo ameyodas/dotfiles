@@ -55,7 +55,7 @@ checklist; type numbers to toggle them, Enter to continue:
 | Desktop system widget | CPU / memory / GPU rings on the desktop (Super+Shift+W) |
 | KDE Connect | send the clipboard or files to your phone |
 | Hex voice dictation | Super+D hold to talk |
-| Terminal dev tools | tmux, Neovim, yazi, atuin, WezTerm (+ their plugins) |
+| Terminal dev tools | tmux, Neovim, yazi, WezTerm (+ their plugins) |
 | Zen / limusic / Windsurf | the apps behind Super+Z, Super+M and Spotlight's projects |
 | Workspace overview | Super+Ctrl+↑: every workspace with live previews; drag windows between them (Hyprspace, built by `hyprpm`) |
 | System sounds | notifications, volume ticks, screenshot shutter, recording, charger, USB devices, low battery, login; Ocean theme; quiet in do-not-disturb; on/off and theme in the command palette (`desk/actions/sound.sh`) |
@@ -154,6 +154,7 @@ relative to its own file.
 |---|---|
 | Super+Space | Spotlight. Nothing typed: your pinned apps as a row of icons (Ctrl+1-9; pin or unpin from an app's options), recent picks (Delete removes one, Clear beside the heading empties it), then all apps A to Z. Typing: one list of apps (an open one says "Switch to"), files and actions, ranked by what you pick; `=` calculator (qalc), `>` actions (set-once settings and the cat's commands sit behind "Settings…" and the cat's own entry; typing still finds them), `!` a shell command in a floating terminal, `~` or `/` browse folders (Tab completes), `?` ask Claude, `@` search a site (`@yt`, `@gh`, `@w`, `@maps`, `@r`, `@aw`, `@aur`; `@` and a space: the web only), `#` projects, `ssh ` hosts (each prefix becomes a chip in the box; Backspace on an empty box leaves it), and a DuckDuckGo row (first when nothing here matches well) with DuckDuckGo's or Wikipedia's answer, a picture and suggestions; Ctrl+Enter on it goes to the first result, Shift+Enter asks Claude instead. A preview on the right (images, video, PDF, text, folders; Shift+Space makes it big) with what you can do with the row at its foot (the same list as Tab or a right-click); Esc clears then closes |
 | Super+. | characters: emoji (with a remembered skin tone), kaomoji (`desk/apps/chars/kaomoji.tsv`, add your own), symbols (arrows, maths, currency, typography, keyboard keys, Greek, marks, box drawing) and any Unicode character by name; recent first, type to search; Enter puts it into the app you were in (pasted, so Slack and other Chromium apps take emoji; your clipboard comes back), Shift+Enter copies |
+| Super+; | snippets, shorthands, generators and transforms, typed into whatever window is focused (so they work over SSH, in containers and web consoles too). A card like the clipboard's: the list on the left, on the right exactly what will be typed (Ctrl+E edits it first). Groups across the top, Ctrl+Tab switches. **Snippets**: saved texts with placeholders (`{date}` 21/12/2026, `{time}` 1:09 AM, `{clip}`, `{branch}`, `{cursor}` where the cursor ends up…) in `.config/hypr/snippets.toml`, private ones in the git-ignored `snippets.local.toml`. **Shorthands**: the fish abbreviations (`gs` → `git status -sb`…), one list for both. **Generators**: UUID v4/v7, ULID, Nano ID, secret keys, hex tokens, passwords, Fernet keys, timestamps, a free port, local IP, lorem ipsum, a command's output (a box in the card: Enter runs it, Enter again pastes); secrets are hidden until you reveal them, Ctrl+R makes a new value, and they stay out of clipboard history. **Transforms**: the clipboard, or the text selected in your app (Ctrl+L; pasting replaces the selection), reshaped, each row showing its result live: case (upper, title, camel, snake, kebab, slug…), lines (trim, one line, sort, unique…), encodings (base64, URL, HTML, JSON string, hex), JSON pretty / one line / sorted, JWT decode with its dates, Unix time ↔ dd/mm/yyyy, a URL's query, MD5 / SHA-1 / SHA-256, reply quote, code block, links without tracking parameters, plain ASCII, and every link or email pulled out. Enter pastes, Shift+Enter copies, Ctrl+Shift+E opens the file |
 | Super+Enter / Super+` | terminal / drop-down terminal |
 | Super+arrows / Super+Ctrl+←→ | focus windows / previous or next workspace |
 | 3-finger swipe ←→ | previous / next workspace (touchpad) |
@@ -216,11 +217,11 @@ terminal commands, mouse back/forward buttons in every app, battery and media on
   and menus rise from the bottom, edge panels (notifications, shelf) come from their edge; hover and
   state changes take 150 ms everywhere.
 - Menus pick a row on a single click. Short menus (Wi-Fi, Bluetooth, sound, window, power, phone)
-  have no search box; long lists you type into (notes, palette, snippets, Spotlight) keep it.
+  have no search box; long lists you type into (notes, palette, Spotlight) keep it.
 - Notifications follow one style: an app name per feature in plain words, always an icon, no emoji
   in titles, sentence case; confirmations (copied, saved, toggled) last 2.5 s and replace the last
   one of their kind (`-h string:x-canonical-private-synchronous:<kind>`); critical ones stay.
-- Launcher-like tools are cards, not windows: Spotlight, characters, projects, clipboard (Super+V),
+- Launcher-like tools are cards, not windows: Spotlight, characters, projects, clipboard (Super+V), snippets (Super+;),
   wallpapers (Super+W), Ask Claude (Super+A) and the keyboard window (Super+/) are overlay layers made by
   `desk/lib/theme_css.LayerCard`: the same frame, place, motion and click-outside-closes.
 - Every menu and card behaves the same: its key (or bar pill) again closes it; Esc clears the
@@ -261,6 +262,15 @@ terminal commands, mouse back/forward buttons in every app, battery and media on
   `~/.cache/wal/colors-mpv.conf`, which `mpv.conf` includes, so each newly opened mpv uses them.
 - btop's colours follow the wallpaper: `desk/theme/theme-btop.py` (run by `walset` through
   `theme-border.py`) writes `btop/themes/wal.theme`, which is git-ignored because it's generated.
+- **fish shorthands** (`.config/fish/conf.d/abbr.fish`): `gs` `gc` `gp` `gl` `gd` `gco` `glo` … for git,
+  `dc` `dcu` `dcd` `dcl` `dps` `dex` for docker, `k` for kubectl. Each expands into the full command when you
+  press Space, so history keeps real commands. `abbr` lists them; Super+; offers the same list in any window.
+- **lazygit** (`lg`) and **lazydocker** (`lzd`): full-screen git and Docker, in the wallpaper's colours like
+  yazi: `desk/theme/theme-lazy.py` (run through `theme-border.py`) writes lazygit's theme to
+  `~/.cache/theme/lazygit.yml` (fish's `LG_CONFIG_FILE` adds it to `.config/lazygit/config.yml`) and
+  lazydocker's whole `~/.config/lazydocker/config.yml`.
+- **tmux** uses the terminal's 16 colours, so it follows the wallpaper like kitty; quiet status line
+  (session, windows, what's running, CPU, battery).
 - **yazi** (`.config/yazi`; `y` in fish opens it, and quitting with `q` leaves the shell in the folder
   you were in, `Q` doesn't): three panes in one thin rounded frame with a wide preview (`T` gives the
   preview the full width), a small dot beside files git sees as changed and the branch on the status

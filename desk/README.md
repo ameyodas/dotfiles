@@ -45,6 +45,7 @@ between folders or change language without touching its callers. `desk --list` p
 | [`island`](apps/island/) | Dynamic island: one pill at the top centre of the bar that changes shape for what is happening. | desk palette, island.service |
 | [`keybinds`](apps/keybinds/) | Keyboard shortcuts window (Super+/). | Super+Slash |
 | [`shelf`](apps/shelf.py) | Shelf: a place to park files while you drag them between apps. | shelf.service |
+| [`snippets`](apps/snippets/) | Snippets, shorthands, generators and transforms (Super+;): a card like the clipboard's; Enter pastes into the app you were in. | Super+Semicolon, snippets.service |
 | [`sysmon-widget`](apps/sysmon-widget/) | System usage widget on the desktop (behind windows, top-right under the bar). | sysmon-widget.service |
 | [`wallpaper-picker`](apps/wallpaper-picker/) | Wallpaper picker (Super+W): a card like Spotlight (theme_css.LayerCard) with your wallpapers as 16:9 tiles. | Super+W, desk palette, wallpaper-picker.service, wallpaper-rotate.service |
 
@@ -81,7 +82,6 @@ between folders or change language without touching its callers. `desk --list` p
 | [`palette`](menus/palette.py) | Command palette (Spotlight's ">" actions): one searchable list of everything this setup can do. | desk voice |
 | [`phone`](menus/phone.sh) | Phone menu (KDE Connect), opened from the notification center's phone button. | desk palette, swaync |
 | [`power-menu`](menus/power-menu.sh) | Power menu (waybar power button, Super+Escape): the shared short menu (desk/lib/menu-lib.sh), uptime as its header. Shut down, restart and log out ask first. | Super+Escape, waybar |
-| [`snippets`](menus/snippets.py) | Text snippets (Super+;): pick one in rofi and it's pasted into the app you were in (desk/actions/paste.sh). | Super+Semicolon |
 | [`wifi`](menus/wifi.sh) | Wi-Fi menu (click the network pill in waybar). Replaces nm-applet's tray icon and its menu. | desk palette, waybar |
 
 ## theme: colours from the wallpaper
@@ -93,6 +93,7 @@ between folders or change language without touching its callers. `desk --list` p
 | [`theme-btop`](theme/theme-btop.py) | btop theme from the wallpaper palette -> ~/.config/btop/themes/wal.theme | you |
 | [`theme-design`](theme/theme-design.py) | The desktop's design values, in one place, tinted by the wallpaper (run by walset after `wal`). | desk walset, login |
 | [`theme-herdr`](theme/theme-herdr.py) | Herdr app theme from the wallpaper palette -> ~/.config/herdr-app/themes/wal.json | you |
+| [`theme-lazy`](theme/theme-lazy.py) | lazygit and lazydocker colours from the wallpaper, in the same scheme as yazi: text in the wallpaper's foreground, quiet frames, and one accent (the window-border tint, theme-border.py's | you |
 | [`theme-login`](theme/theme-login.sh) | Login screen (SDDM "glass" theme) follows the desktop wallpaper: copies the wallpaper and the accent (the Qt apps' one from theme-qt.py: grey by default) to /var/lib/dotfiles-login, which the theme reads through its | desk walset |
 | [`theme-mpv`](theme/theme-mpv.py) | mpv's on-screen controls (uosc) in the desktop's colours -> ~/.cache/wal/colors-mpv.conf | you |
 | [`theme-qt`](theme/theme-qt.py) | KDE / Qt colours (and through them GTK's) from the wallpaper palette. | you |

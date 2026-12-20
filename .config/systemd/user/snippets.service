@@ -1,0 +1,14 @@
+[Unit]
+Description=Snippets, shorthands, generators and transforms (Super+;), kept resident so the card opens instantly
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=%h/.local/bin/desk snippets --daemon
+Restart=on-failure
+RestartSec=2
+# a restart stops only this, not the wl-copy holding what it copied (that would empty the clipboard)
+KillMode=process
+
+[Install]
+WantedBy=graphical-session.target

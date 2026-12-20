@@ -47,7 +47,7 @@
     {"keys": "SUPER + SHIFT + W", "desc": "Show / hide the desktop system widget", "group": "Tools", "exec": "systemctl --user kill -s USR1 sysmon-widget.service"},
     {"keys": "SUPER + N", "desc": "Notification centre", "group": "Tools", "exec": "swaync-client -t -sw"},
     {"keys": "SUPER + slash", "desc": "Keyboard shortcuts", "group": "Tools", "exec": "~/.local/bin/desk keybinds"},
-    {"keys": "SUPER + semicolon", "desc": "Snippets: type a saved text", "group": "Tools", "exec": "~/.local/bin/desk snippets"},
+    {"keys": "SUPER + semicolon", "desc": "Snippets, shorthands, generators and transforms: type into any app", "group": "Tools", "exec": "sh -c 'gdbus call --session --dest dev.ameyo.Snippets --object-path /dev/ameyo/Snippets --method org.freedesktop.Application.Activate \"{}\" >/dev/null 2>&1 || ~/.local/bin/desk snippets'"},
     {"keys": "SUPER + K", "desc": "Shelf: files parked at the right edge", "group": "Tools", "exec": "systemctl --user kill --kill-whom=main -s USR1 shelf.service"},
 
     {"keys": "SUPER + L", "desc": "Lock screen", "group": "System", "exec": "sh -c 'pidof hyprlock || hyprlock'"},
