@@ -158,7 +158,7 @@ relative to its own file.
 | Super+arrows / Super+Ctrl+←→ | focus windows / previous or next workspace |
 | 3-finger swipe ←→ | previous / next workspace (touchpad) |
 | Super+Ctrl+↑ | workspace overview: all workspaces with previews. ←/→ pick one, Shift+←/→ take the window along, 1–0 jump, Enter / Esc close; drag a window onto another workspace to move it |
-| Super+F / Super+Shift+F | maximize (keeps the bar) / true fullscreen |
+| Super+F / Super+Shift+F | maximize (keeps the bar) / true fullscreen (an icon on the bar while any window is; click it to restore them) |
 | Super+Shift+Esc | system monitor (btop) drop-down |
 | Super+V | clipboard manager (history, preview, edit, paste, OCR, send to phone) |
 | Super+Shift+V | do something with the clipboard: Ask Claude, translate, send to phone, QR code, search, plus what fits a link / colour / path / commit / error |

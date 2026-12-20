@@ -48,7 +48,7 @@ menu {
 #clock,
 #workspaces,
 #window,
-#custom-stash,
+#windows,
 #connect,
 #energy,
 #levels,
@@ -60,8 +60,7 @@ menu {
 }
 
 #clock,
-#window,
-#custom-stash {
+#window {
     padding: 4px 10px;
 }
 
@@ -86,26 +85,22 @@ window#waybar.empty #window,
     color: white;
 }
 
-#custom-stash {
-    color: @fg;
-}
-
 /* Hover rule for the whole bar: anything you can click or scroll lights up under the mouse;
    things you can't don't. Single pills keep their fill and get the tint laid over it. */
 #clock,
-#window,
-#custom-stash {
+#window {
     transition: background-image 150ms ease;
 }
 #clock:hover,
-#window:hover,
-#custom-stash:hover {
+#window:hover {
     background-image: linear-gradient(@hover, @hover);
 }
 
 /* ---- islands: the items inside share one pill, with a short line between them; each lights up
    under the mouse (all of them can be clicked or scrolled) ---- */
 
+#custom-stash,
+#custom-fullscreen,
 #custom-net,
 #bluetooth,
 #battery,
@@ -131,6 +126,8 @@ window#waybar.empty #window,
 #pulseaudio:hover,
 #custom-notification:hover,
 /* custom modules: waybar marks the box round the label as hovered, not the label itself */
+box:hover > #custom-stash,
+box:hover > #custom-fullscreen,
 box:hover > #custom-net,
 box:hover > #custom-power_profile,
 box:hover > #custom-caffeine,
@@ -138,7 +135,8 @@ box:hover > #custom-notification {
     background-color: @hover;
 }
 
-/* the line: on the left of every item but each island's first */
+/* the line: on the left of every item but each island's first. The windows island (hidden windows,
+   fullscreen) has none: either item can be the only one showing, and CSS can't tell which */
 #bluetooth,
 #custom-power_profile,
 #custom-caffeine,
@@ -192,9 +190,14 @@ box:hover > #custom-notification {
     border-color: @line;
 }
 
+/* an app asking for attention: the number turns amber, nothing else (@color1 doesn't exist in the theme,
+   so the old rule drew dark text on nothing). On the active workspace it just looks active. */
 #workspaces button.urgent {
-    color: @bg;
-    background: @color1;
+    color: @amber;
+}
+
+#workspaces button.active.urgent {
+    color: @fg;
 }
 
 #workspaces button:hover {

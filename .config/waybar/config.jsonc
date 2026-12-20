@@ -7,7 +7,7 @@
     "passthrough": false,
     "gtk-layer-shell": true,
     "height": 28,
-    "modules-left": ["clock", "hyprland/workspaces", "custom/stash"],
+    "modules-left": ["clock", "hyprland/workspaces", "group/windows"],
     "modules-center": ["hyprland/window"],
     // Right side: the alert pills (only shown when something's up), then four islands grouped by
     // what they're about, then the power button on its own. Revert to one pill per module:
@@ -69,6 +69,19 @@
         "interval": 3,
         "on-click": "~/.local/bin/desk sysload click",
         "on-click-right": "~/.local/bin/desk sysload usage",
+        "tooltip": true
+    },
+
+    // Window state island: hidden windows and maximized / fullscreen ones. Each item shows only when
+    // there's something to show; the island goes with them.
+    "group/windows": { "orientation": "inherit", "modules": ["custom/stash", "custom/fullscreen"] },
+
+    // Maximized (Super+F) or fullscreen (Super+Shift+F) windows on any workspace; click puts them back.
+    "custom/fullscreen": {
+        "exec": "~/.local/bin/desk fullscreen",
+        "return-type": "json",
+        "restart-interval": 5,
+        "on-click": "~/.local/bin/desk fullscreen restore",
         "tooltip": true
     },
 

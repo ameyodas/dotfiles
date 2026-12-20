@@ -64,6 +64,7 @@ between folders or change language without touching its callers. `desk --list` p
 
 | Command | What it does | Run by |
 |---|---|---|
+| [`fullscreen`](bar/fullscreen.sh) | Fullscreen pill for waybar: shown only while a window is maximized (Super+F) or fullscreen (Super+Shift+F) on any workspace; hidden otherwise. Sits in the windows island next to the | waybar |
 | [`lock-info`](bar/lock-info.sh) | Lines for the lock screen (hyprlock.conf runs these every few seconds) | lock screen |
 | [`net-quiet`](bar/net-quiet.py) | Quiet network indicator for Waybar (custom/net): the icon stays still while the network is fine and only changes, a little, when something is off. | waybar |
 | [`notifications`](bar/notifications.sh) | Notification bell for Waybar (custom/notification): swaync's live state, with a short tooltip (how many are waiting, Do Not Disturb) and the same hint line as the rest of the bar. | waybar |
