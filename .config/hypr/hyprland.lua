@@ -46,6 +46,7 @@ hl.config({
 
         touchpad = {
             natural_scroll = true,
+            scroll_factor = 0.25,  -- scroll distance per swipe; 1.0 (Hyprland's default) was far too fast
         },
 
         sensitivity = 0, -- -1.0 - 1.0, 0 means no modification.
