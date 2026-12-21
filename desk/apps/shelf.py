@@ -12,6 +12,9 @@ takes dropped files. Files are only referenced, never moved or copied.
   handle (top)             drag every file out at once
 The list lasts until you log out ($XDG_RUNTIME_DIR/shelf.json).
 Runs as shelf.service; Super+K sends it SIGUSR1 (to the main process only).
+Other programs add files over D-Bus (the tray shows for a moment), e.g. desk downloads' "Put on shelf":
+  gdbus call --session --dest dev.ameyo.Shelf --object-path /dev/ameyo/Shelf \
+    --method org.freedesktop.Application.ActivateAction add "[<['/path/to/file']>]" "{}"
 """
 import os
 import sys
@@ -41,6 +44,7 @@ from theme_css import Theme  # noqa: E402   the shared look
 STATE = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "shelf.json")
 WIDTH = 280
 CLOSE_MS = 700        # pointer away from the open tray this long: it closes
+PEEK_MS = 2500        # files added from elsewhere: the tray shows this long (unless the pointer comes in)
 DWELL_MS = 250        # pointer resting on the edge strip this long: it opens
 
 
@@ -174,6 +178,9 @@ class Shelf(Gtk.Application):
             GLibUnix.signal_add(GLib.PRIORITY_DEFAULT, signal.SIGUSR1, self.toggle)
         except (ImportError, ValueError):
             GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGUSR1, self.toggle)
+        add = Gio.SimpleAction.new("add", GLib.VariantType.new("as"))   # exported on D-Bus by GApplication
+        add.connect("activate", lambda _a, v: self.add_from_outside(v.unpack()))
+        self.add_action(add)
 
     def layer(self, win, ns):
         LayerShell.init_for_window(win)
@@ -407,6 +414,15 @@ class Shelf(Gtk.Application):
         self.add(paths)
         self.open()
         return True
+
+    def add_from_outside(self, paths):
+        paths = [os.path.abspath(p) for p in paths if isinstance(p, str)]
+        log(f"added {len(paths)} file(s) from outside")
+        self.add(paths)
+        if self.tray.get_visible():
+            return
+        self.open()                     # a peek, so you see where it went
+        self.close_timer = GLib.timeout_add(PEEK_MS, self._close_now)
 
     def on_drag_leave(self):
         # a drag passing over the edge without dropping: close again shortly

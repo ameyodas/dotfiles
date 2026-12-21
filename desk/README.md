@@ -58,6 +58,7 @@ between folders or change language without touching its callers. `desk --list` p
 | [`audio-handoff`](daemons/audio-handoff.py) | Headphone handoff: Bluetooth headphones take the sound when they connect; when they go away, everything pauses so the music doesn't carry on out of the speakers. | audio-handoff.service |
 | [`battery-notify`](daemons/battery-notify.sh) | Low-battery pop-ups (runs as the battery-notify user service). | battery-notify.service |
 | [`clip-actions`](daemons/clip-actions.py) | Clipboard that knows what you copied. | clip-actions.service |
+| [`downloads`](daemons/downloads.py) | Downloads: when a file finishes arriving in ~/Downloads, one quiet notification offers Open, Show in folder and Put on shelf (the right-edge shelf, Super+K), so it's ready to drag into a chat | downloads.service |
 | [`hot-corners`](daemons/hot-corners.py) | Hot corners: push the pointer into a screen corner and rest there briefly to run a keybind. | hot-corners.service |
 | [`mic-awake`](daemons/mic-awake.py) | Stay awake on calls: while any app is using the microphone (a Discord, Meet or Zoom call, a voice note), hold an idle lock, so hypridle doesn't dim, lock, blank or suspend the screen just because | mic-awake.service |
 | [`notify-digest`](daemons/notify-digest.py) | Notification digest: while Do Not Disturb is on, keep a tally of what came in (app and title, in memory only); when it goes off, send one summary like "While you were away: 6 Slack, | notify-digest.service |

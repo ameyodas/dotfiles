@@ -106,6 +106,7 @@ def entries():
         "manul": lambda: sh("systemctl --user is-active manul.service") == "active",
         "handoff": lambda: sh("systemctl --user is-active audio-handoff.service") == "active",
         "digest": lambda: sh("systemctl --user is-active notify-digest.service") == "active",
+        "downloads": lambda: sh("systemctl --user is-active downloads.service") == "active",
         "sound_theme": lambda: sh(f"{DESK} sound theme"),
     }
     with ThreadPoolExecutor(len(queries)) as pool:
@@ -135,6 +136,8 @@ def entries():
         ("handoff", "", "Headphone handoff", on_off(st["handoff"]), toggle_unit("audio-handoff")),
         ("digest", "", "Notification digest after Do Not Disturb", on_off(st["digest"]),
          toggle_unit("notify-digest")),
+        ("downloads", "\uea96", "Downloads notification (open, show in folder, put on shelf)",
+         on_off(st["downloads"]), toggle_unit("downloads")),
         ("corners", "", "Hot corners", on_off(st["corners"]), toggle_unit("hot-corners")),
         ("manul", "", "Pallas cat (desktop pet)", on_off(st["manul"]), toggle_unit("manul")),
         ("manul-settings", "", "Pallas cat settings", "", f"{HOME}/.local/bin/manul settings"),
