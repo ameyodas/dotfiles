@@ -51,8 +51,9 @@
   margin-bottom: -30px;
 }
 
+/* the scaled icon leaves ~48px of its 96px box above the drawn glyph; give the label the same below */
 .control-center .control-center-list-placeholder label {
-  margin-bottom: 10px;
+  margin-bottom: 26px;
 }
 
 /* every widget sits on the same 16px inset */
