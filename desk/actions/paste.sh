@@ -26,10 +26,12 @@ else
     mods="CTRL"
 fi
 press() { hyprctl dispatch "hl.dsp.send_shortcut({ mods = \"$mods\", key = \"v\", window = \"address:$addr\" })" >/dev/null; }
+relock() { "$(dirname "$(readlink -f "$0")")/relock.sh"; }   # send_shortcut leaves the app with Num Lock off
 
 if [ "$mode" = key ]; then
     sleep 0.06                            # the app gets the keyboard back first
     press
+    relock
     exit 0
 fi
 
@@ -48,6 +50,7 @@ if [ "${PASTE_LEFT:-0}" -gt 0 ] 2>/dev/null; then
         hyprctl dispatch "hl.dsp.send_shortcut({ mods = \"\", key = \"Left\", window = \"address:$addr\" })" >/dev/null
     done
 fi
+relock
 # the app reads the clipboard after the key press, not on it; clip-actions ignores a copy that doesn't stay
 [ -n "$type" ] && { sleep 0.6; wl-copy --type "$type" <"$old"; }
 rm -f "$old"

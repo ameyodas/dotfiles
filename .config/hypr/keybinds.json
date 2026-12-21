@@ -1,7 +1,7 @@
 {
   "_about": "Hyprland keybinds, read by hypr/modules/binds.lua at startup. Edit here or with the keyboard window (Super+/). Each bind: keys, desc, group, and either exec (a command) or dsp (a dispatcher under hl.dsp, e.g. window.fullscreen) with an optional arg. opts: locked, repeating, release, mouse. \"enabled\": false keeps a bind but turns it off. Binds that are code live in modules/binds.lua.",
   "binds": [
-    {"keys": "SUPER + RETURN", "desc": "Terminal", "group": "Apps", "exec": "kitty"},
+    {"keys": "SUPER + RETURN", "desc": "Terminal, in the folder you're working in (that terminal's, or the editor's project)", "group": "Apps", "exec": "~/.local/bin/desk terminal-here"},
     {"keys": "SUPER + E", "desc": "Files (Dolphin)", "group": "Apps", "exec": "dolphin"},
     {"keys": "SUPER + Z", "desc": "Zen Browser", "group": "Apps", "exec": "flatpak run app.zen_browser.zen"},
     {"keys": "SUPER + M", "desc": "Music (limusic)", "group": "Apps", "exec": "limusic-app"},

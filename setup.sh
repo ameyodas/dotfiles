@@ -256,10 +256,10 @@ step_2() {
 
     # keyboard layout lives in hyprland.lua (linked from the repo)
     local lua="$REPO/.config/hypr/hyprland.lua" cur layout
-    cur=$(grep -oP 'kb_layout\s*=\s*"\K[^"]*' "$lua" | head -1)
+    cur=$(grep -oP '^local KB_LAYOUT\s*=\s*"\K[^"]*' "$lua" | head -1)
     layout=$(prompt "Keyboard layout (xkb name, e.g. us, gb, de, fr)" "${cur:-us}")
     if [ -n "$layout" ] && [ "$layout" != "$cur" ]; then
-        run sed -i "s/kb_layout\s*=\s*\"[^\"]*\"/kb_layout  = \"$layout\"/" "$lua" && ok "keyboard layout: $layout"
+        run sed -i "s/^local KB_LAYOUT\s*=\s*\"[^\"]*\"/local KB_LAYOUT = \"$layout\"/" "$lua" && ok "keyboard layout: $layout"
     else ok "keyboard layout: ${cur:-us}"; fi
 }
 

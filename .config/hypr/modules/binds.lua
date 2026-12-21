@@ -115,11 +115,16 @@ end
 -- ignore those buttons. Turn them into the universal Alt+Left / Alt+Right for the
 -- focused window instead. Terminals are skipped: there Alt+arrows jump words.
 local nav_skip = { ["kitty"] = true, ["kitty-scratch"] = true, ["kitty-btop"] = true, ["com.mitchellh.ghostty"] = true, ["org.wezfurlong.wezterm"] = true }
+-- send_shortcut leaves the app thinking Num Lock is off (desk/actions/relock.sh puts it back)
+local function shortcut(opts)
+    hl.dispatch(hl.dsp.send_shortcut(opts))
+    hl.dispatch(hl.dsp.exec_cmd("~/.local/bin/desk relock"))
+end
 local function nav(dir)
     return function()
         local w = hl.get_active_window()
         if w and not nav_skip[w.class] then
-            hl.dispatch(hl.dsp.send_shortcut({ mods = "ALT", key = dir, window = "address:" .. w.address }))
+            shortcut({ mods = "ALT", key = dir, window = "address:" .. w.address })
         end
     end
 end
@@ -134,11 +139,11 @@ local function quit(ask)
         if not w then return end
         local to = "address:" .. w.address
         if nav_skip[w.class] then
-            hl.dispatch(hl.dsp.send_shortcut({ mods = ask and "CTRL" or "CTRL SHIFT", key = "Q", window = to }))
+            shortcut({ mods = ask and "CTRL" or "CTRL SHIFT", key = "Q", window = to })
         elseif ask then
             hl.dispatch(hl.dsp.exec_cmd("~/.local/bin/desk quit-app " .. w.address))
         else
-            hl.dispatch(hl.dsp.send_shortcut({ mods = "CTRL", key = "Q", window = to }))
+            shortcut({ mods = "CTRL", key = "Q", window = to })
         end
     end
 end

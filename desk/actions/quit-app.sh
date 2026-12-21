@@ -18,3 +18,4 @@ if [ "$n" -gt 1 ]; then
     confirm "$(esc_s "Quit $name? All $n of its windows close")" $'' "Quit $(esc_s "$name")" || exit 0
 fi
 d "hl.dsp.send_shortcut({ mods = \"CTRL\", key = \"Q\", window = \"address:$addr\" })"
+"$(dirname "$(readlink -f "$0")")/relock.sh"   # if the app stays (asks first), its Num Lock is back

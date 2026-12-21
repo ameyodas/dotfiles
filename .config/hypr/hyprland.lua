@@ -29,9 +29,14 @@ require("modules.exec")
 -------------------
 ---- GENERAL ----
 -------------------
+-- keyboard layout(s), comma-separated (setup.sh asks). A single layout is listed twice on purpose:
+-- when Hyprland presses keys for us (pasting, the mouse's back/forward buttons) apps are told Num Lock
+-- is off, and stepping between two identical copies is what makes Hyprland send them the real state
+-- again (desk/actions/relock.sh). Typing and shortcuts are the same on both copies.
+local KB_LAYOUT = "us"
 hl.config({
     input = {
-        kb_layout  = "us",
+        kb_layout  = KB_LAYOUT:find(",") and KB_LAYOUT or (KB_LAYOUT .. "," .. KB_LAYOUT),
         kb_variant = "",
         kb_model   = "",
         kb_options = "",

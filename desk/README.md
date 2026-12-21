@@ -29,10 +29,12 @@ between folders or change language without touching its callers. `desk --list` p
 | [`quick-note`](actions/quick-note.sh) | Quick note (Super+I): type a thought, Enter saves it with a timestamp to ~/Notes/inbox.md. | Super+I |
 | [`quit-app`](actions/quit-app.sh) | Quit the focused app with a confirm step (Ctrl+Q). Ctrl+Q closes every window of an app at once (Zen, Windsurf, Claude, Dolphin), so this asks first when the app has more than one window open; | keybind |
 | [`record`](actions/record.sh) | Screen recorder (Super+R): drag a region, or click a screen to record all of it. | Super+R, waybar |
+| [`relock`](actions/relock.sh) | Num Lock and Caps Lock back for the focused app after Hyprland pressed keys for us (send_shortcut | keybind |
 | [`screenshot`](actions/screenshot.sh) | Screenshot to the clipboard + ~/Pictures/Screenshots (Super+S / Print: region, Super+Shift+S / Shift+Print: full monitor). Replaces `hyprshot -m region --clipboard-only`. | Print, Shift+Print, Super+S, Super+Shift+S |
 | [`sound`](actions/sound.sh) | System sounds: one short sound per desktop event, from an installed sound theme. | desk battery-notify, desk osd, desk palette, desk record, desk screenshot, login, sound-events.service, swaync |
 | [`stash`](actions/stash.sh) | Window stash ("minimize"): Super+H hides the focused window, Super+Shift+H (or the bar pill) | Super+H, Super+Shift+H, desk window-menu, waybar |
 | [`system-monitor`](actions/system-monitor.sh) | System monitor drop-down (Super+Shift+Esc, or click the busy pill on the bar) | Super+Shift+Escape, desk sysload |
+| [`terminal-here`](actions/terminal-here.py) | Terminal here (Super+Enter): kitty opens in the folder you're working in, instead of always ~. | Super+Return |
 | [`voice`](actions/voice.sh) | Voice commands: hold Super+G, say what you want ("night light on", "next wallpaper", "open zen", "workspace three"), let go. Hex transcribes it (its HUD shows while you talk, | Super+G |
 | [`window-menu`](actions/window-menu.sh) | Window menu: click the window title in the middle of the bar (desk window-menu close: middle-click, closes it). | waybar |
 
