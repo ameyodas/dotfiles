@@ -46,7 +46,7 @@ FEATURES=(
     "manul|on|Pallas cat|a small fat pixel cat that lives on workspace 5: walks on your windows, grooms, naps"
     "sddm|on|SDDM login screen|Glass theme like the lock screen; untick if you use another login manager"
     "splash|on|Boot splash|Plymouth: Arch logo while booting (edits GRUB + initramfs, asks first)"
-    "gdrive|off|Google Drive mount|rclone at ~/drive (needs 'rclone config' first)"
+    "gdrive|off|Google Drive mount|rclone at ~/drive, a link to the mount at ~/.drive (needs 'rclone config' first)"
 )
 # user services that come with a feature (the rest of the desktop's services are always on)
 declare -A FEATURE_SERVICES=(

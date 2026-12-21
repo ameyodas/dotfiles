@@ -1,19 +1,22 @@
 [Unit]
-Description=Rclone Mount
+Description=Rclone Mount (Google Drive at ~/drive)
 After=network.target
 Wants=network.target
 
+# Mounted at ~/.drive, with ~/drive a symlink to it. GVfs's disk monitor (which the GTK file dialog
+# waits for) reads every mount it would show as a device when it starts; a cold Google Drive made
+# that take 30-50 s. It skips mounts inside dot folders, so it never touches Drive; the link keeps the path.
 [Service]
 Type=simple
-User=ameyo
-Group=ameyo
-ExecStart=/usr/bin/rclone mount gdrive: %h/drive \
+# make the link: replaces ~/drive only if it's missing or an empty folder (the old mount point)
+ExecStartPre=/bin/sh -c 'mkdir -p "$HOME/.drive"; [ -L "$HOME/drive" ] || { rmdir "$HOME/drive" 2>/dev/null; [ -e "$HOME/drive" ] || ln -s .drive "$HOME/drive"; }'
+ExecStart=/usr/bin/rclone mount gdrive: %h/.drive \
     --config=%h/.config/rclone/rclone.conf \
     --vfs-cache-mode=full \
     --vfs-cache-max-size=10G \
     --log-level=INFO \
     --log-file=%h/rclone.log
-ExecStop=/bin/fusermount -u %h/drive
+ExecStop=/bin/fusermount -u %h/.drive
 Restart=on-failure
 RestartSec=10
 
