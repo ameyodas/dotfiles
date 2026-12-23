@@ -12,9 +12,10 @@ local function place(class, ws, follow)
     })
 end
 
-place("^(limusic|limusic-app|Limusic)$",  10, true)  -- music (Super+M)
-place("^(discord|Discord)$",               9, true)
-place("^(slack|Slack)$",                   8, true)
-place("^(zen|zen-browser|zen-alpha)$",     7, true)  -- Zen (Super+Z)
-place("^(firefox|Firefox)$",               6, true)
-place("^com\\.anthropic\\.Claude$",         2, true)  -- Claude desktop
+-- Flatpak apps report their app ID as the class (app.zen_browser.zen, not zen), so each line takes both.
+place("^(limusic|limusic-app|Limusic)$",                        10, true)  -- music (Super+M)
+place("^(discord|Discord|com\\.discordapp\\.Discord)$",          9, true)
+place("^(slack|Slack|com\\.slack\\.Slack)$",                      8, true)
+place("^(zen|zen-browser|zen-alpha|app\\.zen_browser\\.zen)$",    7, true)  -- Zen (Super+Z)
+place("^(firefox|Firefox|org\\.mozilla\\.firefox)$",              6, true)
+place("^com\\.anthropic\\.Claude$",                               2, true)  -- Claude desktop
