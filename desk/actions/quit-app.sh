@@ -1,7 +1,8 @@
 #!/bin/bash
 # Quit the focused app with a confirm step (Ctrl+Q). Ctrl+Q closes every window of an app at once
 # (Zen, Windsurf, Claude, Dolphin), so this asks first when the app has more than one window open;
-# with just one it quits straight away. Ctrl+Shift+Q never asks (binds.lua).
+# with just one it quits straight away. The menu can also close only the focused window (as Super+Q
+# does). Ctrl+Shift+Q never asks (binds.lua).
 #   desk quit-app ADDRESS     ask if needed, then send the app its own Ctrl+Q
 source "$(dirname "$(readlink -f "$0")")/../lib/menu-lib.sh"
 d() { hyprctl dispatch "$1" >/dev/null; }
@@ -15,7 +16,16 @@ n=$(hyprctl clients -j | jq --argjson p "$pid" '[.[] | select(.pid == $p)] | len
 
 name=${class##*.}; name=${name^}   # app.zen_browser.zen -> Zen, com.anthropic.Claude -> Claude
 if [ "$n" -gt 1 ]; then
-    confirm "$(esc_s "Quit $name? All $n of its windows close")" $'' "Quit $(esc_s "$name")" || exit 0
+    # Enter still quits; the middle row closes just this window, like Super+Q
+    i=$(printf '%s\n' "$(row $'\ueba8' "Quit $name" '' '#ed5f6e')" \
+                      "$(row $'\ueb55' 'Close only this window')" \
+                      "$(row $'\ueb77' 'Cancel')" |
+        pick "$(esc_s "Quit $name? All $n of its windows close")" quick 3) || exit 0
+    case $i in
+        0) ;;
+        1) d "hl.dsp.window.close({ window = \"address:$addr\" })"; exit 0 ;;
+        *) exit 0 ;;
+    esac
 fi
 d "hl.dsp.send_shortcut({ mods = \"CTRL\", key = \"Q\", window = \"address:$addr\" })"
 "$(dirname "$(readlink -f "$0")")/relock.sh"   # if the app stays (asks first), its Num Lock is back

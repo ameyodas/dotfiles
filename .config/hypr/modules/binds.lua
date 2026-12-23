@@ -131,7 +131,7 @@ end
 hl.bind("mouse:278", nav("Left"),  { description = "Back (Alt+Left)" })
 hl.bind("mouse:277", nav("Right"), { description = "Forward (Alt+Right)" })
 
--- Ctrl+Q quits a whole app (every Zen / Windsurf / Claude window), so ask first when it has more than one (desk quit-app).
+-- Ctrl+Q quits a whole app (every Zen / Windsurf / Claude window), so ask first when it has more than one, with an option to close only this window (desk quit-app).
 -- Ctrl+Shift+Q quits straight away. Terminals keep both keys for themselves (same list as above).
 local function quit(ask)
     return function()

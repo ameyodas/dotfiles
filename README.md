@@ -178,7 +178,7 @@ relative to its own file.
 | Super+Z / Super+M / Super+E | Zen / music / Dolphin |
 | Super+N | notification centre: Wi-Fi, Bluetooth, night light, phone, volume + brightness sliders |
 | Super+Q | close the window |
-| Ctrl+Q / Ctrl+Shift+Q | quit the app; Ctrl+Q asks first when that will close more than one window, Ctrl+Shift+Q never asks (terminals keep both keys) |
+| Ctrl+Q / Ctrl+Shift+Q | quit the app; Ctrl+Q asks first when that will close more than one window (and offers to close only the focused one), Ctrl+Shift+Q never asks (terminals keep both keys) |
 | Super+Esc / Super+L | power menu / lock |
 | Super+D, Super+Shift+D | Hex dictation (hold to talk, paste last) |
 | Super+/ | every shortcut. The layout: Super+key does a thing, Super+Shift+same key is its bigger or opposite version, Super+Ctrl is workspaces |
@@ -299,6 +299,7 @@ terminal commands, mouse back/forward buttons in every app, battery and media on
   previews through glow and audio / video details through mediainfo. F1 lists every key.
 - Apps open on fixed workspaces (music 10, Discord 9, Slack 8, Zen 7, Firefox 6, Claude 2): one line per
   app in `hypr/modules/workspaces.lua`, which also says how to make one open without switching to it.
+  Each line takes the Flatpak app ID too (`app.zen_browser.zen`), since Flatpak apps name their windows by it.
 - Neovim's colours follow the wallpaper too: `nvim/lua/plugins/colorscheme.lua` gives tokyonight a
   palette built from `~/.cache/wal/colors.json`, and open Neovims recolour when it changes.
 - The wallpaper picker runs in the background too (`wallpaper-picker.service`); auto-rotate is
