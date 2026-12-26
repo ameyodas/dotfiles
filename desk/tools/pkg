@@ -1,0 +1,92 @@
+#!/bin/bash
+# pkg: find, install and remove packages, from Arch's repos and the AUR, in one list (fzf).
+#   pkg [WORDS]     start with WORDS typed in
+#   pkg -i [WORDS]  start with what you have installed
+# Enter installs (or removes, when everything marked is installed), Tab marks several, Ctrl+R shows only
+# installed packages, Ctrl+A everything again, Ctrl+O opens the package's page, Ctrl+B its PKGBUILD.
+# Installing goes through yay, so AUR packages are still shown for review before they're built.
+set -uo pipefail
+export AUR_LIST="${XDG_CACHE_HOME:-$HOME/.cache}/yay/completion.cache"   # names yay keeps (refreshed weekly)
+SELF=$(readlink -f "$0")
+B=$'\e[1m' D=$'\e[2m' G=$'\e[32m' Y=$'\e[33m' C=$'\e[36m' N=$'\e[0m'
+
+# one line per package: a dot when it's installed, the name, where it's from. Repo packages first.
+list() {
+    { pacman -Qq | sed 's/^/=\t/'
+      [ "$1" = installed ] && pacman -Qm | awk '{ print "aur\t" $1 }'
+      pacman -Sl | awk '{ print $1 "\t" $2 }'
+      [ "$1" = installed ] || awk '$2 == "AUR" { print "aur\t" $1 }' "$AUR_LIST" 2>/dev/null
+    } | awk -F'\t' -v only="$1" -v c="$C" -v d="$D" -v n="$N" '
+        $1 == "=" { have[$2] = 1; next }
+        seen[$2]++ || (only == "installed" && !($2 in have)) { next }
+        { printf "%s\t%s\t%s%s%s\n", ($2 in have) ? c "●" n : " ", $2, d, $1, n }'
+}
+
+# the side pane: only the fields that help you decide
+preview() {
+    local name=$1 repo=$2 info
+    if [ "$repo" = aur ]; then
+        info=$(curl -fsS --max-time 6 --get --data-urlencode "arg[]=$name" https://aur.archlinux.org/rpc/v5/info) ||
+            { printf '%s%s%s\n\n%s\n' "$B" "$name" "$N" "Couldn't reach the AUR."; return; }
+        jq -r --arg b "$B" --arg d "$D" --arg g "$G" --arg y "$Y" --arg n "$N" '
+            def day: strftime("%-d %b %Y");
+            .results[0] // empty
+            | "\($b)\(.Name)\($n)  \($g)\(.Version)\($n)", "", (.Description // ""), "",
+              "\($d)AUR · \(.NumVotes) vote\(if .NumVotes == 1 then "" else "s" end) · updated \(.LastModified | day)\($n)",
+              (if .OutOfDate then "\($y)Marked out of date \(.OutOfDate | day)\($n)" else empty end),
+              (if .Maintainer then "\($d)Maintained by \(.Maintainer)\($n)" else "\($y)Nobody maintains it\($n)" end),
+              (if .URL then "\($d)\(.URL)\($n)" else empty end),
+              (if .Depends then "", "\($d)Needs\($n)  \(.Depends | join("  "))" else empty end),
+              (if .MakeDepends then "\($d)To build\($n)  \(.MakeDepends | join("  "))" else empty end)' <<<"$info"
+    else
+        LC_ALL=C pacman -Si "$repo/$name" 2>/dev/null | sed -E '/^(Down|Inst).* Size/ s/iB$/B/' | awk -v b="$B" -v d="$D" -v g="$G" -v n="$N" '
+            /^[A-Z]/ { key = $0; sub(/ *:.*/, "", key); sub(/^[^:]*: /, ""); f[key] = $0; next }
+            { sub(/^ +/, ""); f[key] = f[key] "  " $0 }
+            END {
+                printf "%s%s%s  %s%s%s\n\n%s\n\n", b, f["Name"], n, g, f["Version"], n, f["Description"]
+                printf "%s%s · %s to download · %s installed%s\n%s%s%s\n", d, f["Repository"], f["Download Size"], f["Installed Size"], n, d, f["URL"], n
+                if (f["Depends On"] != "None") printf "\n%sNeeds%s  %s\n", d, n, f["Depends On"]
+            }'
+    fi
+    if info=$(LC_ALL=C pacman -Qi "$name" 2>/dev/null); then
+        awk -v c="$C" -v d="$D" -v n="$N" '
+            /^[A-Z]/ { key = $0; sub(/ *:.*/, "", key); sub(/^[^:]*: /, ""); f[key] = $0; next }
+            { sub(/^ +/, ""); f[key] = f[key] "  " $0 }
+            END {
+                printf "\n%s● installed%s  %s%s%s\n", c, n, d, f["Version"], n
+                printf "%s%s%s\n", d, f["Install Reason"] ~ /^Expl/ ? "You installed it" : "Came along with another package", n
+                printf "%sNeeded by%s  %s\n", d, n, f["Required By"] == "None" ? "nothing" : f["Required By"]
+            }' <<<"$info"
+    fi
+}
+
+page() {
+    if [ "$2" = aur ]; then xdg-open "https://aur.archlinux.org/packages/$1"
+    else xdg-open "https://archlinux.org/packages/?name=$1"; fi >/dev/null 2>&1 &
+}
+
+case "${1:-}" in
+    --list) list "$2"; exit ;;
+    --preview) preview "$2" "$3"; exit ;;
+    --page) page "$2" "$3"; exit ;;
+    -h|--help) sed -n '2,7p' "$SELF" | sed 's/^# \{0,1\}//'; exit ;;
+esac
+for t in fzf yay jq; do command -v "$t" >/dev/null || { echo "pkg needs $t: sudo pacman -S $t"; exit 1; }; done
+
+start=all; [ "${1:-}" = -i ] && { start=installed; shift; }
+picked=$(list "$start" | fzf --ansi --multi --query "$*" --delimiter '\t' --tabstop 2 --nth 2 --accept-nth 2 --tiebreak=chunk,index \
+    --layout=reverse --height=100% --info=inline-right --prompt '  ' --pointer '▌' --marker '✓' \
+    --preview "'$SELF' --preview {2} {3}" --preview-window 'right,50%,wrap,border-left' \
+    --gutter ' ' --no-scrollbar \
+    --footer $'Enter install or remove · Tab mark several\nCtrl+ R installed · A all · O page · B PKGBUILD' \
+    --bind "ctrl-r:reload('$SELF' --list installed)" --bind "ctrl-a:reload('$SELF' --list all)" --bind "ctrl-o:execute-silent('$SELF' --page {2} {3})" \
+    --bind "ctrl-b:execute(yay -Gp {2} 2>/dev/null | bat -l bash --paging=always || true)") || exit 0
+[ -n "$picked" ] || exit 0
+mapfile -t names <<<"$picked"
+
+missing=(); for n in "${names[@]}"; do pacman -Qq -- "$n" >/dev/null 2>&1 || missing+=("$n"); done
+if [ ${#missing[@]} -gt 0 ]; then
+    exec yay -S --needed -- "${missing[@]}"
+else
+    exec "$HOME/.local/bin/desk" pac-view sudo pacman -Rs -- "${names[@]}"     # and what only they needed
+fi

@@ -27,13 +27,13 @@ re-run: finished steps are skipped, and anything it replaces is moved to
 |---|---|
 | 1 | Checks it's Arch, you're not root, sudo and the network work |
 | 2 | **Choose what to install** (see below) and your keyboard layout |
-| 3 | `pacman -Syu`, base-devel, git |
-| 4 | Packages from [`packages/pacman.txt`](packages/pacman.txt) for the desktop + your features |
+| 3 | `pacman -Syu`, base-devel, git; pacman itself: colours, parallel downloads, fast mirrors from your country |
+| 4 | Packages from [`packages/pacman.txt`](packages/pacman.txt) for the desktop + your features, and the microcode for your CPU (`amd-ucode` / `intel-ucode`) |
 | 5 | Builds `yay` if needed, AUR packages from [`packages/aur.txt`](packages/aur.txt) |
 | 6 | Flatpak apps from [`packages/flatpak.txt`](packages/flatpak.txt) |
 | 7 | Symlinks every config, script, dotfile and the wallpapers into your home |
 | 8 | Theme: GTK / Qt / cursor settings, gsettings, the bar's Wi-Fi signal icons, font cache |
-| 9 | Pick a wallpaper; generates the pywal palette, window-border tint and btop / yazi themes |
+| 9 | Pick a wallpaper; generates the pywal palette, window-border tint and btop / yazi / Zed themes |
 | 10 | System services: NetworkManager, bluetooth, power-profiles-daemon, swayosd backend; SDDM + its Glass theme; the Plymouth boot splash |
 | 11 | Desktop services: waybar, swaync, swayosd, hypridle, battery alerts, Alt+Tab + your features' |
 | 12 | fish as login shell, your git name / email, tmux / Neovim / yazi plugins, the workspace overview plugin, Screenshots / Recordings / Notes folders |
@@ -60,6 +60,8 @@ checklist; type numbers to toggle them, Enter to continue:
 | Workspace overview | Super+Ctrl+↑: every workspace with live previews; drag windows between them (Hyprspace, built by `hyprpm`) |
 | System sounds | notifications, volume ticks, screenshot shutter, recording, charger, USB devices, low battery, login; Ocean theme; quiet in do-not-disturb; on/off and theme in the command palette (`desk/actions/sound.sh`) |
 | Deep clean | `tidy` in a terminal: one area at a time (package cache, orphans, AUR builds, unused Flatpaks, journal, crash dumps, dev caches like uv/pip/npm/Go/Cargo, browser caches, thumbnails, the biggest other caches, Docker, trash, broken links), shows the size, asks first; `--dry-run` changes nothing, ends with where your space goes (`.local/bin/tidy`) |
+| Clean pacman and yay | type `yay` or `pacman -S …` as always: a short plan (what matters first: a new kernel, Hyprland; `?` lists all, `e` leaves some out), one question, one progress line, one line when it's done. Errors, package messages and real questions still show; the full output is kept in `~/.local/state/pac-view/`. AUR packages show what changed in their build files before they're built. `PAC_PLAIN=1 yay` is the normal screen (`desk/tools/pac-view.py`, `.config/yay/init.lua`) |
+| Package browser | `pkg` in a terminal: every repo and AUR package in one list with its details beside it (`pkg -i`: only what's installed). Enter installs, or removes what's already there; Tab marks several (`desk/tools/pkg`) |
 | Docker tray | a monochrome Docker whale in the tray, only while containers run (orange dot: one is unhealthy or restarting). Right-click: containers grouped by Compose project, each with its ports to open, logs, shell, live stats, pause, restart, stop, copy name/ID; whole-project logs, restart, stop; stopped containers to start or remove; stop all, lazydocker, Docker clean-up (`desk/apps/docker-tray.py`). Works with Docker started on demand (`docker.socket`): the tray never wakes Docker itself |
 | Glass look for KDE apps | Qt / KDE apps (Dolphin, Kate, Okular, …) use the **Darkly** style (`seed/.config/darklyrc`): 10px corners like the windows, translucent menus, toolbars and tab bars, a glass Dolphin sidebar and view with solid text; pictures and video stay solid. Their colours follow the wallpaper (`desk/theme/theme-qt.py`, see Notes): neutral greys, and a grey accent (selection, focus rings, checkboxes, links). Tweak it in Darkly Settings (`darkly-settings6`). GTK 3 and the tray's menus get the same glass from `seed/.config/gtk-3.0/gtk.css`; Hyprland blurs behind them all |
 | Headphone handoff | Bluetooth headphones take the sound the moment they connect (playing audio moves over); when they disconnect, all media pauses so nothing carries on out of the speakers (which stay muted while the headphones are the output, so there's no blip). HDMI and docks are left alone; switch off in the command palette |
@@ -97,7 +99,7 @@ dotfiles/
 │   ├── hypr/           Hyprland (hyprland.lua + modules/), hyprlock, hypridle, keybinds.json
 │   ├── desk/           config.toml: the scripts' settings (night light, sounds, battery, hot corners…)
 │   ├── waybar/  swaync/  swayosd/  rofi/        bar, notification centre, OSD, bar menus
-│   ├── kitty/  fish/  starship.toml  tmux/  nvim/  yazi/  btop/  fastfetch/  wezterm/  …
+│   ├── kitty/  fish/  starship.toml  tmux/  nvim/  yazi/  btop/  fastfetch/  wezterm/  zed/  …
 │   ├── herdr-app/  herdr-core/   Herdr: glass layout, settings, shell (the rest is Herdr's own
 │   │                   state, ignored by herdr-app/.gitignore; its theme is generated by theme-herdr.py)
 │   ├── systemd/user/   user services (linked file by file)
@@ -105,11 +107,11 @@ dotfiles/
 ├── desk/               every script of the desktop, run as `desk NAME` (see desk/README.md):
 │   ├── actions/  apps/  daemons/  bar/  menus/  theme/  tools/     by what they are
 │   ├── lib/            shared code: desklib (paths, settings), theme_css (the card look), menu-lib.sh…
-│   └── desk            the dispatcher: ~/.local/bin/desk (walset, tidy, snip get their own names)
+│   └── desk            the dispatcher: ~/.local/bin/desk (walset, tidy, snip, pkg get their own names)
 ├── .local/share/icons/ icons the bar asks for by name (the tray's music note)
 ├── seed/               theme files that are copied, not linked (see below)
 ├── packages/           pacman.txt, aur.txt, flatpak.txt: everything the desktop needs
-├── system/             installed outside your home by step 10: SDDM theme + config, Plymouth theme
+├── system/             installed outside your home: pacman settings (step 3), SDDM theme + config, Plymouth theme (step 10)
 ├── wallpapers/         the wallpapers (the picker and walset read them right here)
 ├── screenshots/        the picture at the top of this file
 ├── VERSION             the dotfiles' version (each release is also a vX.Y.Z git tag)
@@ -271,6 +273,11 @@ terminal commands, mouse back/forward buttons in every app, battery and media on
   `~/.cache/wal/colors-mpv.conf`, which `mpv.conf` includes, so each newly opened mpv uses them.
 - btop's colours follow the wallpaper: `desk/theme/theme-btop.py` (run by `walset` through
   `theme-border.py`) writes `btop/themes/wal.theme`, which is git-ignored because it's generated.
+- **Zed** is riced like the rest: glass like kitty (Hyprland's blur shows through), Hack Nerd Font for code and
+  SF Pro for the UI, Vim keys with relative line numbers, and clean chrome (tabs, status bar and git gutter stay;
+  breadcrumbs, toolbar buttons and sign-in go). Its colours follow the wallpaper: `desk/theme/theme-zed.py` (run
+  through `theme-border.py`) writes the "Wal" theme to `zed/themes/wal.json` (git-ignored), in Neovim's colours,
+  and open windows recolour live. Settings: `.config/zed/settings.json`.
 - **fish shorthands** (`.config/fish/conf.d/abbr.fish`): `gs` `gc` `gp` `gl` `gd` `gco` `glo` … for git,
   `dc` `dcu` `dcd` `dcl` `dps` `dex` for docker, `k` for kubectl. Each expands into the full command when you
   press Space, so history keeps real commands. `abbr` lists them; Super+; offers the same list in any window.
@@ -339,6 +346,12 @@ terminal commands, mouse back/forward buttons in every app, battery and media on
   logging out: `sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/glass`.
 - **Boot splash** (`system/plymouth/glass`): baked into the initramfs, so after editing it re-run
   `sudo cp -r system/plymouth/glass /usr/share/plymouth/themes/ && sudo plymouth-set-default-theme -R glass`.
+- **pacman** (`system/pacman`): colours, 10 downloads at once, the mirror list refreshed weekly from fast
+  mirrors in one country (`reflector.conf`; step 3 asks for yours), and a line after an update that needs a restart or
+  left config files to merge, also with plain `sudo pacman`. Root reads these, so they're copies in `/etc`:
+  after editing one, run `sudo system/pacman/install.sh` (`desk --check` tells you when a copy is old).
+  `/etc/pacman.conf` only gets one `Include` line; the files as they were are beside them as `*.before-dotfiles`.
+  AUR builds use every CPU thread and make no `-debug` packages (`.config/pacman/makepkg.conf`).
 - **Workspace overview** (`hypr/modules/overview.lua`): Hyprspace is compiled against your Hyprland; after a
   Hyprland update run `hyprpm update`, or the overview key just shows a hint.
 - Not included on purpose: `~/.ssh`, rclone/gh credentials, browser profiles, app caches.

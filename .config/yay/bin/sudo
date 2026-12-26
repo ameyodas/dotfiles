@@ -1,0 +1,4 @@
+#!/bin/sh
+# yay runs this as its "sudo" (init.lua): the clean screen, or the real sudo where desk is missing
+[ -x "$HOME/.local/bin/desk" ] && exec "$HOME/.local/bin/desk" pac-view sudo "$@"
+exec /usr/bin/sudo "$@"

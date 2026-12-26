@@ -53,6 +53,7 @@ mediainfo                 @dev        # yazi: audio / video details in the previ
 btop
 fastfetch
 wezterm                   @dev        # second terminal (config kept in .config/wezterm)
+zed                       @dev        # editor (config in .config/zed; colours from the wallpaper, desk theme-zed)
 
 ## Screenshots, recording, OCR, clipboard
 grim                      @capture
@@ -99,7 +100,8 @@ qt6-tools                 @phone      # qdbus6: the phone's battery in the phone
 openssh                   # Spotlight's SSH hosts (ssh )
 plymouth                  @splash     # boot splash (system/plymouth/glass)
 rclone                    @gdrive     # Google Drive at ~/drive (rclone.service)
-pacman-contrib            # paccache: tidy clears old package versions
+pacman-contrib            # paccache: tidy clears old package versions; pacdiff merges new config files
+reflector                 # fast mirrors, refreshed weekly (system/pacman/reflector.conf)
 
 ## Files and apps
 dolphin

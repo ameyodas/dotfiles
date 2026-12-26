@@ -264,18 +264,47 @@ step_2() {
 }
 
 step_3() {
-    say "Full system update, plus base-devel and git (needed to build AUR packages)."
-    ask "Run 'pacman -Syu' and install base-devel + git?" Y || return 0
-    run sudo pacman -Syu --needed --noconfirm base-devel git curl
+    say "Full system update, plus base-devel and git (needed to build AUR packages) and reflector"
+    say "(finds fast download mirrors)."
+    if ask "Run 'pacman -Syu' and install base-devel + git + reflector?" Y; then
+        run sudo pacman -Syu --needed --noconfirm base-devel git curl reflector
+    fi
+    # now rather than with the other system files in step 10, so steps 4 and 5 download faster
+    say "pacman: colours, 10 downloads at once, the fastest mirrors of one country (again every week),"
+    say "and a line after updates that need a restart. Adds one Include line to /etc/pacman.conf."
+    ask "Set up pacman like that?" Y || return 0
+    local conf="$REPO/system/pacman/reflector.conf" cur country
+    cur=$(sed -n 's/^--country //p' "$conf" | tr -d "'")
+    country=$(prompt "Mirrors from which country? (a name or code from 'reflector --list-countries')" "$cur")
+    if [ "$country" != "$cur" ]; then
+        if [[ $country =~ ^[A-Za-z][A-Za-z\ ]*$ ]]; then
+            # quoted, because reflector splits the file like a command line ("United Kingdom")
+            run sed -i "s/^--country .*/--country '$country'/" "$conf"
+        else warn "That isn't a country name; keeping $cur."; fi
+    fi
+    run sudo "$REPO/system/pacman/install.sh" && ok "pacman set up"
+}
+
+# the processor's own security fixes, loaded at boot: the package for this CPU (nothing if it's neither)
+ucode() {
+    case "$(grep -m1 vendor_id "${CPUINFO:-/proc/cpuinfo}")" in
+        *AuthenticAMD*) echo amd-ucode ;;
+        *GenuineIntel*) echo intel-ucode ;;
+    esac
 }
 
 step_4() {
-    local list; mapfile -t list < <(pkgs "$REPO/packages/pacman.txt")
+    local list cpu; mapfile -t list < <(pkgs "$REPO/packages/pacman.txt")
+    cpu=$(ucode); [ -n "$cpu" ] && list+=("$cpu")
     say "${#list[@]} packages from packages/pacman.txt (grouped and commented there), for the"
-    say "desktop and the features you ticked."
+    say "desktop and the features you ticked${cpu:+, plus $cpu (security fixes for your processor)}."
     ask "Show the list first?" N && { printf '%s\n' "${list[@]}" | column -c 100 | sed 's/^/    /'; }
     ask "Install them now?" Y || return 0
-    run sudo pacman -S --needed --noconfirm "${list[@]}"
+    run sudo pacman -S --needed --noconfirm "${list[@]}" || return
+    # mkinitcpio's microcode hook (there by default) puts it in the boot image
+    if [ -n "$cpu" ] && ! grep -qE '^HOOKS=.*\bmicrocode\b' /etc/mkinitcpio.conf 2>/dev/null; then
+        warn "$cpu won't load yet: add 'microcode' after 'autodetect' to HOOKS in /etc/mkinitcpio.conf, then: sudo mkinitcpio -P"
+    fi
 }
 
 step_5() {
@@ -293,6 +322,8 @@ step_5() {
     else ok "yay is installed"; fi
     ask "Show the list first?" N && printf '%s\n' "${list[@]}" | sed 's/^/    /'
     ask "Install the AUR packages now?" Y || return 0
+    # build with every CPU thread and no -debug packages (step 7 links the rest)
+    link "$REPO/.config/pacman" "$HOME/.config/pacman"
     run yay -S --needed --noconfirm "${list[@]}"
 }
 
@@ -310,7 +341,7 @@ step_7() {
     say "Symlinks every config to this repo, so editing either place edits both:"
     say "  .config/*          -> ~/.config/*         (Hyprland, waybar, rofi, swaync, kitty, fish, …)"
     say "  .config/systemd/…  -> ~/.config/systemd/… (one link per unit, so enablement links stay put)"
-    say "  desk/              -> ~/.local/share/desk, and the commands desk, walset, tidy, snip in ~/.local/bin"
+    say "  desk/              -> ~/.local/share/desk, and the commands desk, walset, tidy, snip, pkg in ~/.local/bin"
     say "  .local/share/icons/* -> ~/.local/share/icons/* (tray icons the bar uses by name)"
     say "  Spotlight          -> its own repo (${SPOTLIGHT_DIR/#$HOME/\~}), linked by its install.sh"
     on manul && say "  Pallas cat         -> its own repo (${MANUL_DIR/#$HOME/\~}), linked by its install.sh"
@@ -334,7 +365,9 @@ step_7() {
     link "$REPO/desk" "$HOME/.local/share/desk"
     link "$REPO/desk/desk" "$HOME/.local/bin/desk"
     link "$REPO/desk/theme/walset" "$HOME/.local/bin/walset"
-    for item in "$REPO"/desk/tools/*; do link "$item" "$HOME/.local/bin/$(basename "$item")"; done
+    for item in "$REPO"/desk/tools/*; do
+        [[ $item == *.py ]] || link "$item" "$HOME/.local/bin/$(basename "$item")"     # *.py: run by other scripts
+    done
     # links left from before desk/ (scripts that moved or were merged)
     for item in "$HOME"/.local/bin/bluetooth-toggle; do
         if [ -L "$item" ] && [[ $(readlink "$item") == "$REPO"/* ]] && [ ! -e "$item" ]; then qrun rm "$item"; fi
@@ -429,8 +462,8 @@ step_9() {
         printf '$wallpaper = %s\n' "$wp" > "$HOME/.cache/wallpaper/hyprlock.conf"
     fi
     run wal -q -n -i "$wp" && ok "palette generated from $(basename "$wp")"
-    # theme-border.py writes the window-border tint, the btop, yazi, lazygit and lazydocker themes (theme-btop.py, theme-yazi.py, theme-lazy.py) and the Qt / GTK colours (theme-qt.py)
-    run "$REPO/desk/desk" theme-border >/dev/null && ok "border tint, btop and yazi themes, Qt / GTK colours generated"
+    # theme-border.py writes the window-border tint, the btop, yazi, lazygit, lazydocker and Zed themes (theme-btop.py, theme-yazi.py, theme-lazy.py, theme-zed.py) and the Qt / GTK colours (theme-qt.py)
+    run "$REPO/desk/desk" theme-border >/dev/null && ok "border tint, btop, yazi and Zed themes, Qt / GTK colours generated"
     # the design values every menu, card and panel reads (rofi, GTK widgets, bar, notifications, Alt+Tab)
     run "$REPO/desk/desk" theme-design && ok "menu and panel design values generated"
     on wallpicker && note "Change it any time with Super+W (wallpaper picker)."

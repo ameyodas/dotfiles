@@ -52,3 +52,5 @@ _sp.run([os.path.join(os.path.dirname(os.path.abspath(__file__)), "theme-mpv.py"
 _sp.run([os.path.join(os.path.dirname(os.path.abspath(__file__)), "theme-yazi.py")])
 # and lazygit / lazydocker (a theme file and a config), for each newly opened one
 _sp.run([os.path.join(os.path.dirname(os.path.abspath(__file__)), "theme-lazy.py")])
+# and Zed (themes/wal.json; open Zed windows reload it live)
+_sp.run([os.path.join(os.path.dirname(os.path.abspath(__file__)), "theme-zed.py")])

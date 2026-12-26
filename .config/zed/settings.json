@@ -1,0 +1,101 @@
+// Zed, riced like the rest of the desktop (`zed: open default settings` lists every option).
+// Colours: the "Wal" theme, written from the wallpaper by `desk theme-zed` on every walset (Super+W);
+// open windows recolour live. It's glass like kitty: Hyprland's blur shows through the window.
+// Zed may rewrite this file when settings change in its UI; that's fine, it's the repo's copy.
+{
+  "theme": {
+    "mode": "dark",
+    "light": "One Light",
+    "dark": "Wal",
+  },
+  "icon_theme": "Material Icon Theme",
+
+  // fonts: the terminal's for code (kitty, Windsurf), the desktop's for the UI
+  "buffer_font_family": "Hack Nerd Font",
+  "buffer_font_size": 15,
+  "buffer_line_height": "comfortable",
+  "ui_font_family": "SF Pro Text",
+  "ui_font_size": 16,
+  "terminal": {
+    "font_family": "Hack Nerd Font",
+    "cursor_shape": "bar",
+    "toolbar": { "breadcrumbs": false },
+  },
+
+  // Hyprland draws the border and rounding, as for every other window (needs a Zed restart)
+  "window_decorations": "server",
+
+  // Vim keys, as in Neovim
+  "vim_mode": true,
+  "relative_line_numbers": "enabled",
+  "vim": {
+    "use_smartcase_find": true,
+    "toggle_relative_line_numbers": true,   // absolute numbers in insert mode
+    "highlight_on_yank_duration": 150,
+  },
+  "cursor_blink": false,
+
+  // clean chrome: tabs, the status bar and the git gutter stay; the rest is in the command palette
+  "title_bar": {
+    "show_onboarding_banner": false,
+    "show_user_picture": false,
+    "show_sign_in": false,
+    "show_branch_status_icon": true,
+  },
+  "toolbar": {
+    "breadcrumbs": false,
+    "quick_actions": false,
+    "selections_menu": false,
+    "agent_review": true,
+  },
+  "tab_bar": {
+    "show_nav_history_buttons": false,
+    "show_tab_bar_buttons": false,
+  },
+  "tabs": {
+    "file_icons": true,
+    "git_status": true,
+    "show_diagnostics": "errors",
+  },
+  "scrollbar": {
+    "show": "auto",
+    "cursors": false,
+    "selected_text": false,
+    "selected_symbol": false,
+    "diagnostics": "error",
+  },
+  "gutter": {
+    "runnables": false,
+    "folds": false,
+    "min_line_number_digits": 3,
+  },
+  "current_line_highlight": "gutter",
+  "indent_guides": { "coloring": "fixed" },
+  "project_panel": {
+    "dock": "left",
+    "entry_spacing": "standard",
+    "folder_indicator": "chevron",
+    "indent_size": 14,
+  },
+  "status_bar": {
+    "cursor_position_button": false,
+  },
+
+  // extensions this config uses; Zed installs any that are missing
+  "auto_install_extensions": {
+    "material-icon-theme": true,
+    "fish": true,
+    "lua": true,
+    "toml": true,
+    "dockerfile": true,
+    "env": true,
+    "git-firefly": true,
+    "comment": true,
+  },
+
+  "agent_servers": {
+    "claude-acp": {
+      "type": "registry",
+    },
+  },
+}

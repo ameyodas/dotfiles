@@ -4,6 +4,7 @@
           (real errors only: F, E9), shell scripts parse (and pass shellcheck's error level when it's
           installed), nothing still calls a script by an old path, every `desk NAME` anyone runs
           exists, and desk/README.md is up to date. Exit 1 on any problem. The pre-push hook runs it.
+          Also mentions system/pacman/ files that changed since they were copied into /etc.
   index   rewrite desk/README.md: every command, what it does (its header's first line) and what
           runs it (keybinds, the bar, units, other scripts), found by reading the callers.
 """
@@ -175,6 +176,24 @@ def render():
     return "\n".join(out)
 
 
+def stale_copies():
+    """Files in system/ that were copied into /etc (root reads those) and changed here since. Not a
+    problem of the repo, so --check only mentions them."""
+    copies = {"zz-dotfiles.conf": "/etc/pacman.d/zz-dotfiles.conf", "zz-after-update.hook": "/etc/pacman.d/hooks/zz-after-update.hook",
+              "after-update": "/usr/local/lib/dotfiles/after-update", "reflector.conf": "/etc/xdg/reflector/reflector.conf"}
+    if not os.path.exists(copies["zz-dotfiles.conf"]):      # never set up on this machine
+        return []
+    old = []
+    for name, dst in copies.items():
+        try:
+            same = open(os.path.join(REPO, "system/pacman", name), "rb").read() == open(dst, "rb").read()
+        except OSError:
+            same = False
+        if not same:
+            old.append(dst)
+    return old
+
+
 def check():
     problems = []
     cmds = commands()
@@ -241,6 +260,8 @@ if __name__ == "__main__":
         found = check()
         for p in found:
             print("desk --check:", p)
+        if old := stale_copies():
+            print(f"desk --check: note: {', '.join(old)} differ from system/pacman/: run `sudo system/pacman/install.sh`")
         print(f"desk --check: {len(found)} problem(s)" if found else "desk --check: all good")
         sys.exit(1 if found else 0)
     else:

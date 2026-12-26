@@ -57,9 +57,10 @@ gnome-session/
 .config/snip/snippets/
 .config/hypr/snippets.local.toml
 
-# generated from the wallpaper by desk/theme/theme-btop.py and theme-yazi.py
+# generated from the wallpaper by desk/theme/theme-btop.py, theme-yazi.py and theme-zed.py
 .config/btop/themes/wal.theme
 .config/yazi/flavors/wal.yazi/
+.config/zed/themes/wal.json
 # lazygit keeps its state (and a cache of GitHub pull requests) beside its config: only the config is ours
 .config/lazygit/*
 !.config/lazygit/config.yml

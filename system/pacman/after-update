@@ -1,0 +1,16 @@
+#!/bin/sh
+# Run by zz-after-update.hook with the updated packages on stdin. Says nothing when there's nothing to do.
+# Installed as root's own copy (/usr/local/lib/dotfiles/), never linked: pacman runs it as root.
+
+need=""
+while read -r p; do
+    case $p in
+        linux|linux-lts|linux-zen|linux-hardened|systemd|glibc|nvidia|nvidia-open|nvidia-lts|nvidia-dkms|nvidia-open-dkms|nvidia-utils|amd-ucode|intel-ucode) need="${need:+$need, }new $p" ;;
+    esac
+done
+[ -z "$need" ] || echo ":: Restart needed: $need"
+
+# config files this transaction left as .pacnew: changed since it took pacman's lock
+new=$(find /etc -name '*.pacnew' -cnewer /var/lib/pacman/db.lck 2>/dev/null | sed 's|.*/||; s|\.pacnew$||' | paste -sd ' ')
+[ -z "$new" ] || echo ":: New config files: $new (merge them with: pacdiff -s)"
+exit 0

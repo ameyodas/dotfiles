@@ -1,0 +1,12 @@
+# After any pacman or yay update: one line if a restart is needed or new config files want merging.
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = *
+
+[Action]
+Description = Checking for a needed restart...
+When = PostTransaction
+Exec = /usr/local/lib/dotfiles/after-update
+NeedsTargets

@@ -103,6 +103,7 @@ between folders or change language without touching its callers. `desk --list` p
 | [`theme-mpv`](theme/theme-mpv.py) | mpv's on-screen controls (uosc) in the desktop's colours -> ~/.cache/wal/colors-mpv.conf | you |
 | [`theme-qt`](theme/theme-qt.py) | KDE / Qt colours (and through them GTK's) from the wallpaper palette. | you |
 | [`theme-yazi`](theme/theme-yazi.py) | Yazi's colours from the wallpaper palette -> ~/.config/yazi/flavors/wal.yazi/flavor.toml | you |
+| [`theme-zed`](theme/theme-zed.py) | Zed theme from the wallpaper palette -> ~/.config/zed/themes/wal.json ("Wal") | you |
 | [`walset`](theme/walset) | walset: set the wallpaper and recolour the whole desktop from it (pywal, then the theme-* writers). | you |
 | [`wifi-font`](theme/wifi-font.py) | Builds ~/.local/share/fonts/WifiLevels.ttf: the bar's Wi-Fi icon (Tabler's "wifi", the desktop's icon set: a dot and three arcs) in signal-strength variations. | you |
 
@@ -110,6 +111,8 @@ between folders or change language without touching its callers. `desk --list` p
 
 | Command | What it does | Run by |
 |---|---|---|
+| [`pac-view`](tools/pac-view.py) | The clean screen pacman, makepkg and yay run behind: a short plan, one question, one progress line. | desk pkg |
+| [`pkg`](tools/pkg) | pkg: find, install and remove packages, from Arch's repos and the AUR, in one list (fzf). | you |
 | [`snip`](tools/snip) | snip: small shell snippets you save once and run by name (snip --new NAME, snip NAME, snip --list). | you |
 | [`tidy`](tools/tidy) | tidy: an interactive deep clean of this Arch + Hyprland system (see below). | you |
 
