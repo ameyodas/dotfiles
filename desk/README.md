@@ -51,6 +51,7 @@ between folders or change language without touching its callers. `desk --list` p
 | [`shelf`](apps/shelf.py) | Shelf: a place to park files while you drag them between apps. | shelf.service |
 | [`snippets`](apps/snippets/) | Snippets, shorthands, generators and transforms (Super+;): a card like the clipboard's; Enter pastes into the app you were in. | Super+Semicolon, snippets.service |
 | [`sysmon-widget`](apps/sysmon-widget/) | System usage widget on the desktop (behind windows, top-right under the bar). | sysmon-widget.service |
+| [`updates-tray`](apps/updates-tray.py) | Updates in the tray: an icon that's only there when updates have waited a week or a restart is due. | updates-tray.service |
 | [`wallpaper-picker`](apps/wallpaper-picker/) | Wallpaper picker (Super+W): a card like Spotlight (theme_css.LayerCard) with your wallpapers as 16:9 tiles. | Super+W, desk palette, wallpaper-picker.service, wallpaper-rotate.service |
 
 ## daemons: always-running services
@@ -77,6 +78,7 @@ between folders or change language without touching its callers. `desk --list` p
 | [`power-profile`](bar/power-profile.sh) | Power mode pill for waybar (custom/power_profile), through D-Bus directly (~10 ms, where powerprofilesctl takes ~350 ms). | desk palette, waybar |
 | [`privacy`](bar/privacy.py) | Waybar privacy pill: shown only while an app is using the camera, the screen or the microphone. | waybar |
 | [`sysload`](bar/sysload.sh) | Busy-system pill for waybar: hidden normally, shows only what's over the limit (CPU, memory or CPU temperature at 85+, or a disk that's nearly full). | waybar |
+| [`tray-reveal`](bar/tray-reveal.sh) | Build the waybar plugin that opens the tray for a few seconds when an icon appears in it. | you |
 
 ## menus: rofi menus
 

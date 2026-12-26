@@ -41,6 +41,7 @@ FEATURES=(
     "powerplan|on|Auto power mode and caffeine|an Auto option on both pills: the charger picks the mode (plugged in: Perf, Awake, locks at 15 min)"
     "corners|on|Hot corners|pointer into a corner: overview (top-left), notifications (top-right), Spotlight (bottom-left)"
     "dockertray|on|Docker tray icon|shows in the tray only while containers run; right-click to manage them"
+    "updates|on|Updates icon|shows in the tray when updates have waited a week or a restart is due"
     "shelf|on|Shelf|drag files to the right screen edge to park them, drag them out into any app (Super+K)"
     "downloads|on|Downloads notification|a finished download offers Open, Show in folder and Put on shelf"
     "manul|on|Pallas cat|a small fat pixel cat that lives on workspace 5: walks on your windows, grooms, naps"
@@ -61,6 +62,7 @@ declare -A FEATURE_SERVICES=(
     [powerplan]="power-plan.service"
     [sounds]="sound-events.service"
     [dockertray]="docker-tray.service"
+    [updates]="updates-tray.service"
     [shelf]="shelf.service"
     [downloads]="downloads.service"
     [manul]="manul.service"
@@ -439,6 +441,10 @@ step_8() {
     if python3 -c "import fontTools" 2>/dev/null && [ -f /usr/share/fonts/TTF/JetBrainsMonoNerdFontPropo-Regular.ttf ]; then
         run "$REPO/desk/desk" wifi-font >/dev/null && ok "bar icons built (WifiLevels font: Wi-Fi signal, volume levels)"
     else warn "python-fonttools or the JetBrainsMono Nerd Font is missing (step 4); the Wi-Fi and volume icons are missing until you re-run step 8."; fi
+    # The waybar plugin that opens the tray for a few seconds when an icon appears in it
+    if have cc && pkg-config --exists gtk+-3.0 2>/dev/null; then
+        run "$REPO/desk/desk" tray-reveal >/dev/null && ok "tray plugin built (the tray opens when an icon appears)"
+    else warn "gcc or GTK 3 is missing (steps 3 and 4); the tray opens on hover only until you re-run step 8."; fi
     if have fc-cache; then run fc-cache -f >/dev/null && ok "font cache refreshed"; fi
 }
 

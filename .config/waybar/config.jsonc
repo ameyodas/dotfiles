@@ -19,12 +19,15 @@
     "group/levels":  { "orientation": "inherit", "modules": ["backlight", "pulseaudio"] },                       // scroll to adjust
     "group/system":  { "orientation": "inherit", "modules": ["group/traydrawer", "custom/notification"] },       // apps and messages
 
-    // Tray icons hide behind a small chevron and slide out to its left while the mouse is over it
+    // Tray icons hide behind a small chevron and slide out to its left while the mouse is over it,
+    // or for a few seconds when an icon appears (cffi/tray-reveal)
     "group/traydrawer": {
         "orientation": "inherit",
         "drawer": { "transition-duration": 150, "children-class": "tray-child", "transition-left-to-right": false },
-        "modules": ["custom/trayhandle", "tray"]
+        "modules": ["custom/trayhandle", "tray", "cffi/tray-reveal"]
     },
+    // built by `desk tray-reveal` (desk/lib/tray-reveal.c); if it's missing, waybar logs that and goes on
+    "cffi/tray-reveal": { "module_path": ".local/lib/waybar/tray-reveal.so", "seconds": 4 },
     "custom/trayhandle": { "format": "<span font_family='tabler-icons' size='120%' rise='-1298'>\uea60</span>", "tooltip": false },
 
     // Screen recording pill: only visible while recording (Super+R). Click to stop.

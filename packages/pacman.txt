@@ -25,8 +25,8 @@ waybar
 swaync                    # notification centre
 swayosd                   # volume / brightness / caps-lock pop-ups
 libnotify                 # notify-send
-libappindicator           @dockertray # the Docker tray icon (StatusNotifierItem + menu)
-zenity                    @dockertray # its "are you sure?" questions
+libappindicator           # the Docker and updates tray icons (StatusNotifierItem + menu)
+zenity                    # their "are you sure?" questions
 lazydocker                @dockertray # "Open lazydocker" in its menu
 rofi                      # launcher + every rofi menu
 rofi-calc                 # calculator in Spotlight (Super+Space)
@@ -100,7 +100,7 @@ qt6-tools                 @phone      # qdbus6: the phone's battery in the phone
 openssh                   # Spotlight's SSH hosts (ssh )
 plymouth                  @splash     # boot splash (system/plymouth/glass)
 rclone                    @gdrive     # Google Drive at ~/drive (rclone.service)
-pacman-contrib            # paccache: tidy clears old package versions; pacdiff merges new config files
+pacman-contrib            # paccache: tidy clears old package versions; pacdiff merges new config files; checkupdates
 reflector                 # fast mirrors, refreshed weekly (system/pacman/reflector.conf)
 
 ## Files and apps

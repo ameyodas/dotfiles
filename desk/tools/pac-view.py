@@ -21,13 +21,11 @@ import subprocess
 import sys
 import time
 
+from updates import after
+
 STATE = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"), "pac-view")
 HOOK = "/etc/pacman.d/hooks/zz-after-update.hook"   # says itself when config files need merging
 SPIN = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
-
-# worth naming in the plan, and what has to happen before the new version is really in use
-REBOOT = re.compile(r"linux(-lts|-zen|-hardened)?|nvidia(-open|-lts|-dkms|-open-dkms|-utils)?|(amd|intel)-ucode|systemd|glibc")
-RELOGIN = re.compile(r"hyprland|aquamarine|mesa|sddm|pipewire|wireplumber")
 
 
 def sgr(code):
@@ -79,10 +77,6 @@ def new_version(old, new):
     while i and new[i - 1].isalnum():       # whole numbers, not half of one
         i -= 1
     return dim(new[:i]) + green(new[i:])
-
-
-def after(name):
-    return "reboot after" if REBOOT.fullmatch(name) else "log in again after" if RELOGIN.fullmatch(name) else ""
 
 
 def rows(items):

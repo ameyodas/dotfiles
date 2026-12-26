@@ -1,0 +1,12 @@
+[Unit]
+Description=Updates tray icon (only when updates have waited a while or a restart is due)
+PartOf=graphical-session.target
+After=graphical-session.target waybar.service
+
+[Service]
+ExecStart=%h/.local/bin/desk updates-tray
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

@@ -27,6 +27,9 @@ plugged = { profile = "performance", caffeine = "awake", lock = "late" }
 battery = { profile = "balanced", caffeine = "off" }
 low     = { profile = "power-saver", caffeine = "off", hz = 60 }   # below [battery] low
 
+[updates]              # updates-tray.service: the tray icon for waiting updates
+days = 7               # it shows once an update has waited this long (or a restart is due)
+
 [hot_corners]          # hot-corners.service: a keybind, "exec:<command>", or "" for off
 top-left = "SUPER + CTRL + up"            # workspace overview
 top-right = "SUPER + N"                   # notification centre
