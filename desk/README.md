@@ -111,8 +111,8 @@ between folders or change language without touching its callers. `desk --list` p
 
 | Command | What it does | Run by |
 |---|---|---|
-| [`pac-view`](tools/pac-view.py) | The clean screen pacman, makepkg and yay run behind: a short plan, one question, one progress line. | desk pkg |
-| [`pkg`](tools/pkg) | pkg: find, install and remove packages, from Arch's repos and the AUR, in one list (fzf). | you |
+| [`claw`](tools/claw) | Packages from Arch, the AUR and Flathub: find, install, update and remove them with one command. | you |
+| [`pac-view`](tools/pac-view.py) | The clean screen pacman, makepkg and yay run behind: a short plan, one question, one progress line. | you |
 | [`snip`](tools/snip) | snip: small shell snippets you save once and run by name (snip --new NAME, snip NAME, snip --list). | you |
 | [`tidy`](tools/tidy) | tidy: an interactive deep clean of this Arch + Hyprland system (see below). | you |
 

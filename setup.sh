@@ -341,7 +341,7 @@ step_7() {
     say "Symlinks every config to this repo, so editing either place edits both:"
     say "  .config/*          -> ~/.config/*         (Hyprland, waybar, rofi, swaync, kitty, fish, …)"
     say "  .config/systemd/…  -> ~/.config/systemd/… (one link per unit, so enablement links stay put)"
-    say "  desk/              -> ~/.local/share/desk, and the commands desk, walset, tidy, snip, pkg in ~/.local/bin"
+    say "  desk/              -> ~/.local/share/desk, and the commands desk, walset, tidy, snip, claw in ~/.local/bin"
     say "  .local/share/icons/* -> ~/.local/share/icons/* (tray icons the bar uses by name)"
     say "  Spotlight          -> its own repo (${SPOTLIGHT_DIR/#$HOME/\~}), linked by its install.sh"
     on manul && say "  Pallas cat         -> its own repo (${MANUL_DIR/#$HOME/\~}), linked by its install.sh"
@@ -369,7 +369,7 @@ step_7() {
         [[ $item == *.py ]] || link "$item" "$HOME/.local/bin/$(basename "$item")"     # *.py: run by other scripts
     done
     # links left from before desk/ (scripts that moved or were merged)
-    for item in "$HOME"/.local/bin/bluetooth-toggle; do
+    for item in "$HOME"/.local/bin/{bluetooth-toggle,pkg}; do
         if [ -L "$item" ] && [[ $(readlink "$item") == "$REPO"/* ]] && [ ! -e "$item" ]; then qrun rm "$item"; fi
     done
     # this repo is the only source: drop links into the retired scripts repo (~/dev/personal/scripts),

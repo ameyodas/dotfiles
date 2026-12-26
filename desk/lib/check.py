@@ -208,7 +208,7 @@ def check():
         dirs[:] = [d for d in dirs if d != "__pycache__"]
         for f in files:
             p = os.path.join(root, f)
-            if f.endswith(".py"):
+            if f.endswith(".py") or ("." not in f and open(p, "rb").read(22) == b"#!/usr/bin/env python3"):
                 py.append(p)
             elif f.endswith(".sh") or (not f.endswith(DATA) and "." not in f and open(p, "rb").read(20).startswith(b"#!/bin/bash")):
                 shell.append(p)

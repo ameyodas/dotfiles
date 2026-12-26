@@ -1,0 +1,592 @@
+#!/usr/bin/env python3
+"""Packages from Arch, the AUR and Flathub: find, install, update and remove them with one command.
+
+  claw                    browse everything in one list
+  claw search [WORDS]     the same, with WORDS typed in (names and descriptions)
+  claw install [NAME…]    install; a name that doesn't exist opens the list with it typed in
+  claw update [NAME…]     everything (Arch, AUR and Flatpak), or only these AUR packages and Flatpaks
+  claw remove [NAME…]     remove, with what only it needed; without a name: the list of what you installed
+
+The first word is always a command, never a search. fish has i, u, r and s for these. In the list:
+Enter installs, Ctrl+X removes, Tab marks several, Ctrl+F goes through the sources (all, Arch, AUR,
+Flatpak, and what you installed, biggest first), Ctrl+O opens the web page, Ctrl+B shows the PKGBUILD.
+yay, pacman and flatpak do the work and ask their own questions, so AUR packages are still shown for
+review. The AUR's list (11 MB) and Flathub's are fetched once a day.
+"""
+import concurrent.futures
+import fcntl
+import glob
+import gzip
+import json
+import os
+import re
+import shlex
+import subprocess
+import sys
+import time
+import urllib.parse
+
+SELF = os.path.realpath(__file__)
+PROG = os.path.basename(SELF)
+CACHE = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "claw")
+AUR, FLATHUB, ARCH = (os.path.join(CACHE, f) for f in ("aur.tsv", "flathub.tsv", "arch.tsv"))
+YAY_NAMES = os.path.join(os.path.dirname(CACHE), "yay/completion.cache")      # AUR names only, until ours is there
+DAY = 86400
+SOURCES = ("all", "arch", "aur", "flatpak", "installed")
+
+
+def sgr(code):
+    return lambda s: f"\033[{code}m{s}\033[0m"
+
+
+bold, dim, red, green, yellow, cyan = (sgr(c) for c in ("1", "2", "31", "32", "33", "36"))
+
+
+def clean(text):
+    """One printable line: descriptions are written by strangers and end up in the terminal."""
+    return "".join(c if c.isprintable() else " " for c in str(text or "")).strip()
+
+
+def output(*argv, timeout=60):
+    try:
+        return subprocess.run(argv, capture_output=True, text=True, errors="replace", timeout=timeout,
+                              env={**os.environ, "LC_ALL": "C.UTF-8"}).stdout
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def fetch(url, *args, timeout=8):
+    return output("curl", "-fsS", "--max-time", str(timeout), *args, url, timeout=timeout + 2)
+
+
+def human(size):
+    for unit in ("B", "KB", "MB"):
+        if size < 1024:
+            return f"{size:.0f} {unit}"
+        size /= 1024
+    return f"{size:.1f} GB"
+
+
+# ── the lists ───────────────────────────────────────────────────────────────
+def save(path, lines):
+    tmp = f"{path}.{os.getpid()}"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.writelines("\t".join(x) + "\n" for x in lines)
+    os.replace(tmp, path)
+
+
+def rows(path):
+    """(name, flag or repo, description, app ID) per line of a cached list"""
+    try:
+        with open(path, encoding="utf-8") as f:
+            return [ln.rstrip("\n").split("\t") for ln in f]
+    except OSError:
+        return []
+
+
+def fetch_aur():
+    """The AUR's own dump of every package, kept as a small list: most popular first."""
+    raw = os.path.join(CACHE, "aur.json.gz")
+    if subprocess.run(["curl", "-fsS", "--max-time", "120", "-o", raw, "https://aur.archlinux.org/packages-meta-v1.json.gz"],
+                      stderr=subprocess.DEVNULL).returncode:
+        return False
+    try:
+        with gzip.open(raw) as f:
+            found = json.load(f)
+    except (OSError, EOFError, ValueError):
+        return False
+    finally:
+        os.remove(raw)
+    found.sort(key=lambda p: (-(p.get("Popularity") or 0), -(p.get("NumVotes") or 0), p["Name"]))
+    save(AUR, ((clean(p["Name"]), "old" if p.get("OutOfDate") else "" if p.get("Maintainer") else "orphan",
+                clean(p.get("Description")), "") for p in found))
+    return True
+
+
+def fetch_flathub():
+    out = output("flatpak", "remote-ls", "flathub", "--app", "--columns=application,name,description")
+    apps = [[clean(x) for x in ln.split("\t")] for ln in out.splitlines() if ln.count("\t") == 2]
+    if apps:
+        save(FLATHUB, sorted(((name, "", about, app) for app, name, about in apps), key=lambda a: a[0].lower()))
+    return bool(apps)
+
+
+def age(path):
+    try:
+        return time.time() - os.path.getmtime(path)
+    except OSError:
+        return float("inf")
+
+
+def refresh():
+    """Fetch the lists that are a day old (in the background, one at a time)."""
+    os.makedirs(CACHE, exist_ok=True)
+    with open(os.path.join(CACHE, "lock"), "w") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            return
+        if age(AUR) > DAY:
+            fetch_aur()
+        if age(FLATHUB) > DAY and have_flatpak():
+            fetch_flathub()
+
+
+def have_flatpak():
+    return any(os.access(os.path.join(d, "flatpak"), os.X_OK) for d in os.get_exec_path())
+
+
+def ready():
+    """The first time, wait for the lists; after that they refresh behind your back."""
+    if age(AUR) == float("inf") or (have_flatpak() and age(FLATHUB) == float("inf")):
+        print(dim("  Getting the AUR and Flathub lists (once a day, in the background from now on)…"), end="", flush=True)
+        refresh()
+        print("\r\033[K", end="", flush=True)
+    elif age(AUR) > DAY or (have_flatpak() and age(FLATHUB) > DAY):
+        subprocess.Popen([SELF, "--refresh"], start_new_session=True, stdin=subprocess.DEVNULL,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def arch():
+    """The repos' packages with descriptions, read again only when pacman's databases change."""
+    dbs = glob.glob("/var/lib/pacman/sync/*.db")
+    if not dbs or age(ARCH) > min(time.time() - max(os.stat(d).st_mtime, os.stat(d).st_ctime) for d in dbs):
+        found, last = [], None
+        for ln in output("pacman", "-Ss").splitlines():
+            if ln.startswith(" ") and last:
+                found.append((last[1], last[0], clean(ln), ""))
+            elif "/" in ln:
+                last = ln.split(" ", 1)[0].split("/", 1)
+        os.makedirs(CACHE, exist_ok=True)
+        save(ARCH, found)
+    return rows(ARCH)
+
+
+def aur():
+    found = rows(AUR)
+    if not found:
+        try:
+            with open(YAY_NAMES) as f:
+                found = [[ln.split("\t")[0], "", "", ""] for ln in f if ln.rstrip().endswith("\tAUR")]
+        except OSError:
+            pass
+    return found
+
+
+def local():
+    """What pacman has installed: name -> {version, description, size, whether you asked for it}"""
+    found = {}
+    for path in glob.glob("/var/lib/pacman/local/*/desc"):
+        try:
+            with open(path, encoding="utf-8", errors="replace") as f:
+                field = dict(x.split("\n", 1) for x in f.read().split("\n\n") if x.startswith("%") and "\n" in x)
+        except OSError:
+            continue
+        name = field.get("%NAME%", "").strip()
+        found[name] = {"version": field.get("%VERSION%", "").strip(), "about": clean(field.get("%DESC%")),
+                       "size": int(field.get("%SIZE%", "0").strip() or 0), "yours": field.get("%REASON%", "0").strip() != "1"}
+    return found
+
+
+def flatpaks():
+    """Installed Flatpak apps: ID -> {name, version, size, description}"""
+    if not have_flatpak():
+        return {}
+    found = {}
+    units = {"bytes": 1, "kB": 1e3, "MB": 1e6, "GB": 1e9}
+    for ln in output("flatpak", "list", "--app", "--columns=application,name,version,size,description").splitlines():
+        app, name, version, size, about = ([clean(x) for x in ln.split("\t")] + [""] * 5)[:5]
+        m = re.match(r"([\d.]+)\s*(\w+)", size)
+        found[app] = {"name": name or app, "version": version, "about": about,
+                      "size": int(float(m[1]) * units.get(m[2], 1)) if m else 0}
+    return found
+
+
+def show(name, source, about, ref, mark="", flag=""):
+    """One line for fzf: name, source, description, and what it stands for (source:name), which stays hidden."""
+    label = f"{'●' if mark else ' '} {source}{' !' if flag else ''}"
+    paint = cyan if mark else yellow if flag else dim
+    return f"{name:<24}\t{paint(f'{label:<11}')}\t{dim(about)}\t{ref}\n"
+
+
+def print_list(which):
+    """Arch first, then Flathub, then the AUR by popularity. fzf keeps this order between equal matches."""
+    write = sys.stdout.write
+    mine, apps = local(), flatpaks()
+    try:
+        if which == "installed":        # what you asked for, not what came along with it
+            aur_names = set(output("pacman", "-Qmq").split())
+            items = [(p["size"], n, "aur" if n in aur_names else "arch", p["about"], n) for n, p in mine.items() if p["yours"]]
+            items += [(a["size"], a["name"], "flatpak", a["about"], i) for i, a in apps.items()]
+            for size, name, source, about, ref in sorted(items, key=lambda i: -i[0]):
+                label = f"{human(size):>7}  {source}"
+                write(f"{name:<24}\t{cyan(f'{label:<16}')}\t{dim(about)}\t{source}:{ref}\n")
+            return
+        seen = set()
+        if which in ("all", "arch"):
+            for name, repo, about, _ in arch():
+                seen.add(name)
+                write(show(name, repo, about, f"arch:{name}", name in mine))
+            sys.stdout.flush()
+        if which in ("all", "flatpak"):
+            for name, _, about, app in rows(FLATHUB) if have_flatpak() else []:
+                write(show(name, "flatpak", about, f"flatpak:{app}", app in apps))
+            sys.stdout.flush()
+        if which in ("all", "aur"):
+            for name, flag, about, _ in aur():
+                if name not in seen:
+                    write(show(name, "aur", about, f"aur:{name}", name in mine, flag))
+    except BrokenPipeError:             # fzf closed before it had read everything
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+
+
+# ── the side pane ───────────────────────────────────────────────────────────
+def fields(info):
+    """pacman -Si / -Qi as a dict"""
+    found, key = {}, None
+    for ln in info.splitlines():
+        if m := re.match(r"([A-Z][^:]*?) *: (.*)", ln):
+            key = m[1]
+            if key in found:            # a second repo has it too: the first one counts
+                break
+            found[key] = m[2]
+        elif key and ln.strip():
+            found[key] += "  " + ln.strip()
+    return found
+
+
+def day(stamp):
+    return time.strftime("%-d %b %Y", time.localtime(int(stamp)))
+
+
+def access(permissions):
+    """What a Flatpak may reach outside its sandbox, in words, the wide ones in yellow."""
+    p, out = permissions or {}, []
+    files = [f for f in p.get("filesystems") or [] if not f.startswith("!")]
+    names = {f.split(":")[0]: "read " if f.endswith(":ro") else "" for f in files}
+    wide = [w for f, w in (("host", "all your files"), ("home", "your home folder")) if f in names]
+    if wide:
+        out.append(yellow(names["host" if "host" in names else "home"] + wide[0]))
+    else:
+        folders = [f.removeprefix("xdg-").removeprefix("~/") for f in names if f.startswith(("xdg-", "~/", "/")) and not f.startswith("xdg-run")]
+        if folders:
+            out.append("folders: " + ", ".join(folders[:6]))
+    if "network" in (p.get("shared") or []):
+        out.append("the internet")
+    if "all" in (p.get("devices") or []):
+        out.append("all devices (camera, controllers)")
+    if "pulseaudio" in (p.get("sockets") or []):
+        out.append("sound and microphone")
+    return out or ["nothing outside its own folder"]
+
+
+def preview_flatpak(app):
+    base, key = "https://flathub.org/api/v2", urllib.parse.quote(app, safe="")
+    with concurrent.futures.ThreadPoolExecutor() as pool:
+        texts = pool.map(fetch, (f"{base}/appstream/{key}", f"{base}/summary/{key}", f"{base}/stats/{key}", f"{base}/verification/{key}/status"))
+    found = []
+    for t in texts:
+        try:
+            found.append(json.loads(t) or {})
+        except ValueError:
+            found.append({})
+    about, summary, stats, verified = found
+    known = next((r for r in rows(FLATHUB) if r[3] == app), [app, "", "", app])
+    release = next(iter(about.get("releases") or []), {})
+    print(f"{bold(clean(about.get('name') or known[0]))}  {green(clean(release.get('version')))}\n\n{clean(about.get('summary') or known[2])}\n")
+    if not about:
+        print("Couldn't reach Flathub.")
+    else:
+        dev = clean(about.get("developer_name")) or "its developer"
+        print(dim(f"Flathub · {stats.get('installs_last_month') or 0:,} installs a month"))
+        print(dim(f"Published by {dev} (verified)") if verified.get("verified") else yellow(f"Not published by {dev} themselves (unverified)"))
+        if summary.get("download_size"):
+            print(dim(f"{human(summary['download_size'])} to download · {human(summary.get('installed_size') or 0)} installed"))
+        if url := clean((about.get("urls") or {}).get("homepage")):
+            print(dim(url))
+        if summary:
+            print(f"\n{dim('Can reach')}  " + " · ".join(access((summary.get("metadata") or {}).get("permissions"))))
+    print(dim(app))
+    if mine := flatpaks().get(app):
+        print(f"\n{cyan('● installed')}  {dim(mine['version'])}")
+
+
+def preview_aur(name):
+    try:
+        p = json.loads(fetch("https://aur.archlinux.org/rpc/v5/info", "--get", "--data-urlencode", f"arg[]={name}"))["results"][0]
+    except (ValueError, KeyError, IndexError):
+        known = next((r for r in aur() if r[0] == name), [name, "", "", ""])
+        print(f"{bold(name)}\n\n{known[2]}\n\nCouldn't reach the AUR, or it's gone from there.")
+        return
+    print(f"{bold(clean(p['Name']))}  {green(clean(p['Version']))}\n\n{clean(p.get('Description'))}\n")
+    votes = p.get("NumVotes") or 0
+    print(dim(f"AUR · {votes:,} vote{'' if votes == 1 else 's'} · updated {day(p['LastModified'])}"))
+    if p.get("OutOfDate"):
+        print(yellow(f"Marked out of date {day(p['OutOfDate'])}"))
+    print(dim(f"Maintained by {clean(p['Maintainer'])}") if p.get("Maintainer") else yellow("Nobody maintains it"))
+    if p.get("URL"):
+        print(dim(clean(p["URL"])))
+    if p.get("Depends"):
+        print(f"\n{dim('Needs')}  {clean('  '.join(p['Depends']))}")
+    if p.get("MakeDepends"):
+        print(f"{dim('To build')}  {clean('  '.join(p['MakeDepends']))}")
+
+
+def preview(ref):
+    source, _, name = ref.partition(":")
+    if source == "flatpak":
+        return preview_flatpak(name)
+    f = fields(output("pacman", "-Si", "--", name)) if source == "arch" else {}
+    if source == "aur":
+        preview_aur(name)
+    elif f:
+        size = {k: f.get(k, "").replace("iB", "B") for k in ("Download Size", "Installed Size")}
+        print(f"{bold(f['Name'])}  {green(f['Version'])}\n\n{clean(f['Description'])}\n")
+        print(dim(f"{f['Repository']} · {size['Download Size']} to download · {size['Installed Size']} installed") + "\n" + dim(clean(f["URL"])))
+        if f.get("Depends On", "None") != "None":
+            print(f"\n{dim('Needs')}  {f['Depends On']}")
+    if q := fields(output("pacman", "-Qi", "--", name)):
+        print(f"\n{cyan('● installed')}  {dim(q['Version'] + ' · ' + q['Installed Size'].replace('iB', 'B'))}")
+        print(dim("You installed it" if q["Install Reason"].startswith("Expl") else "Came along with another package"))
+        print(f"{dim('Needed by')}  {'nothing' if q['Required By'] == 'None' else q['Required By']}")
+    elif source == "arch" and not f:
+        print(f"{bold(name)}\n\nNo longer in the repos.")
+
+
+def page(ref):
+    source, _, name = ref.partition(":")
+    url = {"aur": "https://aur.archlinux.org/packages/", "flatpak": "https://flathub.org/apps/"}.get(source, "https://archlinux.org/packages/?name=")
+    subprocess.Popen(["xdg-open", url + urllib.parse.quote(name, safe="")], start_new_session=True,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def pkgbuild(ref):
+    source, _, name = ref.partition(":")
+    if source != "flatpak":
+        text = output("yay", "-Gp", name) or "Couldn't get the PKGBUILD."
+        subprocess.run(["bat", "-l", "bash", "--paging=always", "--file-name", f"{name}: PKGBUILD"], input=text, text=True)
+
+
+def footer(which):
+    if which == "installed":
+        return "Ctrl+X remove · Tab mark several\nCtrl+F source · Ctrl+O page · Ctrl+B PKGBUILD"
+    return "Enter install · Tab mark several · Ctrl+X remove\nCtrl+F source · Ctrl+O page · Ctrl+B PKGBUILD"
+
+
+def next_source():
+    """Ctrl+F: the prompt says which source is on; tell fzf to load the next one."""
+    now = os.environ.get("FZF_PROMPT", "").strip()
+    new = SOURCES[(SOURCES.index(now) + 1) % len(SOURCES)] if now in SOURCES else SOURCES[0]
+    print(f"change-prompt(  {new}  )+change-footer({footer(new)})+reload({shlex.quote(SELF)} --list {new})+first")
+
+
+def browse(which, query=""):
+    """fzf over the list -> ("install" or "remove", [source:name, …])"""
+    if not (sys.stdin.isatty() and sys.stdout.isatty()):
+        sys.exit(f"{PROG}: the list needs a terminal")
+    ready()
+    me = shlex.quote(SELF)
+    # Enter only ever installs, so it does nothing among the installed ones
+    enter = 'case "$FZF_PROMPT" in *installed*) echo ignore ;; *) echo accept ;; esac'
+    argv = ["fzf", "--with-shell", "sh -c", "--ansi", "--multi", "--exact", "--query", query, "--delimiter", "\t", "--tabstop", "1",
+            "--with-nth", "1,2,3", "--nth", "1,3", "--accept-nth", "4", "--tiebreak", "begin,chunk,index", "--no-hscroll",
+            "--layout", "reverse", "--height", "100%", "--info", "inline-right", "--prompt", f"  {which}  ",
+            "--pointer", "▌", "--marker", "✓", "--gutter", " ", "--no-scrollbar", "--ellipsis", "…", "--footer", footer(which),
+            "--preview", f"{me} --preview {{4}}", "--preview-window", "right,45%,wrap,border-left",
+            "--expect", "ctrl-x", "--bind", f"enter:transform:{enter}", "--bind", "change:first",
+            "--bind", f"ctrl-o:execute-silent({me} --page {{4}})", "--bind", f"ctrl-b:execute({me} --pkgbuild {{4}})",
+            "--bind", f"ctrl-f:transform({me} --next-source)"]
+    lister = subprocess.Popen([SELF, "--list", which], stdout=subprocess.PIPE)
+    out = subprocess.run(argv, stdin=lister.stdout, stdout=subprocess.PIPE, text=True).stdout.splitlines()
+    lister.stdout.close()
+    lister.wait()
+    return "remove" if out[:1] == ["ctrl-x"] else "install", out[1:]
+
+
+# ── doing it ────────────────────────────────────────────────────────────────
+def run(*argv):
+    sys.stdout.flush()
+    try:
+        return subprocess.run(argv).returncode
+    except KeyboardInterrupt:           # it got the Ctrl+C too, and has stopped
+        return 130
+
+
+def install(refs, flags=()):
+    """Arch and AUR packages through yay, then the Flatpaks."""
+    have, apps = local(), flatpaks()
+    there = [r for r in refs if r.partition(":")[2] in (apps if r.startswith("flatpak:") else have)]
+    if there and not flags:
+        names = [apps[r[8:]]["name"] if r.startswith("flatpak:") else r.partition(":")[2] for r in there]
+        print(f"  {green('✓')} Already installed: {', '.join(names)}")
+        refs = [r for r in refs if r not in there]
+    packages = [r.partition(":")[2] for r in refs if not r.startswith("flatpak:")]
+    ids = [r[8:] for r in refs if r.startswith("flatpak:")]
+    code = run("yay", "-S", *flags, "--", *packages) if packages else 0
+    if ids and not code:
+        code = run("flatpak", "install", "flathub", *ids)
+    return code
+
+
+def remove(refs):
+    packages = [r.partition(":")[2] for r in refs if not r.startswith("flatpak:")]
+    ids = [r[8:] for r in refs if r.startswith("flatpak:")]
+    code = 0
+    if packages:                        # -s: and what only they needed
+        code = run(os.path.expanduser("~/.local/bin/desk"), "pac-view", "sudo", "pacman", "-Rs", "--", *packages)
+    if ids and not code:
+        code = run("flatpak", "uninstall", *ids)
+    return code
+
+
+def browse_and_do(which, query=""):
+    what, refs = browse(which, query)
+    if not refs:
+        return 0
+    if what == "remove":
+        have, apps = local(), flatpaks()
+        gone = [r for r in refs if r.partition(":")[2] not in (apps if r.startswith("flatpak:") else have)]
+        if gone:
+            print(f"  Not installed: {', '.join(r.partition(':')[2] for r in gone)}")
+        refs = [r for r in refs if r not in gone]
+        return remove(refs) if refs else 1
+    return install(refs)
+
+
+def cmd_install(args):
+    flags, names = [a for a in args if a.startswith("-") and a != "--"], [a for a in args if not a.startswith("-")]
+    if not names:
+        return browse_and_do("all")
+    files = [n for n in names if re.search(r"\.pkg\.tar(\.\w+)?$", n) and os.path.exists(n)]
+    if files:
+        if len(files) < len(names):
+            print("  Install package files on their own, not together with names.")
+            return 1
+        return run(os.path.expanduser("~/.local/bin/desk"), "pac-view", "sudo", "pacman", "-U", *flags, "--", *files)
+    repos, known = {r[0] for r in arch()}, {r[0] for r in aur()}
+    apps = {r[3].lower(): r[3] for r in rows(FLATHUB)}
+    titles = {}
+    for r in rows(FLATHUB):
+        titles.setdefault(r[0].lower().replace(" ", "-"), []).append(r[3])
+    refs, unknown = [], []
+    for n in names:
+        if n not in repos and n in known and n.lower() in titles and len(names) == 1:
+            return browse_and_do("all", n)      # an AUR package and a Flathub app: which one is yours to say
+        if n in repos or n in known:
+            refs.append(f"arch:{n}")
+        elif n.lower() in apps:
+            refs.append(f"flatpak:{apps[n.lower()]}")
+        elif "/" in n or output("pacman", "-Sg", "--", n) or output("pacman", "-Sp", "--", n):     # repo/name, a group, what a package provides
+            refs.append(f"arch:{n}")
+        elif len(titles.get(n.lower(), [])) == 1:
+            print(f"  {n} is only on Flathub")
+            refs.append(f"flatpak:{titles[n.lower()][0]}")
+        else:
+            unknown.append(n)
+    if unknown and len(names) == 1:
+        return browse_and_do("all", names[0])
+    if unknown:
+        print(f"  {red('✗')} No package called {', '.join(unknown)}. Nothing was installed; look for it with: s {unknown[0]}")
+        return 1
+    return install(refs, flags)
+
+
+def installed_as(name, have, apps):
+    """What an installed package's name stands for: a pacman package, a Flatpak (by ID or name), or both"""
+    found = [f"arch:{name}"] if name in have else []
+    return found + [f"flatpak:{i}" for i, a in apps.items()
+                    if name.lower() in (i.lower(), a["name"].lower(), a["name"].lower().replace(" ", "-"))]
+
+
+def cmd_remove(args):
+    if any(a.startswith("-") for a in args):
+        print("  Options are pacman's: use pacman -R… for those.")
+        return 2
+    if not args:
+        return browse_and_do("installed")
+    have, apps, refs = local(), flatpaks(), []
+    for n in args:
+        found = installed_as(n, have, apps)
+        if len(found) != 1:
+            if len(args) == 1:
+                return browse_and_do("installed", n)
+            print(f"  {red('✗')} {n} " + ("is installed twice, from Arch and as a Flatpak" if found else "isn't installed") + ". Nothing was removed.")
+            return 1
+        refs += found
+    return remove(refs)
+
+
+def update_only(names, flags):
+    """Only these. Not for Arch's own packages: those are built to go together, and a new one on top
+    of old libraries can stop starting (or stop others), so for them it's everything or nothing."""
+    have, apps, refs = local(), flatpaks(), []
+    for n in names:
+        found = installed_as(n, have, apps)
+        if len(found) != 1:
+            print(f"  {red('✗')} {n} " + ("is installed twice, from Arch and as a Flatpak: use the Flatpak's ID" if found else "isn't installed") + ". Nothing was updated.")
+            return 1
+        refs += found
+    foreign = set(output("pacman", "-Qmq").split())
+    packages = [r[5:] for r in refs if r.startswith("arch:")]
+    if ours := [p for p in packages if p not in foreign]:
+        one = len(ours) == 1
+        print(f"  {', '.join(ours)} come{'s' if one else ''} from Arch, where updating {'one package' if one else 'a few packages'} alone can break others.")
+        try:
+            everything = input(f"  Update everything instead? {dim('[Y/n]')} ").strip().lower() in ("", "y", "yes")
+        except (EOFError, KeyboardInterrupt):
+            print()
+            everything = False
+        return cmd_update(flags) if everything else 1
+    code = run("yay", "-S", "--needed", *flags, "--", *packages) if packages else 0
+    if (ids := [r[8:] for r in refs if r.startswith("flatpak:")]) and not code:
+        code = run("flatpak", "update", *ids)
+    return code
+
+
+def cmd_update(args):
+    if names := [a for a in args if not a.startswith("-")]:
+        return update_only(names, [a for a in args if a.startswith("-") and a != "--"])
+    code = run("yay", "-Syu", *args)
+    if not have_flatpak() or code == 130:
+        return code
+    if code:                            # said no, or something failed: don't just carry on
+        try:
+            if input(f"\n  Update Flatpak apps anyway? {dim('[y/N]')} ").strip().lower() not in ("y", "yes"):
+                return code
+        except (EOFError, KeyboardInterrupt):
+            print()
+            return code
+    print(f"\n  {bold('Flatpak')}")
+    return run("flatpak", "update") or code
+
+
+def cmd_search(args):
+    return browse_and_do("all", " ".join(args))
+
+
+def main():
+    args = sys.argv[1:]
+    inner = {"--list": print_list, "--preview": preview, "--page": page, "--pkgbuild": pkgbuild}
+    if len(args) == 2 and args[0] in inner:
+        return inner[args[0]](args[1])
+    if args == ["--refresh"]:
+        return refresh()
+    if args == ["--next-source"]:
+        return next_source()
+    if args[:1] in (["-h"], ["--help"], ["help"]):
+        return print(__doc__.strip())
+    commands = {"install": cmd_install, "i": cmd_install, "update": cmd_update, "u": cmd_update, "remove": cmd_remove, "r": cmd_remove,
+                "search": cmd_search, "s": cmd_search}
+    if not args:
+        return browse_and_do("all")
+    if args[0] in commands:
+        return commands[args[0]](args[1:])
+    if args[0].startswith("-"):
+        print(f"{PROG}: no option {args[0]} ({PROG} --help)", file=sys.stderr)
+    else:
+        print(f"{PROG}: no command {args[0]}. To look for it: {PROG} search {shlex.join(args)}", file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

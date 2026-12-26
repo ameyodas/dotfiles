@@ -4,6 +4,12 @@
 # % marks where the cursor lands.
 status is-interactive; or return
 
+# packages: Arch, the AUR and Flathub (desk/tools/claw). i, r and s alone open the list
+abbr -a i    claw install
+abbr -a u    claw update
+abbr -a r    claw remove
+abbr -a s    claw search
+
 # git
 abbr -a g    git
 abbr -a gs   git status -sb
